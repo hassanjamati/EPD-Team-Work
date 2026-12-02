@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>15-Day Rotational Team Lead App</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #14365d;
+      --accent: #0f766e;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    h1, h2, h3, h4 { margin: 0 0 10px 0; color: var(--primary); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .col { flex: 1 1 200px; }
+    input, select, textarea, button {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px;
+    }
+    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { opacity: 0.93; }
+    button.secondary { background: #475569; }
+    button.accent { background: var(--accent); }
+    button.warn { background: var(--warn); }
+    button.danger { background: var(--danger); }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .High { background: #fee2e2; color: var(--danger); }
+    .Medium { background: #fef3c7; color: var(--warn); }
+    .Low { background: #e0f2fe; color: #0369a1; }
+    .task-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; background: #fafafa; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .alert { background: #fffbeb; border: 1px solid #f59e0b; color: #78350f; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tabs button { width: auto; padding: 8px 14px; }
+    .hidden { display: none; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: right; }
+    th { background: #f1f5f9; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Header & Drive Sync -->
+  <div class="card">
+    <div class="row" style="justify-content: space-between;">
+      <div>
+        <h1>15-Day Team Lead & Performance System</h1>
+        <div class="muted" id="cycleInfo">سائیکل لوڈ ہو رہا ہے...</div>
+        <div class="muted" id="syncStatus">گوگل ڈرائیو / لوکل اسٹوریج تیار</div>
+      </div>
+      <div class="row" style="width:auto;">
+        <button class="secondary" style="width:auto;" onclick="openCloudConfig()">Drive Sync</button>
+        <button class="danger hidden" id="logoutBtn" style="width:auto;" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div id="cloudBox" class="hidden" style="margin-top:12px;">
+      <label class="muted">Google Apps Script Web App URL:</label>
+      <div class="row" style="margin-top:6px;">
+        <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="col" />
+        <button class="accent" style="width:auto;" onclick="saveScriptUrl()">Save & Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login -->
+  <div class="card" id="loginCard">
+    <h2>سادہ لاگ ان (Name / No. + PIN)</h2>
+    <div class="row">
+      <div class="col">
+        <label class="muted">ممبر منتخب کریں</label>
+        <select id="loginUser"></select>
+      </div>
+      <div class="col">
+        <label class="muted">4 ہندسوں کا PIN</label>
+        <input type="password" id="loginPin" maxlength="6" placeholder="PIN درج کریں" />
+      </div>
+      <div class="col" style="flex:0 0 140px; align-self:flex-end;">
+        <button onclick="login()">انٹر ہوں</button>
+      </div>
+    </div>
+    <div class="muted" style="margin-top:10px;">
+      ڈیفالٹ PINs: Director (0001)، Team Lead (1111)، Colleague 1 (2221)، Colleague 2 (2222)، Colleague 3 (2223)، Secretary (3331)
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appSection" class="hidden">
+    <div id="reminderBanner" class="alert hidden"></div>
+
+    <div class="tabs">
+      <button onclick="switchTab('myDay')">میرا ڈیلی پلان</button>
+      <button onclick="switchTab('teamBoard')">ٹیم بورڈ</button>
+      <button onclick="switchTab('assignTask')">ٹاسک اسائن</button>
+      <button onclick="switchTab('leadEval')">15-Day اسکور (Out of 10)</button>
+      <button onclick="switchTab('adminGov')">Lead تبدیلی و ماڈیولز</button>
+      <button onclick="switchTab('reports')">Weekly & 15-Day Report</button>
+    </div>
+
+    <!-- Tab 1: My Day -->
+    <div class="card tab-panel" id="tab-myDay">
+      <h3>اوقاتِ کار اور ڈیلی ٹاسک</h3>
+      <div class="row">
+        <div class="col">
+          <label class="muted">تاریخ</label>
+          <input type="date" id="workDate" onchange="renderMyDay()" />
+        </div>
+        <div class="col">
+          <label class="muted">Start Time</label>
+          <input type="time" id="startTime" onchange="saveSchedule()" />
+        </div>
+        <div class="col">
+          <label class="muted">End Time</label>
+          <input type="time" id="endTime" onchange="saveSchedule()" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <div class="col" style="flex:2 1 260px;">
+          <input type="text" id="newTaskTitle" placeholder="نیا ٹاسک لکھیں..." />
+        </div>
+        <div class="col" style="flex:0 0 150px;">
+          <select id="newTaskPriority">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+        <div class="col" style="flex:0 0 140px;">
+          <button class="
