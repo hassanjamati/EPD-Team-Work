@@ -1,45 +1,985 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#102b58">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b58">
 <title>EPD Office Management System</title>
 <style>
-:root{--navy:#102b58;--blue:#174987;--gold:#d7a62b;--bg:#f3f6fb;--ink:#18263d;--muted:#6b7890;--line:#e4eaf2;--white:#fff;--green:#16845b;--red:#c44343;--shadow:0 8px 26px #152d5010}*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0b2045,#1c5795)}.login-card{background:#fff;border-radius:22px;padding:32px;width:min(440px,100%);box-shadow:0 20px 70px #0004}.brand{text-align:center;color:var(--navy)}.brand-mark{width:76px;height:76px;border-radius:22px;background:linear-gradient(145deg,#164a8c,#081d42);color:#fff;display:grid;place-items:center;font-size:30px;font-weight:900;margin:0 auto 12px;border:3px solid var(--gold)}.brand h1{font-size:22px;margin:8px 0}.brand p{color:var(--muted);margin:0 0 24px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;font-weight:700;color:#40506a}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#5b8dc8;box-shadow:0 0 0 3px #5b8dc822}.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:700;background:var(--navy);color:#fff}.btn.gold{background:var(--gold);color:#17233a}.btn.light{background:#edf2f8;color:var(--navy)}.btn.danger{background:#fff0f0;color:var(--red)}.btn.small{padding:7px 10px;font-size:12px}.login-card .btn{width:100%;margin-top:10px}.hint{font-size:12px;color:var(--muted);line-height:1.6}.app{min-height:100vh}.topbar{height:68px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5;box-shadow:0 4px 15px #07172c30}.top-brand{display:flex;align-items:center;gap:12px;font-weight:800}.mini-logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;border:2px solid var(--gold)}.top-user{display:flex;align-items:center;gap:12px;font-size:13px}.layout{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 68px)}.sidebar{background:#fff;border-right:1px solid var(--line);padding:18px 12px}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#9aa6b8;font-weight:800;padding:12px}.nav-btn{width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;color:#53627a;font-weight:650;margin:2px 0;display:flex;gap:11px;align-items:center}.nav-btn:hover,.nav-btn.active{background:#edf3fb;color:var(--navy)}.nav-btn .ico{width:20px;text-align:center}.main{padding:26px;min-width:0;max-width:1600px;width:100%;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}.page-head h2{margin:0 0 6px;color:var(--navy);font-size:25px}.page-head p{margin:0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat,.panel,.card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.stat{padding:17px}.stat small{color:var(--muted);font-weight:650}.stat strong{display:block;font-size:27px;color:var(--navy);margin-top:8px}.stat span{font-size:11px;color:var(--muted)}.panel{padding:18px;margin-bottom:16px}.panel h3{margin:0 0 14px;color:var(--navy);font-size:16px}.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar>*{max-width:230px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th{text-align:left;color:#75829a;font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:#f7f9fc}th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}td{color:#35445b}.status{display:inline-block;padding:5px 8px;border-radius:30px;font-size:11px;font-weight:750;background:#edf2f8;color:#50617a}.status.Completed,.status.Active,.status.Approved{background:#e7f6ef;color:#14734e}.status.Pending,.status.Planned,.status.In\ Progress{background:#fff5dc;color:#986b00}.status.Overdue,.status.Blocked{background:#fff0f0;color:#b33a3a}.empty{text-align:center;padding:30px;color:#8995a8}.quick-list{display:grid;gap:9px}.quick-item{display:flex;justify-content:space-between;gap:12px;padding:11px;border:1px solid var(--line);border-radius:10px}.quick-item b{font-size:13px}.quick-item small{display:block;color:var(--muted);margin-top:4px}.member-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.member{border:1px solid var(--line);border-radius:12px;padding:14px}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e9f0fa;color:var(--navy);font-weight:800;margin-bottom:9px}.member b{display:block}.member small{color:var(--muted)}.progress{height:7px;background:#edf1f6;border-radius:8px;overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;background:var(--gold)}.modal{position:fixed;inset:0;background:#0a183c88;z-index:10;display:grid;place-items:center;padding:18px}.modal-box{background:#fff;border-radius:16px;width:min(600px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 60px #0004}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modal-head h3{margin:0;color:var(--navy)}.close{border:0;background:#edf2f8;border-radius:8px;padding:6px 10px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.form-grid .wide{grid-column:1/-1}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.notice{padding:12px;border-radius:10px;background:#fff8e7;color:#785800;font-size:12px;line-height:1.6;margin-bottom:14px}.toast{position:fixed;right:20px;bottom:20px;background:#142d55;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:20}.bilingual{font-size:11px;color:#9ca8b8;margin-left:4px}.report-row{display:grid;grid-template-columns:140px 1fr 45px;gap:10px;align-items:center;margin:12px 0;font-size:13px}.report-row .progress{margin:0}.muted{color:var(--muted)}.footer-note{text-align:center;color:#9aa6b8;font-size:11px;padding:20px}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.nav-label{display:none}.nav-btn{white-space:nowrap;width:auto;padding:9px 12px}.main{padding:18px}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.topbar{padding:0 12px}.top-user span{display:none}.main{padding:13px}.page-head{display:block}.page-head .actions{margin-top:13px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:22px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.top-brand{font-size:13px}}
-</style></head>
+:root{
+  --navy:#102b58;--blue:#174987;--gold:#d7a62b;--bg:#f3f6fb;
+  --ink:#18263d;--muted:#6b7890;--line:#e4eaf2;--white:#fff;
+  --green:#16845b;--red:#c44343;--shadow:0 8px 26px #152d5010
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0b2045,#1c5795)}
+.login-card{background:#fff;border-radius:22px;padding:32px;width:min(440px,100%);box-shadow:0 20px 70px #0004}
+.brand{text-align:center;color:var(--navy)}
+.brand-mark{width:76px;height:76px;border-radius:22px;background:linear-gradient(145deg,#164a8c,#081d42);color:#fff;display:grid;place-items:center;font-size:30px;font-weight:900;margin:0 auto 12px;border:3px solid var(--gold);user-select:none}
+.brand h1{font-size:22px;margin:8px 0;user-select:none}
+.brand p{color:var(--muted);margin:0 0 24px}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-size:13px;font-weight:700;color:#40506a}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#5b8dc8;box-shadow:0 0 0 3px #5b8dc822}
+.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:700;background:var(--navy);color:#fff}
+.btn.gold{background:var(--gold);color:#17233a}
+.btn.light{background:#edf2f8;color:var(--navy)}
+.btn.danger{background:#fff0f0;color:var(--red)}
+.btn.small{padding:7px 10px;font-size:12px}
+.login-card .btn{width:100%;margin-top:10px}
+.hint{font-size:12px;color:var(--muted);line-height:1.6}
+.app{min-height:100vh}
+.topbar{height:68px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5;box-shadow:0 4px 15px #07172c30}
+.top-brand{display:flex;align-items:center;gap:12px;font-weight:800}
+.mini-logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;border:2px solid var(--gold)}
+.top-user{display:flex;align-items:center;gap:10px;font-size:13px}
+.layout{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 68px)}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:18px 12px}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#9aa6b8;font-weight:800;padding:12px}
+.nav-btn{width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;color:#53627a;font-weight:650;margin:2px 0;display:flex;gap:11px;align-items:center}
+.nav-btn:hover,.nav-btn.active{background:#edf3fb;color:var(--navy)}
+.nav-btn .ico{width:20px;text-align:center}
+.main{padding:26px;min-width:0;max-width:1600px;width:100%;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
+.page-head h2{margin:0 0 6px;color:var(--navy);font-size:25px}
+.page-head p{margin:0;color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.stat,.panel,.card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.stat{padding:17px}
+.stat small{color:var(--muted);font-weight:650}
+.stat strong{display:block;font-size:27px;color:var(--navy);margin-top:8px}
+.stat span{font-size:11px;color:var(--muted)}
+.panel{padding:18px;margin-bottom:16px}
+.panel h3{margin:0 0 14px;color:var(--navy);font-size:16px}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar>*{max-width:230px}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}
+th{text-align:left;color:#75829a;font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:#f7f9fc}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td{color:#35445b}
+.status{display:inline-block;padding:5px 8px;border-radius:30px;font-size:11px;font-weight:750;background:#edf2f8;color:#50617a}
+.status.Completed,.status.Active,.status.Approved,.status.Approved_Completed{background:#e7f6ef;color:#14734e}
+.status.Pending,.status.Planned,.status.In_Progress,.status.Under_Review,.status.Task_Assigned{background:#fff5dc;color:#986b00}
+.status.Overdue,.status.Blocked,.status.Revision_Required{background:#fff0f0;color:#b33a3a}
+.empty{text-align:center;padding:30px;color:#8995a8}
+.quick-list{display:grid;gap:9px}
+.quick-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px;border:1px solid var(--line);border-radius:10px}
+.quick-item b{font-size:13px}
+.quick-item small{display:block;color:var(--muted);margin-top:4px}
+.member-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.member{border:1px solid var(--line);border-radius:12px;padding:14px}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e9f0fa;color:var(--navy);font-weight:800;margin-bottom:9px}
+.member b{display:block}
+.member small{color:var(--muted)}
+.progress{height:7px;background:#edf1f6;border-radius:8px;overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;background:var(--gold)}
+.modal{position:fixed;inset:0;background:#0a183c88;z-index:10;display:grid;place-items:center;padding:18px}
+.modal-box{background:#fff;border-radius:16px;width:min(620px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 60px #0004}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-head h3{margin:0;color:var(--navy)}
+.close{border:0;background:#edf2f8;border-radius:8px;padding:6px 10px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.form-grid .wide{grid-column:1/-1}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.notice{padding:12px;border-radius:10px;background:#fff8e7;color:#785800;font-size:12px;line-height:1.6;margin-bottom:14px}
+.toast{position:fixed;right:20px;bottom:20px;background:#142d55;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:20}
+.report-row{display:grid;grid-template-columns:170px 1fr 45px;gap:10px;align-items:center;margin:12px 0;font-size:13px}
+.report-row .progress{margin:0}
+.muted{color:var(--muted)}
+.footer-note{text-align:center;color:#9aa6b8;font-size:11px;padding:20px}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+  .nav-label{display:none}
+  .nav-btn{white-space:nowrap;width:auto;padding:9px 12px}
+  .main{padding:18px}
+  .grid2{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  .topbar{padding:0 12px}
+  .top-user .role-chip{display:none}
+  .main{padding:13px}
+  .page-head{display:block}
+  .page-head .actions{margin-top:13px}
+  .stats{gap:8px}
+  .stat{padding:12px}
+  .stat strong{font-size:22px}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .wide{grid-column:auto}
+  .top-brand span{font-size:13px}
+}
+</style>
+</head>
 <body>
-<div id="loginScreen" class="login-wrap"><div class="login-card"><div class="brand"><div class="brand-mark">EPD</div><h1>Office Management System</h1><p>Plan · Manage · Achieve</p></div><form id="loginForm"><div class="field"><label>Member / صارف</label><select id="loginMember" required></select></div><div class="field"><label>PIN</label><input id="loginPin" type="password" inputmode="numeric" placeholder="Enter demo PIN" required></div><button class="btn" type="submit">Sign in / لاگ اِن</button></form><p class="hint">Demo access: select a member and use PIN <b>1234</b>. Admin demo PIN: <b>0000</b>. Change these before any real deployment.</p></div></div>
-<div id="app" class="app hidden"><header class="topbar"><div class="top-brand"><div class="mini-logo">EPD</div><span>EPD Office Management System</span></div><div class="top-user"><span id="userLabel"></span><button class="btn gold small" onclick="logout()">Logout</button></div></header><div class="layout"><aside class="sidebar"><div class="nav-label">Workspace</div><button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> Dashboard</button><button class="nav-btn" data-page="tasks"><span class="ico">✓</span> Tasks</button><button class="nav-btn" data-page="projects"><span class="ico">▣</span> Projects</button><button class="nav-btn" data-page="meetings"><span class="ico">▦</span> Meetings</button><button class="nav-btn" data-page="documents"><span class="ico">▤</span> Documents</button><button class="nav-btn" data-page="followups"><span class="ico">↻</span> Follow-up</button><div class="nav-label">Management</div><button class="nav-btn" data-page="team"><span class="ico">♙</span> Team & Rotation</button><button class="nav-btn" data-page="planner"><span class="ico">☷</span> Daily Planner</button><button class="nav-btn" data-page="reports"><span class="ico">▥</span> Reports</button><button class="nav-btn" data-page="settings"><span class="ico">⚙</span> Settings</button></aside><main class="main" id="main"></main></div><div class="footer-note">EPD Office Management System · Single-file demonstration build</div></div>
-<div id="modal" class="modal hidden"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle">Add</h3><button class="close" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div><div id="toast" class="toast hidden"></div>
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="brand">
+      <div class="brand-mark" id="brandMarkTap">EPD</div>
+      <h1 id="loginTitleTap">Office Management System</h1>
+      <p>Plan · Manage · Achieve · منظم دفتری نظام</p>
+    </div>
+    <form id="loginForm">
+      <div class="field">
+        <label>Member / صارف</label>
+        <select id="loginMember" required></select>
+      </div>
+      <div class="field">
+        <label>PIN</label>
+        <input id="loginPin" type="password" inputmode="numeric" placeholder="Enter your PIN" required>
+      </div>
+      <button class="btn" type="submit">Sign in / لاگ اِن</button>
+    </form>
+    <p class="hint">Select your name and enter your PIN. (Hidden Admin access: tap the EPD emblem/title 5 times).</p>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <header class="topbar">
+    <div class="top-brand">
+      <div class="mini-logo">EPD</div>
+      <span>EPD Office Management System</span>
+    </div>
+    <div class="top-user">
+      <span id="cycleBadge" class="role-chip" style="opacity:.85;font-size:12px;"></span>
+      <span id="userLabel" class="role-chip"></span>
+      <button id="syncTopBtn" class="btn light small hidden" onclick="openCloudModal()">Drive Sync</button>
+      <button class="btn gold small" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebarNav"></aside>
+    <main class="main" id="main"></main>
+  </div>
+
+  <div class="footer-note">EPD Office Management System · Cloud + Offline Backup</div>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">Add</h3>
+      <button class="close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
 <script>
-const KEY='epd_office_system_v1';
-const seed={members:[{id:'m1',name:'Director',role:'Director',pin:'0000',active:true},{id:'m2',name:'Office Secretary',role:'Secretary',pin:'1234',active:true},{id:'m3',name:'Team Member 1',role:'Team Member',pin:'1234',active:true},{id:'m4',name:'Team Member 2',role:'Team Member',pin:'1234',active:true},{id:'m5',name:'Team Member 3',role:'Team Member',pin:'1234',active:true},{id:'m6',name:'Team Member 4',role:'Team Member',pin:'1234',active:true}],tasks:[],projects:[],meetings:[],documents:[],followups:[],planner:[],rotationIndex:0,rotationStart:new Date().toISOString().slice(0,10),cycleDays:15,cycleStart:new Date().toISOString().slice(0,10),comments:[]};
-let db=load(),current=null,page='dashboard';function load(){try{return {...seed,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(seed)}}function save(){localStorage.setItem(KEY,JSON.stringify(db))}function id(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function dateToday(){return new Date().toISOString().slice(0,10)}function memberName(mid){return db.members.find(m=>m.id===mid)?.name||'—'}function canManage(){return ['Director','Secretary'].includes(current?.role)}function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2600)}
-function initLogin(){let s=document.getElementById('loginMember');s.innerHTML=db.members.filter(m=>m.active).map(m=>`<option value="${m.id}">${esc(m.name)} — ${esc(m.role)}</option>`).join('')}
-function login(e){e.preventDefault();let m=db.members.find(x=>x.id===loginMember.value),pin=loginPin.value;if(!m||m.pin!==pin){toast('Incorrect member or PIN');return}current=m;loginPin.value='';loginScreen.classList.add('hidden');app.classList.remove('hidden');userLabel.textContent=m.name+' · '+m.role;render()}
-function logout(){current=null;app.classList.add('hidden');loginScreen.classList.remove('hidden');initLogin()}
-document.getElementById('loginForm').addEventListener('submit',login);document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));function go(p){page=p;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render()}
-function head(title,sub,action=''){return `<div class="page-head"><div><h2>${title}</h2><p>${sub}</p></div><div class="actions">${action}</div></div>`}function stat(label,num,note){return `<div class="stat"><small>${label}</small><strong>${num}</strong><span>${note||''}</span></div>`}function status(s){return `<span class="status ${esc(s.replace(' ','_'))}">${esc(s)}</span>`}function btnAdd(label,fn){return `<button class="btn" onclick="${fn}">＋ ${label}</button>`}
-function render(){if(!current)return;let views={dashboard:dashboard,tasks:()=>listPage('tasks','Tasks','Assigned work and deadlines'),projects:()=>listPage('projects','Projects','Project planning and progress'),meetings:()=>listPage('meetings','Meetings','Schedule and record office meetings'),documents:()=>listPage('documents','Documents','Document register and references'),followups:()=>listPage('followups','Follow-up','Track pending actions and commitments'),team:teamPage,planner:plannerPage,reports:reportsPage,settings:settingsPage};main.innerHTML=(views[page]||dashboard)()}
-function visibleItems(type){let arr=db[type]||[];if(canManage())return arr;return arr.filter(x=>x.assignee===current.id||x.createdBy===current.id||x.owner===current.id)}
-function dashboard(){let ts=visibleItems('tasks'),open=ts.filter(t=>t.status!=='Completed').length,done=ts.filter(t=>t.status==='Completed').length,over=ts.filter(t=>t.due&&t.due<dateToday()&&t.status!=='Completed').length;let due=ts.filter(t=>t.status!=='Completed').sort((a,b)=>(a.due||'').localeCompare(b.due||'')).slice(0,6);let lead=rotationLead();return head('Dashboard','Office overview · دفتر کا خلاصہ',btnAdd('New Task',"openForm('tasks')"))+`<div class="stats">${stat('Open Tasks',open,'Current visible tasks')}${stat('Completed',done,'Completed tasks')}${stat('Overdue',over,'Needs attention')}${stat('Team Members',db.members.filter(m=>m.active).length,'Active members')}</div><div class="grid2"><section class="panel"><h3>Priority & Upcoming Tasks</h3>${due.length?`<div class="quick-list">${due.map(t=>`<div class="quick-item"><div><b>${esc(t.title)}</b><small>${esc(memberName(t.assignee))} · Due ${esc(t.due||'Not set')}</small></div>${status(t.status)}</div>`).join('')}</div>`:'<div class="empty">No pending tasks. Add a task to get started.</div>'}</section><section class="panel"><h3>15-Day Team Lead Rotation</h3><div style="font-size:13px;color:var(--muted)">Current Team Lead</div><h2 style="color:var(--navy);margin:7px 0">${esc(lead.name)}</h2><div class="muted" style="font-size:12px">${esc(lead.role)} · Cycle starts ${esc(db.rotationStart)}</div><div class="notice" style="margin-top:15px">Rotation advances every ${db.cycleDays} days. Director/Secretary roles can manage the rotation.</div><button class="btn light small" onclick="go('team')">Manage team rotation</button></section></div><div class="grid2"><section class="panel"><h3>Projects</h3>${db.projects.slice(0,5).map(p=>`<div class="quick-item"><div><b>${esc(p.title)}</b><small>${esc(p.owner?memberName(p.owner):'No owner')}</small></div>${status(p.status||'Planned')}</div>`).join('')||'<div class="empty">No projects yet</div>'}</section><section class="panel"><h3>Quick Access</h3><div class="quick-list"><div class="quick-item"><b>Meetings</b><button class="btn light small" onclick="go('meetings')">Open</button></div><div class="quick-item"><b>Documents</b><button class="btn light small" onclick="go('documents')">Open</button></div><div class="quick-item"><b>Follow-ups</b><button class="btn light small" onclick="go('followups')">Open</button></div></div></section></div>`}
-const configs={tasks:{title:'Tasks',fields:[['title','Task title','text',1],['description','Description','textarea'],['assignee','Assigned to','member'],['priority','Priority','select:Low,Medium,High,Critical'],['due','Due date','date'],['status','Status','select:Pending,In Progress,Completed,Blocked']]},projects:{title:'Projects',fields:[['title','Project title','text',1],['description','Description','textarea'],['owner','Project lead','member'],['start','Start date','date'],['due','Target date','date'],['status','Status','select:Planned,Active,On Hold,Completed']]},meetings:{title:'Meetings',fields:[['title','Meeting title','text',1],['date','Date','date',1],['time','Time','time'],['location','Location / Link','text'],['attendees','Attendees','text'],['notes','Agenda / Minutes','textarea']]},documents:{title:'Documents',fields:[['title','Document title','text',1],['category','Category','text'],['reference','File link / Reference','text'],['owner','Responsible person','member'],['date','Date','date'],['notes','Notes','textarea']]},followups:{title:'Follow-up',fields:[['title','Follow-up item','text',1],['related','Related task / project','text'],['assignee','Responsible person','member'],['due','Follow-up date','date'],['status','Status','select:Pending,In Progress,Completed,Blocked'],['notes','Notes','textarea']]}};
-function listPage(type,title,sub){let arr=visibleItems(type),cfg=configs[type];let rows=arr.map(x=>`<tr><td><b>${esc(x.title)}</b>${x.description?`<div class="muted">${esc(x.description)}</div>`:''}</td><td>${esc(memberName(x.assignee||x.owner))}</td><td>${esc(x.due||x.date||x.start||'—')}</td><td>${type==='meetings'?esc(x.time||'—'):status(x.status||'—')}</td><td><button class="btn light small" onclick="viewItem('${type}','${x.id}')">View</button> <button class="btn light small" onclick="editItem('${type}','${x.id}')">Edit</button> ${canManage()?`<button class="btn danger small" onclick="removeItem('${type}','${x.id}')">Delete</button>`:''}</td></tr>`).join('');return head(title,sub,btnAdd('Add '+cfg.title,`openForm('${type}')`))+`<section class="panel"><div class="toolbar"><input id="filterText" placeholder="Search..." oninput="filterTable()"><select id="filterStatus" onchange="filterTable()"><option value="">All statuses</option><option>Pending</option><option>In Progress</option><option>Completed</option><option>Blocked</option><option>Active</option><option>Planned</option></select></div><div class="table-wrap"><table id="dataTable"><thead><tr><th>Title / Details</th><th>Assigned / Owner</th><th>Date</th><th>Status / Time</th><th>Actions</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">No records yet</td></tr>'}</tbody></table></div></section>`}
-function filterTable(){let q=(filterText.value||'').toLowerCase(),s=filterStatus.value;document.querySelectorAll('#dataTable tbody tr').forEach(r=>{let txt=r.innerText.toLowerCase();r.style.display=txt.includes(q)&&(!s||txt.includes(s.toLowerCase()))?'':'none'})}
-function openForm(type,item=null){let cfg=configs[type];if(!cfg)return;let fields=cfg.fields.map(([key,label,kind,required])=>{let val=item?.[key]??'';let html='';if(kind==='textarea')html=`<textarea name="${key}" rows="3">${esc(val)}</textarea>`;else if(kind==='member')html=`<select name="${key}"><option value="">Select member</option>${db.members.filter(m=>m.active).map(m=>`<option value="${m.id}" ${val===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`;else if(kind.startsWith('select:'))html=`<select name="${key}">${kind.slice(7).split(',').map(v=>`<option ${val===v?'selected':''}>${v}</option>`).join('')}</select>`;else html=`<input name="${key}" type="${kind}" value="${esc(val)}" ${required?'required':''}>`;return `<div class="field ${kind==='textarea'?'wide':''}"><label>${label}${required?' *':''}</label>${html}</div>`}).join('');modalTitle.textContent=(item?'Edit ':'Add ')+cfg.title;modalBody.innerHTML=`<form id="recordForm"><div class="form-grid">${fields}</div><div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div></form>`;modal.classList.remove('hidden');recordForm.onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(recordForm).entries());if(item)Object.assign(item,data,{updatedAt:new Date().toISOString()});else db[type].push({id:id(),...data,createdBy:current.id,createdAt:new Date().toISOString(),comments:[]});save();closeModal();render();toast('Record saved')};}
-function editItem(type,itemId){let item=db[type].find(x=>x.id===itemId);if(item)openForm(type,item)}function removeItem(type,itemId){if(!canManage())return toast('Only management can delete records');if(confirm('Delete this record?')){db[type]=db[type].filter(x=>x.id!==itemId);save();render();toast('Deleted')}}function closeModal(){modal.classList.add('hidden')}
-function viewItem(type,itemId){let x=db[type].find(a=>a.id===itemId);if(!x)return;modalTitle.textContent=x.title;let detail=Object.entries(x).filter(([k,v])=>!['id','createdBy','createdAt','updatedAt','comments'].includes(k)&&v).map(([k,v])=>`<p><b>${esc(k)}:</b> ${esc(['assignee','owner'].includes(k)?memberName(v):v)}</p>`).join('');modalBody.innerHTML=detail+`<hr><h4>Comments / Updates</h4><div>${(x.comments||[]).map(c=>`<p><b>${esc(memberName(c.by))}:</b> ${esc(c.text)} <small class="muted">${esc(c.date)}</small></p>`).join('')||'<p class="muted">No comments yet.</p>'}</div><form id="commentForm"><div class="field"><label>Add comment</label><textarea name="text" required rows="2"></textarea></div><button class="btn">Post comment</button></form><div class="modal-actions"><button class="btn light" onclick="closeModal()">Close</button></div>`;modal.classList.remove('hidden');commentForm.onsubmit=e=>{e.preventDefault();x.comments=x.comments||[];x.comments.push({by:current.id,text:new FormData(commentForm).get('text'),date:new Date().toLocaleString()});save();viewItem(type,itemId)}}
-function rotationLead(){let members=db.members.filter(m=>m.active&&m.role==='Team Member');if(!members.length)return db.members[0];let start=new Date(db.rotationStart+'T00:00:00'),days=Math.max(0,Math.floor((new Date(dateToday()+'T00:00:00')-start)/86400000)),idx=(db.rotationIndex+Math.floor(days/Math.max(1,db.cycleDays)))%members.length;return members[idx]||members[0]}
-function teamPage(){let lead=rotationLead(),members=db.members.filter(m=>m.active);return head('Team & Rotation','Team members, roles and 15-day leadership cycle',canManage()?btnAdd('Add Member',"addMember()"):'')+`<section class="panel"><h3>Current Team Lead</h3><h2 style="color:var(--navy)">${esc(lead.name)}</h2><p class="muted">Rotation duration: ${db.cycleDays} days · Started: ${esc(db.rotationStart)}</p>${canManage()?`<div class="actions"><button class="btn light" onclick="advanceRotation()">Advance Team Lead</button><button class="btn light" onclick="editRotation()">Rotation Settings</button></div>`:''}</section><section class="panel"><h3>Team Members</h3><div class="member-grid">${members.map(m=>`<div class="member"><div class="avatar">${esc(m.name.slice(0,1).toUpperCase())}</div><b>${esc(m.name)}</b><small>${esc(m.role)}</small>${canManage()?`<p><button class="btn light small" onclick="editMember('${m.id}')">Edit</button> <button class="btn danger small" onclick="toggleMember('${m.id}')">Deactivate</button></p>`:''}</div>`).join('')}</div></section>`}
-function addMember(m=null){modalTitle.textContent=m?'Edit Member':'Add Member';modalBody.innerHTML=`<form id="memberForm"><div class="field"><label>Name</label><input name="name" required value="${esc(m?.name||'')}"></div><div class="field"><label>Role</label><select name="role">${['Director','Secretary','Team Member'].map(r=>`<option ${m?.role===r?'selected':''}>${r}</option>`).join('')}</select></div><div class="field"><label>PIN</label><input name="pin" value="${esc(m?.pin||'1234')}" required></div><div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn">Save</button></div></form>`;modal.classList.remove('hidden');memberForm.onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(memberForm));if(m)Object.assign(m,d);else db.members.push({id:id(),...d,active:true});save();initLogin();closeModal();render()}}
-function editMember(mid){let m=db.members.find(x=>x.id===mid);if(m)addMember(m)}function toggleMember(mid){if(!canManage())return;let m=db.members.find(x=>x.id===mid);if(m){m.active=false;save();initLogin();render()}}function advanceRotation(){if(!canManage())return;db.rotationIndex=(db.rotationIndex+1)%Math.max(1,db.members.filter(m=>m.active&&m.role==='Team Member').length);db.rotationStart=dateToday();save();render();toast('Team lead rotation advanced')}
-function editRotation(){modalTitle.textContent='Rotation Settings';modalBody.innerHTML=`<form id="rotForm"><div class="field"><label>Rotation duration (days)</label><input name="days" type="number" min="1" value="${db.cycleDays}"></div><div class="field"><label>Cycle start date</label><input name="start" type="date" value="${db.rotationStart}"></div><div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn">Save</button></div></form>`;modal.classList.remove('hidden');rotForm.onsubmit=e=>{e.preventDefault();let d=new FormData(rotForm);db.cycleDays=Math.max(1,+d.get('days'));db.rotationStart=d.get('start');save();closeModal();render()}}
-function plannerPage(){let items=db.planner.filter(x=>canManage()||x.owner===current.id);return head('Daily Planner','Daily priorities and personal work plan',btnAdd('Add Planner Item',"addPlanner()"))+`<section class="panel"><h3>Today's Planner</h3>${items.filter(x=>x.date===dateToday()).map(x=>`<div class="quick-item"><div><b>${esc(x.title)}</b><small>${esc(x.time||'All day')} · ${esc(memberName(x.owner))}</small></div><button class="btn light small" onclick="togglePlanner('${x.id}')">${x.done?'Completed':'Mark done'}</button></div>`).join('')||'<div class="empty">No planner items for today.</div>'}</section><section class="panel"><h3>Upcoming / Other Planner Items</h3>${items.filter(x=>x.date!==dateToday()).map(x=>`<div class="quick-item"><div><b>${esc(x.title)}</b><small>${esc(x.date)} · ${esc(x.time||'')}</small></div>${status(x.done?'Completed':'Pending')}</div>`).join('')||'<div class="empty">Nothing scheduled.</div>'}</section>`}
-function addPlanner(){modalTitle.textContent='Add Planner Item';modalBody.innerHTML=`<form id="pForm"><div class="field"><label>Title</label><input name="title" required></div><div class="form-grid"><div class="field"><label>Date</label><input type="date" name="date" value="${dateToday()}" required></div><div class="field"><label>Time</label><input type="time" name="time"></div></div><div class="field"><label>Notes</label><textarea name="notes"></textarea></div><div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn">Save</button></div></form>`;modal.classList.remove('hidden');pForm.onsubmit=e=>{e.preventDefault();db.planner.push({id:id(),...Object.fromEntries(new FormData(pForm)),owner:current.id,done:false});save();closeModal();render()}}
-function togglePlanner(pid){let x=db.planner.find(p=>p.id===pid);if(x){x.done=!x.done;save();render()}}
-function reportsPage(){let all=visibleItems('tasks'),done=all.filter(x=>x.status==='Completed').length,pct=all.length?Math.round(done/all.length*100):0;let counts=['Pending','In Progress','Completed','Blocked'].map(s=>({s,n:all.filter(x=>x.status===s).length}));return head('Reports & Performance','Task completion and team workload')+`<div class="stats">${stat('Total Tasks',all.length,'Visible task records')}${stat('Completed',done,'Tasks completed')}${stat('Completion Rate',pct+'%','Based on visible tasks')}${stat('Current Cycle',db.cycleDays+' days','Team lead rotation')}</div><section class="panel"><h3>Task Status Summary</h3>${counts.map(c=>`<div class="report-row"><b>${c.s}</b><div class="progress"><i style="width:${all.length?c.n/all.length*100:0}%"></i></div><span>${c.n}</span></div>`).join('')}</section><section class="panel"><h3>Team Performance</h3><div class="table-wrap"><table><thead><tr><th>Member</th><th>Assigned</th><th>Completed</th><th>Completion</th></tr></thead><tbody>${db.members.filter(m=>m.active).map(m=>{let a=db.tasks.filter(t=>t.assignee===m.id),d=a.filter(t=>t.status==='Completed').length;return `<tr><td>${esc(m.name)}</td><td>${a.length}</td><td>${d}</td><td>${a.length?Math.round(d/a.length*100):0}%</td></tr>`}).join('')}</tbody></table></div><p class="hint">Reports use records currently saved in this browser. Export a JSON backup from Settings.</p></section>`}
-function settingsPage(){return head('Settings & Data','Manage app data and backup')+`<div class="notice"><b>Important deployment note:</b> This single-file version saves data in this browser using Local Storage. It does not yet provide secure cloud storage, server-side roles, cross-device sync, or scheduled push notifications. Do not use real confidential office data or treat the demo PIN login as secure. For production, connect Firebase or another authenticated backend.</div><section class="panel"><h3>Data Management</h3><div class="actions"><button class="btn" onclick="exportData()">Export Backup (JSON)</button><button class="btn light" onclick="document.getElementById('importFile').click()">Import Backup</button><button class="btn danger" onclick="resetData()">Reset Demo Data</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"></div></section><section class="panel"><h3>App Information</h3><p><b>Application:</b> EPD Office Management System</p><p><b>Build:</b> Single-file HTML demo</p><p><b>Storage:</b> Browser Local Storage</p><p><b>Language:</b> English interface with Urdu labels where useful</p><p><b>Platform:</b> Responsive web; can later be wrapped as Android APK using Capacitor or Trusted Web Activity.</p></section>`}
-function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='epd-office-backup-'+dateToday()+'.json';a.click();URL.revokeObjectURL(a.href)}function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.members||!d.tasks)throw Error();db={...seed,...d};save();initLogin();render();toast('Backup imported')}catch(err){toast('Invalid backup file')}};r.readAsText(f)}function resetData(){if(confirm('This will erase current browser data and restore demo data. Continue?')){db=structuredClone(seed);save();initLogin();render();toast('Demo data restored')}}
-// Modal backdrop close
-modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});initLogin();
-</script></body></html>
+const KEY = 'epd_office_system_v2';
+const WORKFLOW_STAGES = [
+  'Task Assigned',
+  'In Progress',
+  'Under Review',
+  'Revision Required',
+  'Approved / Completed'
+];
+
+const DEFAULT_ROSTER = [
+  { id: 'DIR-01', name: 'Director EPD', role: 'Director', active: true },
+  { id: 'SDD-01', name: 'Mahmood Masood Qadri (SDD EPD)', role: 'Team Member', active: true },
+  { id: 'SDD-02', name: 'Muhammad Sarfraz Qadri (SDD EPD)', role: 'Team Member', active: true },
+  { id: 'SDD-03', name: 'Hassan Mehmood Jamati (SDD EPD)', role: 'Team Member', active: true },
+  { id: 'SDD-04', name: 'Ahmad Waheed Qadri (SDD EPD)', role: 'Team Member', active: true },
+  { id: 'SDD-05', name: 'Ata ul Mustafa Qadri (SDD EPD)', role: 'Team Member', active: true },
+  { id: 'OS-01', name: 'Ali Hassan Qadri (OS)', role: 'Secretary', active: true }
+];
+
+const seed = {
+  scriptUrl: '',
+  roster: DEFAULT_ROSTER,
+  adminMembers: [],
+  activeCycle: { id: 'cycle-1', cycleNumber: 1, startDate: new Date().toISOString().slice(0, 10), currentLeadId: 'SDD-03' },
+  tasks: [],
+  projects: [],
+  meetings: [],
+  documents: [],
+  followups: [],
+  leaves: [],
+  planner: [],
+  comments: [],
+  logs: []
+};
+
+let db = load(), current = null, effectiveRole = 'Guest', currentPin = '', page = 'dashboard';
+let adminTapCount = 0, adminTapTimer = null;
+
+function load() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!parsed) return structuredClone(seed);
+    return {
+      ...structuredClone(seed),
+      ...parsed,
+      roster: (parsed.roster && parsed.roster.length) ? parsed.roster : DEFAULT_ROSTER,
+      activeCycle: parsed.activeCycle || structuredClone(seed.activeCycle)
+    };
+  } catch (e) {
+    return structuredClone(seed);
+  }
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+}
+
+function uid(prefix = 'x') {
+  if (window.crypto && crypto.randomUUID) return prefix + '-' + crypto.randomUUID().slice(0, 8);
+  return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+}
+
+function esc(s = '') {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function dateToday() { return new Date().toISOString().slice(0, 10); }
+function memberName(mid) {
+  if (mid === 'ADM-HIDDEN') return 'System Admin';
+  const m = db.roster.find(x => x.id === mid) || db.adminMembers.find(x => x.id === mid);
+  return m ? m.name : (mid || '—');
+}
+function isLeadUser() { return current && current.id === db.activeCycle.currentLeadId; }
+function canManageAll() { return ['Admin', 'Director', 'TeamLead'].includes(effectiveRole); }
+function toast(s) {
+  const t = document.getElementById('toast');
+  t.textContent = s;
+  t.classList.remove('hidden');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+
+function getCycleDay() {
+  const start = new Date((db.activeCycle.startDate || dateToday()) + 'T00:00:00');
+  const now = new Date(dateToday() + 'T00:00:00');
+  return Math.max(1, Math.floor((now - start) / 86400000) + 1);
+}
+
+function isWithin30MinBeforeEnd(endTimeStr) {
+  if (!endTimeStr) return false;
+  const p = endTimeStr.split(':').map(Number);
+  if (p.length < 2 || isNaN(p[0]) || isNaN(p[1])) return false;
+  const now = new Date();
+  return ((p[0] * 60 + p[1]) - (now.getHours() * 60 + now.getMinutes())) <= 30;
+}
+
+async function apiGetBootstrap(userId = '', pin = '') {
+  if (!db.scriptUrl) return null;
+  const url = `${db.scriptUrl}?action=bootstrap&userId=${encodeURIComponent(userId)}&pin=${encodeURIComponent(pin)}`;
+  const res = await fetch(url);
+  return await res.json();
+}
+
+async function apiPost(payload) {
+  if (!db.scriptUrl) return { ok: false, offline: true };
+  try {
+    const res = await fetch(db.scriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ authUserId: current ? current.id : '', authPin: currentPin || '', ...payload })
+    });
+    return await res.json();
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+function initLogin() {
+  const sel = document.getElementById('loginMember');
+  const list = (db.roster || []).filter(m => m.active !== false && m.role !== 'Admin');
+  sel.innerHTML = list.map(m => {
+    const leadTag = m.id === db.activeCycle.currentLeadId ? ' ★ Team Lead' : '';
+    return `<option value="${esc(m.id)}">${esc(m.name)}${leadTag}</option>`;
+  }).join('');
+  if (db.scriptUrl) {
+    apiGetBootstrap().then(data => {
+      if (data && data.ok) {
+        if (data.roster) db.roster = data.roster;
+        if (data.activeCycle) db.activeCycle = data.activeCycle;
+        save();
+        sel.innerHTML = (db.roster || []).filter(m => m.active !== false && m.role !== 'Admin').map(m => {
+          const leadTag = m.id === db.activeCycle.currentLeadId ? ' ★ Team Lead' : '';
+          return `<option value="${esc(m.id)}">${esc(m.name)}${leadTag}</option>`;
+        }).join('');
+      }
+    }).catch(() => {});
+  }
+}
+
+async function attemptLogin(userId, pin) {
+  if (db.scriptUrl) {
+    try {
+      const data = await apiGetBootstrap(userId, pin);
+      if (data && data.ok && data.authenticated) {
+        current = data.user;
+        effectiveRole = data.effectiveRole;
+        currentPin = pin;
+        if (data.roster) db.roster = data.roster;
+        if (data.adminMembers) db.adminMembers = data.adminMembers;
+        if (data.activeCycle) db.activeCycle = data.activeCycle;
+        if (data.tasks) db.tasks = data.tasks;
+        if (data.comments) db.comments = data.comments;
+        if (data.projects) db.projects = data.projects;
+        if (data.meetings) db.meetings = data.meetings;
+        if (data.letters) db.documents = data.letters;
+        if (data.followUps) db.followups = data.followUps;
+        if (data.leaves) db.leaves = data.leaves;
+        if (data.logs) db.logs = data.logs;
+        save();
+        onAuthenticated();
+        return;
+      } else {
+        toast('Incorrect PIN');
+        return;
+      }
+    } catch (e) {
+      toast('Cloud check failed, using offline fallback');
+    }
+  }
+
+  const demoPins = {
+    'ADM-HIDDEN': '9999',
+    'DIR-01': '1001',
+    'SDD-01': '2001',
+    'SDD-02': '2002',
+    'SDD-03': '2003',
+    'SDD-04': '2004',
+    'SDD-05': '2005',
+    'OS-01': '3001'
+  };
+  if (demoPins[userId] && demoPins[userId] === pin) {
+    current = userId === 'ADM-HIDDEN'
+      ? { id: 'ADM-HIDDEN', name: 'System Admin', role: 'Admin' }
+      : (db.roster.find(x => x.id === userId) || { id: userId, name: userId, role: 'Team Member' });
+    effectiveRole = current.role === 'Admin'
+      ? 'Admin'
+      : (current.role === 'Director' ? 'Director' : (current.id === db.activeCycle.currentLeadId ? 'TeamLead' : current.role));
+    currentPin = pin;
+    onAuthenticated();
+  } else {
+    toast('Incorrect member or PIN');
+  }
+}
+
+function handleSecretTap() {
+  adminTapCount += 1;
+  clearTimeout(adminTapTimer);
+  adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2200);
+  if (adminTapCount >= 5) {
+    adminTapCount = 0;
+    const p = prompt('Admin PIN:');
+    if (p !== null) attemptLogin('ADM-HIDDEN', p.trim());
+  }
+}
+
+function buildSidebar() {
+  const nav = document.getElementById('sidebarNav');
+  if (effectiveRole === 'Admin') {
+    nav.innerHTML = `
+      <div class="nav-label">Administration</div>
+      <button class="nav-btn active" data-page="admin"><span class="ico">⚙</span> Admin Control</button>
+      <button class="nav-btn" data-page="reports"><span class="ico">▥</span> Reports & Log</button>
+    `;
+    page = 'admin';
+  } else if (effectiveRole === 'Director' || effectiveRole === 'TeamLead') {
+    nav.innerHTML = `
+      <div class="nav-label">Workspace</div>
+      <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> Dashboard</button>
+      <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> Tasks</button>
+      <button class="nav-btn" data-page="projects"><span class="ico">▣</span> Projects</button>
+      <button class="nav-btn" data-page="meetings"><span class="ico">▦</span> Meetings</button>
+      <button class="nav-btn" data-page="documents"><span class="ico">▤</span> Documents</button>
+      <button class="nav-btn" data-page="followups"><span class="ico">↻</span> Follow-up</button>
+      <button class="nav-btn" data-page="leaves"><span class="ico">◷</span> Leave & Status</button>
+      <div class="nav-label">Management</div>
+      <button class="nav-btn" data-page="planner"><span class="ico">☷</span> Daily Planner</button>
+      <button class="nav-btn" data-page="reports"><span class="ico">▥</span> Reports</button>
+    `;
+    page = 'dashboard';
+  } else {
+    nav.innerHTML = `
+      <div class="nav-label">My Workspace</div>
+      <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> My Dashboard</button>
+      <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> My Tasks</button>
+      <button class="nav-btn" data-page="planner"><span class="ico">☷</span> Daily Planner</button>
+      <button class="nav-btn" data-page="projects"><span class="ico">▣</span> Projects</button>
+      <button class="nav-btn" data-page="meetings"><span class="ico">▦</span> Meetings</button>
+      <button class="nav-btn" data-page="documents"><span class="ico">▤</span> Documents</button>
+      <button class="nav-btn" data-page="followups"><span class="ico">↻</span> Follow-up</button>
+      <button class="nav-btn" data-page="leaves"><span class="ico">◷</span> Leave & Status</button>
+    `;
+    page = 'dashboard';
+  }
+  nav.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => go(b.dataset.page)));
+}
+
+function onAuthenticated() {
+  document.getElementById('loginPin').value = '';
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('syncTopBtn').classList.toggle('hidden', effectiveRole !== 'Admin');
+  document.getElementById('userLabel').textContent = `${current.name} · ${effectiveRole}`;
+  document.getElementById('cycleBadge').textContent = `Cycle #${db.activeCycle.cycleNumber} · Day ${getCycleDay()}/15`;
+  buildSidebar();
+  render();
+}
+
+function logout() {
+  current = null;
+  effectiveRole = 'Guest';
+  currentPin = '';
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  initLogin();
+}
+
+function go(p) {
+  page = p;
+  document.querySelectorAll('#sidebarNav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === p));
+  render();
+}
+
+function head(title, sub, action = '') {
+  return `<div class="page-head"><div><h2>${title}</h2><p>${sub}</p></div><div class="actions">${action}</div></div>`;
+}
+function stat(label, num, note) {
+  return `<div class="stat"><small>${label}</small><strong>${num}</strong><span>${note || ''}</span></div>`;
+}
+function statusBadge(s = 'Task Assigned') {
+  const cls = String(s).replace(/[^a-zA-Z0-9_]/g, '_');
+  return `<span class="status ${esc(cls)}">${esc(s)}</span>`;
+}
+function btnAdd(label, fn) {
+  return `<button class="btn" onclick="${fn}">＋ ${label}</button>`;
+}
+
+function visibleTasks() {
+  const list = db.tasks || [];
+  if (canManageAll()) return list;
+  return list.filter(t => t.ownerId === current.id || t.assignedTo === current.id || t.createdBy === current.id);
+}
+
+function render() {
+  if (!current) return;
+  const views = {
+    dashboard: dashboardPage,
+    tasks: tasksPage,
+    projects: () => simpleCollectionPage('projects', 'Projects', 'Project planning & subtasks', [
+      ['title', 'Project Title', 'text', 1],
+      ['ownerId', 'Lead Member', 'member'],
+      ['subtask', 'Key Subtask', 'text'],
+      ['due', 'Target Date', 'date'],
+      ['status', 'Status', 'select:Planned,Active,On Hold,Completed']
+    ], 'Projects'),
+    meetings: () => simpleCollectionPage('meetings', 'Meetings', 'Agenda, decisions & minutes', [
+      ['title', 'Meeting Agenda / Title', 'text', 1],
+      ['date', 'Date', 'date', 1],
+      ['time', 'Time', 'time'],
+      ['attendees', 'Participants', 'text'],
+      ['decisions', 'Decisions / Minutes', 'textarea']
+    ], 'Meetings'),
+    documents: () => simpleCollectionPage('documents', 'Documents & Letters', 'Incoming / outgoing correspondence register', [
+      ['refNo', 'Letter / Diary No.', 'text', 1],
+      ['title', 'Subject / Title', 'text', 1],
+      ['type', 'Type', 'select:Incoming,Outgoing'],
+      ['ownerId', 'Action With', 'member'],
+      ['date', 'Date', 'date']
+    ], 'Letters'),
+    followups: () => simpleCollectionPage('followups', 'Follow-up Register', 'Track commitments & next follow-up dates', [
+      ['title', 'Action / Item', 'text', 1],
+      ['ownerId', 'Responsible', 'member'],
+      ['due', 'Next Follow-up Date', 'date', 1],
+      ['status', 'Status', 'select:Pending,In Progress,Completed,Blocked']
+    ], 'FollowUps'),
+    leaves: leavesPage,
+    planner: plannerPage,
+    reports: reportsPage,
+    admin: adminPage
+  };
+  document.getElementById('main').innerHTML = (views[page] || dashboardPage)();
+}
+
+function dashboardPage() {
+  const ts = visibleTasks();
+  const approved = ts.filter(t => t.workflowStage === 'Approved / Completed').length;
+  const open = ts.filter(t => t.workflowStage !== 'Approved / Completed').length;
+  const overdue = ts.filter(t => t.workflowStage !== 'Approved / Completed' && (t.due || t.date) && (t.due || t.date) < dateToday()).length;
+  const dayNum = getCycleDay();
+  const pct = Math.min(100, Math.round((dayNum / 15) * 100));
+
+  const upcoming = ts.filter(t => t.workflowStage !== 'Approved / Completed')
+    .sort((a, b) => (a.due || a.date || '').localeCompare(b.due || b.date || '')).slice(0, 6);
+
+  const leadMember = db.roster.find(m => m.id === db.activeCycle.currentLeadId) || { name: '—', role: 'Team Lead' };
+
+  return head(
+    `Welcome, ${esc(current.name)}`,
+    `${effectiveRole} Dashboard · Cycle #${db.activeCycle.cycleNumber} (Day ${dayNum}/15)`,
+    btnAdd('New Task', 'openTaskModal()')
+  ) + `
+    <div class="stats">
+      ${stat('Open Tasks', open, 'Active workflow items')}
+      ${stat('Approved / Done', approved, 'Completed & approved')}
+      ${stat('Overdue', overdue, 'Past target date')}
+      ${stat('Cycle Progress', pct + '%', `Day ${dayNum} of 15`)}
+    </div>
+    <div class="grid2">
+      <section class="panel">
+        <h3>Priority & Active Tasks</h3>
+        ${upcoming.length ? `<div class="quick-list">${upcoming.map(t => `
+          <div class="quick-item">
+            <div>
+              <b>${esc(t.title)}</b>
+              <small>${esc(memberName(t.ownerId))} · Due ${esc(t.due || t.date || '—')}</small>
+            </div>
+            ${statusBadge(t.workflowStage || 'Task Assigned')}
+          </div>
+        `).join('')}</div>` : '<div class="empty">No active tasks right now.</div>'}
+      </section>
+      <section class="panel">
+        <h3>15-Day Team Lead Cycle</h3>
+        <div class="muted">Current Team Lead</div>
+        <h2 style="color:var(--navy);margin:6px 0">${esc(leadMember.name)}</h2>
+        <div class="muted">Started ${esc(db.activeCycle.startDate)} · Cycle #${db.activeCycle.cycleNumber}</div>
+        <div class="progress"><i style="width:${pct}%"></i></div>
+        ${effectiveRole === 'Director' ? `
+          <div style="margin-top:14px;">
+            <div class="field"><label>Lead Score (0–10)</label><input id="quickLeadScore" type="number" min="0" max="10" step="0.5" placeholder="8.5"></div>
+            <div class="field"><label>Feedback / ہدایت</label><input id="quickLeadNote" type="text" placeholder="Feedback for Team Lead..."></div>
+            <button class="btn gold small" onclick="submitLeadFeedback()">Save Feedback</button>
+          </div>
+        ` : ''}
+      </section>
+    </div>
+  `;
+}
+
+async function submitLeadFeedback() {
+  const score = parseFloat(document.getElementById('quickLeadScore').value);
+  const text = document.getElementById('quickLeadNote').value.trim();
+  if (isNaN(score) || score < 0 || score > 10) return toast('Enter score between 0 and 10');
+  const cmt = {
+    id: uid('CMT'),
+    taskId: 'CYCLE_' + db.activeCycle.cycleNumber,
+    authorId: current.id,
+    authorName: current.name,
+    text: `[Lead Score: ${score}/10] ${text}`,
+    createdAt: new Date().toLocaleString()
+  };
+  db.comments.push(cmt);
+  save();
+  await apiPost({ action: 'upsertEntity', collection: 'Comments', record: cmt });
+  toast('Feedback saved');
+  document.getElementById('quickLeadNote').value = '';
+}
+
+function tasksPage() {
+  const ts = visibleTasks();
+  const rows = ts.map(t => {
+    const stageSel = `<select onchange="changeStage('${esc(t.id)}', this.value)" style="padding:6px 8px;border-radius:8px;border:1px solid var(--line);">
+      ${WORKFLOW_STAGES.map(st => `<option value="${st}" ${t.workflowStage === st ? 'selected' : ''}>${st}</option>`).join('')}
+    </select>`;
+    const canResched = isWithin30MinBeforeEnd(t.endTime);
+    const reschedBtn = canResched
+      ? `<button class="btn light small" onclick="openRescheduleModal('${esc(t.id)}')">Reschedule</button>`
+      : '';
+    return `
+      <tr>
+        <td><b>${esc(t.title)}</b>${t.pendingReason ? `<div class="muted" style="color:var(--red)">Reason: ${esc(t.pendingReason)}</div>` : ''}</td>
+        <td>${esc(memberName(t.ownerId))}</td>
+        <td>${esc(t.due || t.date || '—')}</td>
+        <td>${statusBadge(t.workflowStage || 'Task Assigned')}</td>
+        <td>${stageSel} ${reschedBtn}</td>
+      </tr>
+    `;
+  }).join('');
+
+  return head('Tasks & 5-Stage Workflow', 'Assigned → In Progress → Under Review → Revision Required → Approved / Completed', btnAdd('New Task', 'openTaskModal()')) + `
+    <section class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task</th><th>Member</th><th>Due Date</th><th>Stage</th><th>Workflow / Action</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="5" class="empty">No tasks yet</td></tr>'}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+function openTaskModal() {
+  const memberOpts = db.roster.filter(m => m.active !== false && m.role !== 'Admin')
+    .map(m => `<option value="${esc(m.id)}" ${m.id === current.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+  document.getElementById('modalTitle').textContent = 'Create / Assign Task';
+  document.getElementById('modalBody').innerHTML = `
+    <form id="taskForm">
+      <div class="field"><label>Task Title *</label><input name="title" required placeholder="Task details..."></div>
+      <div class="form-grid">
+        <div class="field"><label>Assign To</label><select name="ownerId" ${canManageAll() ? '' : 'disabled'}>${memberOpts}</select></div>
+        <div class="field"><label>Due Date</label><input name="due" type="date" value="${dateToday()}"></div>
+        <div class="field"><label>My End Time (for 30-min review)</label><input name="endTime" type="time"></div>
+        <div class="field"><label>Initial Stage</label><select name="workflowStage">${WORKFLOW_STAGES.map(s => `<option>${s}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>Pending / Notes</label><input name="pendingReason" placeholder="Optional note or reason..."></div>
+      <div class="modal-actions">
+        <button type="button" class="btn light" onclick="closeModal()">Cancel</button>
+        <button class="btn" type="submit">Save Task</button>
+      </div>
+    </form>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('taskForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const rec = {
+      id: uid('TSK'),
+      title: f.get('title').trim(),
+      ownerId: canManageAll() ? f.get('ownerId') : current.id,
+      assignedBy: current.id,
+      date: dateToday(),
+      due: f.get('due') || dateToday(),
+      endTime: f.get('endTime') || '',
+      workflowStage: f.get('workflowStage') || 'Task Assigned',
+      pendingReason: f.get('pendingReason') || '',
+      cycleNumber: db.activeCycle.cycleNumber
+    };
+    db.tasks.push(rec);
+    save();
+    closeModal();
+    render();
+    toast('Task saved');
+    await apiPost({ action: 'upsertTask', record: rec });
+  };
+}
+
+async function changeStage(taskId, stage) {
+  const t = db.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  t.workflowStage = stage;
+  save();
+  render();
+  await apiPost({ action: 'upsertTask', record: t });
+}
+
+function openRescheduleModal(taskId) {
+  const t = db.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  document.getElementById('modalTitle').textContent = 'Reschedule Task';
+  document.getElementById('modalBody').innerHTML = `
+    <p><b>${esc(t.title)}</b></p>
+    <div class="actions" style="margin:12px 0;">
+      <button class="btn light small" onclick="applyReschedule('${esc(taskId)}','tomorrow')">Tomorrow / کل</button>
+      <button class="btn light small" onclick="applyReschedule('${esc(taskId)}','day_after')">Day After / پرسوں</button>
+      <button class="btn light small" onclick="applyReschedule('${esc(taskId)}','week')">1 Week Later</button>
+    </div>
+    <div class="field"><label>Or Pick Custom Date</label><input id="customReschedDate" type="date" value="${esc(t.due || dateToday())}"></div>
+    <div class="modal-actions">
+      <button class="btn light" onclick="closeModal()">Close</button>
+      <button class="btn" onclick="applyReschedule('${esc(taskId)}','custom')">Apply Date</button>
+    </div>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+async function applyReschedule(taskId, mode) {
+  const t = db.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  const base = new Date((t.due || dateToday()) + 'T00:00:00');
+  if (mode === 'tomorrow') base.setDate(base.getDate() + 1);
+  else if (mode === 'day_after') base.setDate(base.getDate() + 2);
+  else if (mode === 'week') base.setDate(base.getDate() + 7);
+  else if (mode === 'custom') {
+    const val = document.getElementById('customReschedDate').value;
+    if (!val) return;
+    t.due = val;
+    t.date = val;
+  }
+  if (mode !== 'custom') {
+    const iso = base.toISOString().slice(0, 10);
+    t.due = iso;
+    t.date = iso;
+  }
+  t.workflowStage = 'Task Assigned';
+  save();
+  closeModal();
+  render();
+  toast('Task rescheduled');
+  await apiPost({ action: 'upsertTask', record: t });
+}
+
+function simpleCollectionPage(prop, title, sub, fields, cloudCol) {
+  const arr = db[prop] || [];
+  const rows = arr.map(x => `
+    <tr>
+      <td><b>${esc(x.title)}</b>${x.subtask ? `<div class="muted">${esc(x.subtask)}</div>` : ''}${x.decisions ? `<div class="muted">${esc(x.decisions)}</div>` : ''}</td>
+      <td>${esc(x.refNo || memberName(x.ownerId) || '—')}</td>
+      <td>${esc(x.due || x.date || '—')}</td>
+      <td>${statusBadge(x.status || x.type || 'Active')}</td>
+    </tr>
+  `).join('');
+
+  return head(title, sub, btnAdd('Add ' + title, `openGenericModal('${prop}','${title}','${cloudCol}',${JSON.stringify(fields).replace(/"/g, '&quot;')})`)) + `
+    <section class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Title / Subject</th><th>Owner / Ref</th><th>Date</th><th>Status / Type</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="4" class="empty">No records yet</td></tr>'}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+function openGenericModal(prop, title, cloudCol, fields) {
+  const memberOpts = `<option value="">Select</option>` + db.roster.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+  const htmlFields = fields.map(([k, lbl, kind, req]) => {
+    let inp = '';
+    if (kind === 'textarea') inp = `<textarea name="${k}" rows="3"></textarea>`;
+    else if (kind === 'member') inp = `<select name="${k}">${memberOpts}</select>`;
+    else if (kind.startsWith('select:')) inp = `<select name="${k}">${kind.slice(7).split(',').map(v => `<option>${v}</option>`).join('')}</select>`;
+    else inp = `<input name="${k}" type="${kind}" ${kind === 'date' ? `value="${dateToday()}"` : ''} ${req ? 'required' : ''}>`;
+    return `<div class="field ${kind === 'textarea' ? 'wide' : ''}"><label>${lbl}${req ? ' *' : ''}</label>${inp}</div>`;
+  }).join('');
+
+  document.getElementById('modalTitle').textContent = 'Add ' + title;
+  document.getElementById('modalBody').innerHTML = `
+    <form id="genForm">
+      <div class="form-grid">${htmlFields}</div>
+      <div class="modal-actions">
+        <button type="button" class="btn light" onclick="closeModal()">Cancel</button>
+        <button class="btn" type="submit">Save</button>
+      </div>
+    </form>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('genForm').onsubmit = async e => {
+    e.preventDefault();
+    const rec = { id: uid(cloudCol.slice(0, 3).toUpperCase()), ...Object.fromEntries(new FormData(e.target)), createdBy: current.id };
+    db[prop] = db[prop] || [];
+    db[prop].push(rec);
+    save();
+    closeModal();
+    render();
+    toast('Saved');
+    await apiPost({ action: 'upsertEntity', collection: cloudCol, record: rec });
+  };
+}
+
+function leavesPage() {
+  const list = db.leaves || [];
+  return head('Leave & Availability', 'Leave, field visit, meeting & daily status', btnAdd('Update Status', 'openLeaveModal()')) + `
+    <section class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Member</th><th>Date</th><th>Status</th><th>Note</th></tr></thead>
+          <tbody>${list.map(x => `<tr><td>${esc(memberName(x.userId))}</td><td>${esc(x.date)}</td><td>${statusBadge(x.status)}</td><td>${esc(x.note || '—')}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No entries yet</td></tr>'}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+function openLeaveModal() {
+  document.getElementById('modalTitle').textContent = 'Update Availability / Leave';
+  document.getElementById('modalBody').innerHTML = `
+    <form id="lvForm">
+      <div class="field"><label>Status</label><select name="status"><option>Available</option><option>Leave</option><option>Field Visit</option><option>In Meeting</option></select></div>
+      <div class="field"><label>Date</label><input name="date" type="date" value="${dateToday()}" required></div>
+      <div class="field"><label>Note</label><input name="note" placeholder="Optional details..."></div>
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div>
+    </form>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('lvForm').onsubmit = async e => {
+    e.preventDefault();
+    const rec = { id: uid('LVE'), userId: current.id, ...Object.fromEntries(new FormData(e.target)) };
+    db.leaves.push(rec);
+    save();
+    closeModal();
+    render();
+    toast('Status updated');
+    await apiPost({ action: 'upsertEntity', collection: 'Leaves', record: rec });
+  };
+}
+
+function plannerPage() {
+  const items = (db.planner || []).filter(x => canManageAll() || x.owner === current.id);
+  return head('Daily Planner', 'Daily notes & personal work checklist', btnAdd('Add Note / Item', 'openPlannerModal()')) + `
+    <section class="panel">
+      ${items.map(x => `
+        <div class="quick-item">
+          <div><b>${esc(x.title)}</b><small>${esc(x.date)} · ${esc(memberName(x.owner))}</small></div>
+          <button class="btn light small" onclick="togglePlanner('${esc(x.id)}')">${x.done ? 'Completed' : 'Mark Done'}</button>
+        </div>
+      `).join('') || '<div class="empty">No planner notes yet.</div>'}
+    </section>
+  `;
+}
+
+function openPlannerModal() {
+  document.getElementById('modalTitle').textContent = 'Add Daily Planner Note';
+  document.getElementById('modalBody').innerHTML = `
+    <form id="plForm">
+      <div class="field"><label>Note / Plan *</label><textarea name="title" required rows="3"></textarea></div>
+      <div class="field"><label>Date</label><input name="date" type="date" value="${dateToday()}" required></div>
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div>
+    </form>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('plForm').onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    db.planner.push({ id: uid('PLN'), title: f.get('title'), date: f.get('date'), owner: current.id, done: false });
+    save();
+    closeModal();
+    render();
+    toast('Saved');
+  };
+}
+
+function togglePlanner(pid) {
+  const x = db.planner.find(p => p.id === pid);
+  if (x) { x.done = !x.done; save(); render(); }
+}
+
+function reportsPage() {
+  const ts = visibleTasks();
+  const approved = ts.filter(t => t.workflowStage === 'Approved / Completed').length;
+  const pct = ts.length ? Math.round((approved / ts.length) * 100) : 0;
+  return head('Reports & Activity Log', `Cycle #${db.activeCycle.cycleNumber} summary`) + `
+    <div class="stats">
+      ${stat('Total Tasks', ts.length, 'Visible records')}
+      ${stat('Approved', approved, 'Completed & approved')}
+      ${stat('Approval Rate', pct + '%', 'Cycle progress')}
+      ${stat('Cycle Day', `${getCycleDay()} / 15`, `Lead: ${memberName(db.activeCycle.currentLeadId)}`)}
+    </div>
+    <section class="panel">
+      <h3>Workflow Stage Breakdown</h3>
+      ${WORKFLOW_STAGES.map(st => {
+        const n = ts.filter(t => t.workflowStage === st).length;
+        const w = ts.length ? Math.round((n / ts.length) * 100) : 0;
+        return `<div class="report-row"><b>${esc(st)}</b><div class="progress"><i style="width:${w}%"></i></div><span>${n}</span></div>`;
+      }).join('')}
+    </section>
+    <section class="panel">
+      <h3>Activity Log</h3>
+      ${(db.logs || []).slice().reverse().map(l => `<div class="muted" style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(l.summary || '')}</div>`).join('') || '<div class="empty">No logs recorded yet.</div>'}
+    </section>
+  `;
+}
+
+function adminPage() {
+  const leadCandidates = db.roster.filter(m => m.role === 'Team Member' || m.role === 'Secretary');
+  return head('Admin Control', 'Manage Team Lead rotation, members, roles & PINs', `<button class="btn gold" onclick="openCloudModal()">Drive Sync URL</button>`) + `
+    <section class="panel">
+      <h3>1. Assign 15-Day Team Lead</h3>
+      <div class="form-grid">
+        <div class="field"><label>Select Team Lead</label><select id="admLeadSel">${leadCandidates.map(m => `<option value="${esc(m.id)}" ${m.id === db.activeCycle.currentLeadId ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
+        <div class="field"><label>Cycle Start Date</label><input id="admLeadStart" type="date" value="${esc(db.activeCycle.startDate || dateToday())}"></div>
+      </div>
+      <button class="btn" onclick="saveAdminLead()">Update Team Lead</button>
+    </section>
+    <section class="panel">
+      <h3>2. Add / Update Member & PIN</h3>
+      <div class="form-grid">
+        <div class="field"><label>Member ID</label><input id="admMemId" placeholder="SDD-06"></div>
+        <div class="field"><label>Full Name</label><input id="admMemName" placeholder="Name & Designation"></div>
+        <div class="field"><label>Role</label><select id="admMemRole"><option>Team Member</option><option>Secretary</option><option>Director</option></select></div>
+        <div class="field"><label>New PIN (optional on edit)</label><input id="admMemPin" placeholder="4-digit PIN"></div>
+      </div>
+      <button class="btn gold" onclick="saveAdminMember()">Save Member</button>
+      <div class="table-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Lead</th></tr></thead>
+          <tbody>${db.roster.map(m => `<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td>${m.id === db.activeCycle.currentLeadId ? '<b>Current Lead</b>' : '—'}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+async function saveAdminLead() {
+  const leadId = document.getElementById('admLeadSel').value;
+  const startDate = document.getElementById('admLeadStart').value || dateToday();
+  db.activeCycle = {
+    id: 'cycle-' + ((db.activeCycle.cycleNumber || 1) + 1),
+    cycleNumber: (db.activeCycle.cycleNumber || 1) + 1,
+    startDate,
+    currentLeadId: leadId
+  };
+  save();
+  await apiPost({ action: 'setLead', record: { currentLeadId: leadId, startDate } });
+  toast('Team Lead updated');
+  render();
+}
+
+async function saveAdminMember() {
+  const id = document.getElementById('admMemId').value.trim();
+  const name = document.getElementById('admMemName').value.trim();
+  const role = document.getElementById('admMemRole').value;
+  const newPin = document.getElementById('admMemPin').value.trim();
+  if (!id || !name) return toast('Enter ID and Name');
+  const idx = db.roster.findIndex(m => m.id === id);
+  const item = { id, name, role, active: true };
+  if (idx >= 0) db.roster[idx] = item;
+  else db.roster.push(item);
+  save();
+  await apiPost({ action: 'upsertMember', record: { id, name, role, newPin } });
+  toast('Member saved');
+  document.getElementById('admMemId').value = '';
+  document.getElementById('admMemName').value = '';
+  document.getElementById('admMemPin').value = '';
+  render();
+}
+
+function openCloudModal() {
+  document.getElementById('modalTitle').textContent = 'Google Apps Script Cloud Sync';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="field"><label>Web App URL (/exec)</label><input id="cloudUrlInput" value="${esc(db.scriptUrl || '')}" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <div class="modal-actions">
+      <button class="btn light" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="saveCloudUrl()">Save & Sync</button>
+    </div>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+async function saveCloudUrl() {
+  db.scriptUrl = document.getElementById('cloudUrlInput').value.trim();
+  save();
+  closeModal();
+  if (db.scriptUrl) {
+    const data = await apiGetBootstrap(current ? current.id : '', currentPin || '');
+    if (data && data.ok) {
+      if (data.roster) db.roster = data.roster;
+      if (data.activeCycle) db.activeCycle = data.activeCycle;
+      save();
+      toast('Synced with Cloud Backend');
+      render();
+    }
+  }
+}
+
+function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+document.getElementById('modal').addEventListener('click', e => { if (e.target === document.getElementById('modal')) closeModal(); });
+document.getElementById('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  attemptLogin(document.getElementById('loginMember').value, document.getElementById('loginPin').value.trim());
+});
+document.getElementById('brandMarkTap').addEventListener('click', handleSecretTap);
+document.getElementById('loginTitleTap').addEventListener('click', handleSecretTap);
+
+initLogin();
+</script>
+</body>
+</html>
