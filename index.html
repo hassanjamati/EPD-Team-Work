@@ -3,249 +3,313 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>15-Day Team Lead System</title>
+  <title>Team Lead &amp; Daily Task App</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #eef2f6;
       --card: #ffffff;
-      --primary: #14365d;
-      --accent: #0f766e;
+      --primary: #12355b;
+      --accent: #0d7377;
       --warn: #b45309;
       --danger: #b91c1c;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .container { max-width: 1020px; margin: 0 auto; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
-    h1, h2, h3, h4 { margin: 0 0 10px 0; color: var(--primary); }
-    .ltr-title { direction: ltr; text-align: left; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .col { flex: 1 1 200px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; font-size: 16px; line-height: 1.55; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(15,23,42,0.06); }
+    h1 { font-size: 24px; margin: 0 0 6px 0; color: var(--primary); }
+    h2 { font-size: 20px; margin: 0 0 10px 0; color: var(--primary); }
+    h3 { font-size: 18px; margin: 0 0 8px 0; color: var(--primary); }
+    h4 { font-size: 16px; margin: 14px 0 8px 0; color: var(--primary); }
+    .guide-box { background: #f0f9ff; border-right: 4px solid var(--primary); padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; color: #1e293b; font-size: 15px; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+    .col { flex: 1 1 220px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 15px; color: #1e293b; }
     input, select, textarea, button {
-      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px;
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #94a3b8; font-size: 16px; background: #fff; color: var(--text);
     }
-    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 600; }
-    button:hover { opacity: 0.93; }
+    textarea { min-height: 80px; }
+    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 700; font-size: 16px; padding: 12px 16px; }
+    button:hover { opacity: 0.94; }
     button.secondary { background: #475569; }
     button.accent { background: var(--accent); }
     button.warn { background: var(--warn); }
     button.danger { background: var(--danger); }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .High { background: #fee2e2; color: var(--danger); }
-    .Medium { background: #fef3c7; color: var(--warn); }
-    .Low { background: #e0f2fe; color: #0369a1; }
-    .task-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; background: #fafafa; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .alert { background: #fffbeb; border: 1px solid #f59e0b; color: #78350f; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .tabs button { width: auto; padding: 8px 14px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #e2e8f0; color: #0f172a; }
+    .task-item { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-top: 12px; background: #f8fafc; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .alert { background: #fffbeb; border: 1.5px solid #f59e0b; color: #78350f; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 15px; }
+    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .tabs button { padding: 13px 10px; font-size: 15px; border-radius: 10px; }
+    .tabs button.active-tab { background: var(--accent); outline: 3px solid #99f6e4; }
     .hidden { display: none; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
-    th, td { border: 1px solid var(--border); padding: 8px; text-align: right; }
-    th { background: #f1f5f9; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; background: #fff; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: right; }
+    th { background: #e2e8f0; color: #0f172a; }
+    .table-wrap { overflow-x: auto; }
+    hr { margin: 20px 0; border: none; border-top: 1.5px solid #e2e8f0; }
   </style>
 </head>
 <body>
 <div class="container">
+  <!-- Top Header -->
   <div class="card">
-    <div class="row" style="justify-content: space-between;">
-      <div>
-        <h1 class="ltr-title">15-Day Team Lead &amp; Performance System</h1>
+    <div class="row" style="justify-content: space-between; align-items: center;">
+      <div class="col" style="flex: 2 1 280px;">
+        <h1>Team Lead &amp; Daily Task System</h1>
         <div class="muted" id="cycleInfo">سائیکل لوڈ ہو رہا ہے...</div>
         <div class="muted" id="syncStatus">گوگل ڈرائیو / لوکل اسٹوریج تیار</div>
       </div>
-      <div class="row" style="width:auto;">
-        <button type="button" class="secondary" style="width:auto;" id="driveSyncBtn">Drive Sync</button>
-        <button type="button" class="danger hidden" id="logoutBtn" style="width:auto;">Logout</button>
+      <div class="row" style="width: auto; flex: 0 0 auto;">
+        <button type="button" class="secondary" style="width: auto;" id="driveSyncBtn">Drive Sync</button>
+        <button type="button" class="danger hidden" id="logoutBtn" style="width: auto;">Logout</button>
       </div>
     </div>
-    <div id="cloudBox" class="hidden" style="margin-top:12px;">
-      <label class="muted">Google Apps Script Web App URL:</label>
-      <div class="row" style="margin-top:6px;">
+
+    <div id="cloudBox" class="hidden" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0;">
+      <div class="guide-box">یہاں اپنا Google Apps Script Web App URL ڈالیں تاکہ سب ممبرز کا ڈیٹا گوگل ڈرائیو میں محفوظ رہے۔</div>
+      <label for="scriptUrlInput">Google Apps Script Web App URL</label>
+      <div class="row">
         <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="col" />
-        <button type="button" class="accent" style="width:auto;" id="saveSyncBtn">Save &amp; Sync</button>
+        <button type="button" class="accent" style="width: auto;" id="saveSyncBtn">Save &amp; Sync</button>
       </div>
     </div>
   </div>
 
+  <!-- Login Card -->
   <div class="card" id="loginCard">
-    <h2>سادہ لاگ ان (Name / No. + PIN)</h2>
+    <h2>سادہ لاگ ان (Name / ID + PIN)</h2>
+    <div class="guide-box">اپنا نام یا ID منتخب کریں اور 4 ہندسوں کا PIN درج کر کے اندر آئیں۔ کوئی لمبا فارم یا پاسورڈ درکار نہیں۔</div>
     <div class="row">
       <div class="col">
-        <label class="muted">ممبر منتخب کریں</label>
+        <label for="loginUser">ممبر منتخب کریں</label>
         <select id="loginUser"></select>
       </div>
       <div class="col">
-        <label class="muted">4 ہندسوں کا PIN</label>
-        <input type="password" id="loginPin" maxlength="6" placeholder="PIN درج کریں" />
+        <label for="loginPin">4 ہندسوں کا PIN</label>
+        <input type="password" id="loginPin" maxlength="6" placeholder="مثال: 0001" />
       </div>
-      <div class="col" style="flex:0 0 140px; align-self:flex-end;">
+      <div class="col" style="flex: 0 0 170px; align-self: flex-end;">
         <button type="button" id="loginBtn">انٹر ہوں</button>
       </div>
     </div>
-    <div class="muted" style="margin-top:10px;">
-      ڈیفالٹ PINs: Director (0001)، Team Lead (1111)، Colleague 1 (2221)، Colleague 2 (2222)، Colleague 3 (2223)، Secretary (3331)
+    <div class="muted" style="margin-top: 12px;">
+      ڈیفالٹ PINs: Director (0001)، Admin / Lead (1111)، Secretary (3331)، باقی ممبرز (2221 تا 2225) — آپ Admin ٹیب میں نام، ID اور PIN تبدیل کر سکتے ہیں۔
     </div>
   </div>
 
+  <!-- Main Workspace -->
   <div id="appSection" class="hidden">
     <div id="reminderBanner" class="alert hidden"></div>
 
     <div class="tabs">
-      <button type="button" data-tab="myDay">میرا ڈیلی پلان</button>
-      <button type="button" data-tab="teamBoard">ٹیم بورڈ</button>
-      <button type="button" data-tab="assignTask">ٹاسک اسائن</button>
-      <button type="button" data-tab="leadEval">15-Day اسکور (Out of 10)</button>
-      <button type="button" data-tab="adminGov">Lead تبدیلی و ماڈیولز</button>
-      <button type="button" data-tab="reports">Weekly &amp; 15-Day Report</button>
+      <button type="button" data-tab="myDay" class="active-tab">میرا ڈیلی پلان</button>
+      <button type="button" data-tab="teamBoard">ٹیم و سیکرٹری بورڈ</button>
+      <button type="button" data-tab="assignTask">ٹاسک اسائن کریں</button>
+      <button type="button" data-tab="leadEval">15ویں دن اسکور (10/10)</button>
+      <button type="button" data-tab="adminGov">Admin و Team Lead</button>
+      <button type="button" data-tab="reports">رپورٹس (Weekly / 15-Day)</button>
     </div>
 
+    <!-- Tab 1: My Day -->
     <div class="card tab-panel" id="tab-myDay">
-      <h3>اوقاتِ کار اور ڈیلی ٹاسک</h3>
+      <h3>میرا روزانہ شیڈول اور ٹاسک</h3>
+      <div class="guide-box">
+        <strong>یہاں کیا کرنا ہے:</strong> پہلے اپنا <strong>Start Time</strong> اور <strong>End Time</strong> لکھیں، پھر ایک ایک کر کے اپنے آج کے ٹاسک درج کریں۔ شام 6 بجے کے بعد نامکمل ٹاسک کو ڈراپ ڈاؤن سے ری سکیجول کیا جا سکتا ہے۔
+      </div>
+
       <div class="row">
         <div class="col">
-          <label class="muted">تاریخ</label>
+          <label for="workDate">تاریخ</label>
           <input type="date" id="workDate" />
         </div>
         <div class="col">
-          <label class="muted">Start Time</label>
+          <label for="startTime">Start Time</label>
           <input type="time" id="startTime" />
         </div>
         <div class="col">
-          <label class="muted">End Time</label>
+          <label for="endTime">End Time</label>
           <input type="time" id="endTime" />
         </div>
       </div>
 
-      <div class="row" style="margin-top:12px;">
-        <div class="col" style="flex:2 1 260px;">
-          <input type="text" id="newTaskTitle" placeholder="نیا ٹاسک لکھیں..." />
+      <div class="row" style="margin-top: 14px;">
+        <div class="col" style="flex: 3 1 300px;">
+          <label for="newTaskTitle">نیا ٹاسک لکھیں</label>
+          <input type="text" id="newTaskTitle" placeholder="آج کا کام یہاں لکھیں..." />
         </div>
-        <div class="col" style="flex:0 0 150px;">
-          <select id="newTaskPriority">
-            <option value="High">High</option>
-            <option value="Medium" selected>Medium</option>
-            <option value="Low">Low</option>
-          </select>
-        </div>
-        <div class="col" style="flex:0 0 140px;">
-          <button type="button" class="accent" id="addTaskBtn">شامل کریں</button>
+        <div class="col" style="flex: 1 1 170px; align-self: flex-end;">
+          <button type="button" class="accent" id="addTaskBtn">ٹاسک شامل کریں</button>
         </div>
       </div>
 
       <div id="myTasksList"></div>
 
-      <h3 style="margin-top:18px;">Daily Notes</h3>
-      <textarea id="dailyNoteInput" rows="2" placeholder="آج کا مختصر نوٹ لکھیں..."></textarea>
-      <button type="button" style="width:auto; margin-top:8px;" id="saveNoteBtn">نوٹ محفوظ کریں</button>
+      <hr />
+      <h3>Daily Notes (دن کے آخر کا خلاصہ)</h3>
+      <div class="guide-box">دن کے آخر میں مختصر نوٹ لکھیں کہ آج کیا اہم کام مکمل ہوا یا کیا بات نوٹ کرنے والی ہے۔</div>
+      <label for="dailyNoteInput">آج کا نوٹ</label>
+      <textarea id="dailyNoteInput" placeholder="یہاں آج کے کام کا مختصر نوٹ لکھیں..."></textarea>
+      <div style="margin-top: 10px;">
+        <button type="button" style="width: auto;" id="saveNoteBtn">نوٹ محفوظ کریں</button>
+      </div>
     </div>
 
+    <!-- Tab 2: Team & Secretary Board -->
     <div class="card tab-panel hidden" id="tab-teamBoard">
-      <h3>ٹیم ٹاسک بورڈ، Overdue اور Comments</h3>
+      <h3>ٹیم ممبرز اور آفس سیکرٹری کا ڈیٹا بورڈ</h3>
+      <div class="guide-box">
+        <strong>یہاں کیا دیکھ سکتے ہیں:</strong> ڈائریکٹر صاحب اور مقرر کردہ Team Lead کو تمام ممبرز اور آفس سیکرٹری کے ٹاسک، تاخیر شدہ (Overdue) کام، اور وجوہات نظر آتے ہیں۔ یہاں مختصر ہدایت/کمنٹ بھی لکھا جا سکتا ہے۔
+      </div>
       <div id="teamBoardContent"></div>
     </div>
 
+    <!-- Tab 3: Assign Task -->
     <div class="card tab-panel hidden" id="tab-assignTask">
-      <h3>ٹاسک اسائنمنٹ اور ٹریکنگ</h3>
+      <h3>ٹیم ممبر یا آفس سیکرٹری کو ٹاسک اسائن کریں</h3>
+      <div class="guide-box">
+        <strong>یہاں کیا کرنا ہے:</strong> جس ممبر یا آفس سیکرٹری کو کام دینا ہے اسے منتخب کریں، تاریخ اور ٹاسک لکھیں۔ کس نے، کس کو، اور کب ٹاسک دیا اس کا مکمل ریکارڈ نیچے جدول میں محفوظ ہوتا ہے۔
+      </div>
       <div class="row">
         <div class="col">
-          <label class="muted">کس کو اسائن کرنا ہے؟</label>
+          <label for="assignToSelect">کس کو ٹاسک دینا ہے؟</label>
           <select id="assignToSelect"></select>
         </div>
         <div class="col">
-          <label class="muted">Priority</label>
-          <select id="assignPriority">
-            <option value="High">High</option>
-            <option value="Medium" selected>Medium</option>
-            <option value="Low">Low</option>
-          </select>
-        </div>
-        <div class="col">
-          <label class="muted">تاریخ</label>
+          <label for="assignDate">مقررہ تاریخ</label>
           <input type="date" id="assignDate" />
         </div>
       </div>
-      <div class="row" style="margin-top:10px;">
-        <div class="col">
-          <input type="text" id="assignTitle" placeholder="اسائن کیے جانے والے ٹاسک کی تفصیل..." />
+      <div class="row" style="margin-top: 12px;">
+        <div class="col" style="flex: 3 1 300px;">
+          <label for="assignTitle">ٹاسک کی تفصیل</label>
+          <input type="text" id="assignTitle" placeholder="اسائن کیے جانے والے کام کی تفصیل لکھیں..." />
         </div>
-        <div class="col" style="flex:0 0 160px;">
-          <button type="button" class="accent" id="assignTaskBtn">اسائن کریں</button>
+        <div class="col" style="flex: 1 1 180px; align-self: flex-end;">
+          <button type="button" class="accent" id="assignTaskBtn">ٹاسک اسائن کریں</button>
         </div>
       </div>
-      <div id="assignedLog" style="margin-top:14px;"></div>
+      <div id="assignedLog" style="margin-top: 18px;"></div>
     </div>
 
+    <!-- Tab 4: 15th Day Rating -->
     <div class="card tab-panel hidden" id="tab-leadEval">
       <h3>15ویں دن ٹیم لیڈ کی مارکنگ (10 میں سے نمبر)</h3>
+      <div class="guide-box">
+        <strong>یہاں کیا کرنا ہے:</strong> 15 دن مکمل ہونے پر پوری ٹیم اور ڈائریکٹر صاحب موجودہ Team Lead کو 10 میں سے نمبر دیتے ہیں۔ (نیچے ٹیسٹ سوئچ بھی موجود ہے اگر آپ 15ویں دن سے پہلے چیک کرنا چاہیں)۔
+      </div>
       <div id="ratingStatusBox" class="alert"></div>
+      <div class="row" style="margin-bottom: 12px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; width:auto;">
+          <input type="checkbox" id="forceRatingToggle" style="width:auto;" />
+          <span>ٹیسٹنگ کے لیے ابھی مارکنگ فارم کھولیں</span>
+        </label>
+      </div>
       <div id="ratingFormBox"></div>
-      <div id="ratingSummaryBox" style="margin-top:14px;"></div>
+      <div id="ratingSummaryBox" style="margin-top: 16px;"></div>
     </div>
 
+    <!-- Tab 5: Admin & Team Lead Governance -->
     <div class="card tab-panel hidden" id="tab-adminGov">
-      <h3>15 دن بعد نیا Team Lead مقرر کرنا (Director / Admin)</h3>
+      <h3>1. نیا Team Lead مقرر کرنا (Director / Admin کنٹرول)</h3>
+      <div class="guide-box">
+        <strong>کیوں اور کیسے:</strong> ٹیم لیڈ کا دورانیہ مکمل ہونے پر ڈائریکٹر صاحب یا ایڈمن جس ممبر کو نیا Team Lead منتخب کریں گے، ایپ میں فوراً اس کا رول Team Lead ہو جائے گا اور اسے باقی ممبرز و سیکرٹری کا ڈیٹا دکھنے لگے گا۔
+      </div>
       <div class="row">
         <div class="col">
-          <label class="muted">نیا Team Lead منتخب کریں</label>
+          <label for="nextLeadSelect">نیا Team Lead منتخب کریں</label>
           <select id="nextLeadSelect"></select>
         </div>
         <div class="col">
-          <label class="muted">نئے 15 دن کی شروعاتی تاریخ</label>
+          <label for="nextCycleStartDate">نئے دورانیہ کی شروعاتی تاریخ</label>
           <input type="date" id="nextCycleStartDate" />
         </div>
-        <div class="col" style="flex:0 0 220px; align-self:flex-end;">
-          <button type="button" class="warn" id="rotateLeadBtn">نیا Team Lead اسائن کریں</button>
+        <div class="col" style="flex: 0 0 220px; align-self: flex-end;">
+          <button type="button" class="warn" id="rotateLeadBtn">Team Lead مقرر کریں</button>
         </div>
       </div>
 
-      <hr style="margin:18px 0; border:none; border-top:1px solid var(--border);" />
-
-      <h3>سابقہ 2 ٹیم لیڈز کی مارکنگ شامل کریں (Admin / Director)</h3>
+      <hr />
+      <h3>2. ٹیم ممبرز کے نام، IDs اور PINs کا انتظام (Admin)</h3>
+      <div class="guide-box">ڈائریکٹر صاحب، آفس سیکرٹری، اور ٹیم ممبرز کے نام، آئی ڈی اور پن اپنی مرضی سے سیٹ یا اپ ڈیٹ کریں۔</div>
       <div class="row">
         <div class="col">
-          <label class="muted">سابقہ Team Lead کا نام</label>
-          <input type="text" id="pastLeadName" placeholder="مثال: ممبر کا نام" />
+          <label for="memberNameInput">نام</label>
+          <input type="text" id="memberNameInput" placeholder="مثال: احمد رضا" />
         </div>
         <div class="col">
-          <label class="muted">دورانیہ / نوٹ</label>
-          <input type="text" id="pastLeadPeriod" placeholder="مثال: پچھلا 15 روزہ سائیکل" />
+          <label for="memberIdInput">ID / نمبر</label>
+          <input type="text" id="memberIdInput" placeholder="مثال: M-01" />
         </div>
         <div class="col">
-          <label class="muted">نمبر (10 میں سے)</label>
+          <label for="memberRoleInput">رول</label>
+          <select id="memberRoleInput">
+            <option value="Member">Team Member</option>
+            <option value="Secretary">Office Secretary</option>
+            <option value="Director">Director</option>
+          </select>
+        </div>
+        <div class="col">
+          <label for="memberPinInput">PIN</label>
+          <input type="text" id="memberPinInput" maxlength="6" placeholder="مثال: 4411" />
+        </div>
+        <div class="col" style="flex: 0 0 180px; align-self: flex-end;">
+          <button type="button" class="accent" id="saveMemberBtn">ممبر محفوظ کریں</button>
+        </div>
+      </div>
+      <div id="membersRosterBox" style="margin-top: 12px;"></div>
+
+      <hr />
+      <h3>3. سابقہ 2 ٹیم لیڈز کی مارکنگ (10 میں سے)</h3>
+      <div class="guide-box">جو 2 ممبرز پہلے یہ ذمہ داری ادا کر چکے ہیں، ان کی مارکنگ یہاں درج کریں۔</div>
+      <div class="row">
+        <div class="col">
+          <label for="pastLeadName">سابقہ Team Lead کا نام</label>
+          <input type="text" id="pastLeadName" placeholder="نام لکھیں" />
+        </div>
+        <div class="col">
+          <label for="pastLeadPeriod">دورانیہ / نوٹ</label>
+          <input type="text" id="pastLeadPeriod" placeholder="مثال: پچھلا 15 دن کا دور" />
+        </div>
+        <div class="col">
+          <label for="pastLeadScore">نمبر (0 تا 10)</label>
           <input type="number" id="pastLeadScore" min="0" max="10" step="0.5" placeholder="0 تا 10" />
         </div>
-        <div class="col" style="flex:0 0 160px; align-self:flex-end;">
-          <button type="button" class="accent" id="addPastLeadBtn">مارکنگ محفوظ کریں</button>
+        <div class="col" style="flex: 0 0 180px; align-self: flex-end;">
+          <button type="button" class="accent" id="addPastLeadBtn">مارکنگ شامل کریں</button>
         </div>
       </div>
-      <div id="pastLeadsTable" style="margin-top:10px;"></div>
+      <div id="pastLeadsTable" style="margin-top: 10px;"></div>
 
-      <hr style="margin:18px 0; border:none; border-top:1px solid var(--border);" />
-
-      <h3>ایپ میں مزید فنکشنز / کسٹم ماڈیولز شامل کریں</h3>
+      <hr />
+      <h3>4. مزید نئے فنکشنز / نوٹس شامل کرنے کی سہولت</h3>
+      <div class="guide-box">آگے چل کر ایپ میں کوئی نیا اصول یا فیچر شامل کرنا ہو تو یہاں عنوان اور تفصیل محفوظ کریں۔</div>
       <div class="row">
         <div class="col">
-          <input type="text" id="customFeatureTitle" placeholder="نئے فیچر یا ماڈیول کا نام..." />
+          <label for="customFeatureTitle">نئے فیچر کا نام</label>
+          <input type="text" id="customFeatureTitle" placeholder="فیچر کا عنوان..." />
         </div>
-        <div class="col" style="flex:2 1 280px;">
-          <input type="text" id="customFeatureDesc" placeholder="یہ فیچر کیسے کام کرے گا؟" />
+        <div class="col" style="flex: 2 1 280px;">
+          <label for="customFeatureDesc">تفصیل</label>
+          <input type="text" id="customFeatureDesc" placeholder="فیچر کیسے کام کرے گا؟" />
         </div>
-        <div class="col" style="flex:0 0 160px;">
-          <button type="button" id="addFeatureBtn">فیچر شامل کریں</button>
+        <div class="col" style="flex: 0 0 180px; align-self: flex-end;">
+          <button type="button" id="addFeatureBtn">فیچر محفوظ کریں</button>
         </div>
       </div>
-      <div id="customFeaturesList" style="margin-top:10px;"></div>
+      <div id="customFeaturesList" style="margin-top: 10px;"></div>
     </div>
 
+    <!-- Tab 6: Reports -->
     <div class="card tab-panel hidden" id="tab-reports">
-      <div class="row" style="justify-content:space-between;">
+      <div class="row" style="justify-content: space-between; align-items: center;">
         <h3>Weekly Report &amp; 15-Day Leadership Report</h3>
-        <button type="button" style="width:auto;" id="printBtn">Print / Save PDF</button>
+        <button type="button" style="width: auto;" id="printBtn">Print / Save PDF</button>
       </div>
+      <div class="guide-box">یہاں مکمل خلاصہ موجود ہے کہ کل کتنے ٹاسک پلان ہوئے، کتنے مکمل ہوئے، کتنے Pending یا Rescheduled ہیں، اور ہر ممبر کی کارکردگی کیا رہی۔</div>
       <div id="reportsContent"></div>
     </div>
   </div>
@@ -254,12 +318,14 @@
 <script>
 (function() {
   const DEFAULT_MEMBERS = [
-    { id: 'dir', name: 'Director Sahab', role: 'Director', pin: '0001' },
-    { id: 'lead', name: 'Team Lead', role: 'TeamLead', pin: '1111' },
-    { id: 'm1', name: 'Colleague 1', role: 'Member', pin: '2221' },
-    { id: 'm2', name: 'Colleague 2', role: 'Member', pin: '2222' },
-    { id: 'm3', name: 'Colleague 3', role: 'Member', pin: '2223' },
-    { id: 'sec', name: 'Office Secretary', role: 'Secretary', pin: '3331' }
+    { id: 'DIR-01', name: 'Director Sahab', role: 'Director', pin: '0001', isAdmin: false },
+    { id: 'ADMIN-01', name: 'Team Lead / Admin', role: 'Member', pin: '1111', isAdmin: true },
+    { id: 'SEC-01', name: 'Office Secretary', role: 'Secretary', pin: '3331', isAdmin: false },
+    { id: 'MEM-01', name: 'Member 1', role: 'Member', pin: '2221', isAdmin: false },
+    { id: 'MEM-02', name: 'Member 2', role: 'Member', pin: '2222', isAdmin: false },
+    { id: 'MEM-03', name: 'Member 3', role: 'Member', pin: '2223', isAdmin: false },
+    { id: 'MEM-04', name: 'Member 4', role: 'Member', pin: '2224', isAdmin: false },
+    { id: 'MEM-05', name: 'Member 5', role: 'Member', pin: '2225', isAdmin: false }
   ];
 
   const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -270,9 +336,13 @@
     return Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
   }
 
+  function isAfter6PM() {
+    return new Date().getHours() >= 18;
+  }
+
   let state;
   try {
-    state = JSON.parse(localStorage.getItem('tl15_v3_state') || 'null');
+    state = JSON.parse(localStorage.getItem('tl15_v4_state') || 'null');
   } catch (e) {
     state = null;
   }
@@ -282,7 +352,7 @@
       scriptUrl: '',
       cycleNumber: 1,
       cycleStart: todayStr(),
-      currentLeadId: 'lead',
+      currentLeadId: 'ADMIN-01',
       members: DEFAULT_MEMBERS,
       schedules: {},
       notes: {},
@@ -295,17 +365,18 @@
   }
 
   let currentUser = null;
+  let forceRatingOpen = false;
 
   function saveState(pushCloud = true) {
     try {
-      localStorage.setItem('tl15_v3_state', JSON.stringify(state));
+      localStorage.setItem('tl15_v4_state', JSON.stringify(state));
     } catch (e) {}
     if (pushCloud && state.scriptUrl) {
       fetch(state.scriptUrl, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: 'tl15_v3_main', payload: state })
+        body: JSON.stringify({ key: 'tl15_v4_main', payload: state })
       }).then(() => {
         document.getElementById('syncStatus').textContent = 'گوگل ڈرائیو کے ساتھ سنک ہو گیا';
       }).catch(() => {});
@@ -313,54 +384,68 @@
   }
 
   function openCloudConfig() {
-    const box = document.getElementById('cloudBox');
-    box.classList.toggle('hidden');
+    document.getElementById('cloudBox').classList.toggle('hidden');
     document.getElementById('scriptUrlInput').value = state.scriptUrl || '';
   }
 
   function saveScriptUrl() {
     state.scriptUrl = document.getElementById('scriptUrlInput').value.trim();
     saveState(false);
-    if (state.scriptUrl) {
-      fetch(`${state.scriptUrl}?key=tl15_v3_main`)
-        .then(r => r.json())
-        .then(res => {
-          if (res && res.ok && res.data) {
-            state = Object.assign({}, state, res.data, { scriptUrl: state.scriptUrl });
-            saveState(false);
-            alert('گوگل ڈرائیو سے ڈیٹا لوڈ ہو گیا!');
-            if (currentUser) renderAll();
-          } else {
-            alert('URL محفوظ ہو گیا۔ نیا ڈیٹا سیو ہونے پر شیٹ میں اپ ڈیٹ ہوگا۔');
-          }
-        })
-        .catch(() => {
-          alert('URL محفوظ کر لیا گیا ہے۔');
-        });
-    } else {
-      alert('URL خالی ہے، براہِ کرم Apps Script Web App URL درج کریں۔');
+    if (!state.scriptUrl) {
+      alert('براہِ کرم Apps Script Web App URL درج کریں۔');
+      return;
     }
+    fetch(`${state.scriptUrl}?key=tl15_v4_main`)
+      .then(r => r.json())
+      .then(res => {
+        if (res && res.ok && res.data) {
+          state = Object.assign({}, state, res.data, { scriptUrl: state.scriptUrl });
+          saveState(false);
+          alert('گوگل ڈرائیو سے ڈیٹا لوڈ ہو گیا!');
+          populateLoginSelect();
+          updateCycleBanner();
+          if (currentUser) renderAll();
+        } else {
+          alert('URL محفوظ ہو گیا۔ نیا ڈیٹا سیو ہونے پر شیٹ میں اپ ڈیٹ ہوگا۔');
+        }
+      })
+      .catch(() => {
+        alert('URL محفوظ کر لیا گیا ہے۔');
+      });
+  }
+
+  function getMember(id) {
+    return state.members.find(m => m.id === id);
   }
 
   function getMemberName(id) {
-    const m = state.members.find(x => x.id === id);
-    return m ? m.name : id;
+    const m = getMember(id);
+    return m ? `${m.name} (${m.id})` : id;
   }
 
-  function isLeadOrDirectorOrAdmin(user) {
-    return user && (user.role === 'Director' || user.id === state.currentLeadId || user.id === 'lead');
+  function hasAdminControl(user) {
+    return !!(user && (user.isAdmin || user.role === 'Director' || user.id === 'ADMIN-01'));
+  }
+
+  function canViewAllTeamData(user) {
+    return !!(user && (user.role === 'Director' || user.id === state.currentLeadId || user.isAdmin));
   }
 
   function populateLoginSelect() {
     const sel = document.getElementById('loginUser');
-    sel.innerHTML = state.members.map(m => `<option value="${m.id}">${m.name} (${m.role})</option>`).join('');
+    sel.innerHTML = state.members.map(m => {
+      const leadTag = m.id === state.currentLeadId ? ' | Team Lead' : '';
+      const adminTag = m.isAdmin ? ' | Admin' : '';
+      return `<option value="${m.id}">${m.name} (${m.id}) — ${m.role}${leadTag}${adminTag}</option>`;
+    }).join('');
   }
 
   function updateCycleBanner() {
-    const dayNum = daysDiff(state.cycleStart);
-    const leadName = getMemberName(state.currentLeadId);
+    const dayNum = Math.max(1, daysDiff(state.cycleStart));
+    const lead = getMember(state.currentLeadId);
+    const leadLabel = lead ? `${lead.name} (${lead.id})` : state.currentLeadId;
     document.getElementById('cycleInfo').textContent =
-      `سائیکل #${state.cycleNumber} | دن: ${Math.max(1, dayNum)} / 15 | موجودہ Team Lead: ${leadName} | آغاز: ${state.cycleStart}`;
+      `سائیکل #${state.cycleNumber} | دن: ${dayNum} / 15 | موجودہ Team Lead: ${leadLabel} | آغاز: ${state.cycleStart}`;
   }
 
   function login() {
@@ -378,14 +463,17 @@
     document.getElementById('workDate').value = todayStr();
     document.getElementById('assignDate').value = todayStr();
     document.getElementById('nextCycleStartDate').value = todayStr();
+
     document.getElementById('assignToSelect').innerHTML = state.members
       .filter(m => m.id !== user.id)
-      .map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      .map(m => `<option value="${m.id}">${m.name} (${m.id}) — ${m.role}</option>`).join('');
+
     document.getElementById('nextLeadSelect').innerHTML = state.members
       .filter(m => m.role !== 'Director')
-      .map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      .map(m => `<option value="${m.id}">${m.name} (${m.id}) — ${m.role}</option>`).join('');
+
     renderAll();
-    checkEndTimeReminder();
+    checkAlerts();
   }
 
   function logout() {
@@ -400,6 +488,9 @@
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
     const target = document.getElementById('tab-' + name);
     if (target) target.classList.remove('hidden');
+    document.querySelectorAll('.tabs button[data-tab]').forEach(b => {
+      b.classList.toggle('active-tab', b.getAttribute('data-tab') === name);
+    });
     renderAll();
   }
 
@@ -411,21 +502,21 @@
       end: document.getElementById('endTime').value
     };
     saveState();
-    checkEndTimeReminder();
+    checkAlerts();
   }
 
-  function checkEndTimeReminder() {
+  function checkAlerts() {
     if (!currentUser) return;
     const d = todayStr();
     const sch = state.schedules[`${currentUser.id}_${d}`];
     const userNotifs = state.notifications.filter(n => n.to === currentUser.id && !n.seen);
-    const msgs = userNotifs.map(n => `نیا اسائن شدہ ٹاسک: ${n.text} (از ${getMemberName(n.from)})`);
+    const msgs = userNotifs.map(n => `نیا اسائن شدہ ٹاسک: <strong>${n.text}</strong> (از ${getMemberName(n.from)})`);
     if (sch && sch.end) {
       const parts = sch.end.split(':').map(Number);
       const now = new Date();
       const diff = (parts[0] * 60 + parts[1]) - (now.getHours() * 60 + now.getMinutes());
       if (diff <= 30 && diff >= -120) {
-        msgs.unshift(`آپ کے End Time (${sch.end}) میں 30 منٹ یا اس سے کم وقت باقی ہے — براہِ کرم ٹاسک مکمل/ری سکیجول کریں۔`);
+        msgs.unshift(`آپ کے End Time (${sch.end}) میں 30 منٹ یا اس سے کم وقت باقی ہے — ٹاسک کا اسٹیٹس اپ ڈیٹ کریں۔`);
       }
     }
     const banner = document.getElementById('reminderBanner');
@@ -440,7 +531,10 @@
   function addPersonalTask() {
     if (!currentUser) return;
     const title = document.getElementById('newTaskTitle').value.trim();
-    if (!title) return;
+    if (!title) {
+      alert('براہِ کرم ٹاسک لکھیں۔');
+      return;
+    }
     state.tasks.push({
       id: 't_' + Date.now(),
       ownerId: currentUser.id,
@@ -448,7 +542,6 @@
       assignedAt: new Date().toLocaleString(),
       date: document.getElementById('workDate').value || todayStr(),
       title,
-      priority: document.getElementById('newTaskPriority').value,
       status: 'Pending',
       pendingReason: '',
       comments: []
@@ -468,24 +561,42 @@
     if (t) { t.status = 'Pending'; t.pendingReason = reason; saveState(); }
   };
 
-  window.tlReschedule = function(id, mode, customDate = '') {
+  window.tlHandleRescheduleSelect = function(id, mode) {
+    if (!mode) return;
+    const customInput = document.getElementById('customDate_' + id);
+    if (mode === 'custom') {
+      if (customInput) customInput.classList.remove('hidden');
+      return;
+    }
+    if (customInput) customInput.classList.add('hidden');
+    applyRescheduleDate(id, mode, '');
+  };
+
+  window.tlApplyCustomDate = function(id, dateVal) {
+    if (!dateVal) return;
+    applyRescheduleDate(id, 'custom', dateVal);
+  };
+
+  function applyRescheduleDate(id, mode, customDate) {
     const t = state.tasks.find(x => x.id === id);
     if (!t) return;
     const base = new Date((t.date || todayStr()) + 'T00:00:00');
-    if (mode === 'tomorrow') base.setDate(base.getDate() + 1);
-    else if (mode === 'week') base.setDate(base.getDate() + 7);
-    else if (mode === 'custom' && customDate) {
+    if (mode === 'tomorrow') {
+      base.setDate(base.getDate() + 1);
+      t.date = base.toISOString().slice(0, 10);
+    } else if (mode === 'day_after_tomorrow') {
+      base.setDate(base.getDate() + 2);
+      t.date = base.toISOString().slice(0, 10);
+    } else if (mode === 'custom' && customDate) {
       t.date = customDate;
-      t.status = 'Rescheduled';
-      saveState();
-      renderMyDay();
+    } else {
       return;
-    } else return;
-    t.date = base.toISOString().slice(0, 10);
+    }
     t.status = 'Rescheduled';
     saveState();
     renderMyDay();
-  };
+    alert(`ٹاسک نئی تاریخ (${t.date}) پر ری سکیجول ہو گیا۔`);
+  }
 
   window.tlAddComment = function(taskId) {
     const inp = document.getElementById('cmt_' + taskId);
@@ -512,7 +623,10 @@
     if (!currentUser) return;
     const toId = document.getElementById('assignToSelect').value;
     const title = document.getElementById('assignTitle').value.trim();
-    if (!title) return;
+    if (!title) {
+      alert('براہِ کرم ٹاسک کی تفصیل لکھیں۔');
+      return;
+    }
     const nowStr = new Date().toLocaleString();
     state.tasks.push({
       id: 't_' + Date.now(),
@@ -521,7 +635,6 @@
       assignedAt: nowStr,
       date: document.getElementById('assignDate').value || todayStr(),
       title,
-      priority: document.getElementById('assignPriority').value,
       status: 'Pending',
       pendingReason: '',
       comments: []
@@ -530,7 +643,7 @@
     document.getElementById('assignTitle').value = '';
     saveState();
     renderAssignTab();
-    alert('ٹاسک اسائن ہو گیا اور نوٹیفیکیشن بھیج دیا گیا۔');
+    alert('ٹاسک اسائن ہو گیا اور لاگ میں محفوظ ہو گیا۔');
   }
 
   function submitLeadRating() {
@@ -551,12 +664,12 @@
     });
     saveState();
     renderRatingTab();
-    alert('آپ کی مارکنگ محفوظ ہو گئی۔');
+    alert('مارکنگ محفوظ ہو گئی۔');
   }
 
   function rotateTeamLead() {
-    if (!isLeadOrDirectorOrAdmin(currentUser)) {
-      alert('صرف Director یا Admin/Lead نیا Team Lead مقرر کر سکتے ہیں۔');
+    if (!hasAdminControl(currentUser)) {
+      alert('صرف Director یا Admin نیا Team Lead مقرر کر سکتے ہیں۔');
       return;
     }
     const newLeadId = document.getElementById('nextLeadSelect').value;
@@ -565,17 +678,51 @@
     state.currentLeadId = newLeadId;
     state.cycleStart = nextStart;
     saveState();
+    populateLoginSelect();
     updateCycleBanner();
-    alert(`سائیکل #${state.cycleNumber} شروع ہو گیا! نیا Team Lead: ${getMemberName(newLeadId)}`);
+    alert(`نیا Team Lead مقرر ہو گیا: ${getMemberName(newLeadId)}`);
+  }
+
+  function saveMemberInfo() {
+    if (!hasAdminControl(currentUser)) {
+      alert('صرف Admin یا Director ممبر کی تفصیل محفوظ کر سکتے ہیں۔');
+      return;
+    }
+    const name = document.getElementById('memberNameInput').value.trim();
+    const id = document.getElementById('memberIdInput').value.trim();
+    const role = document.getElementById('memberRoleInput').value;
+    const pin = document.getElementById('memberPinInput').value.trim();
+    if (!name || !id || !pin) {
+      alert('نام، ID اور PIN لازمی درج کریں۔');
+      return;
+    }
+    const existingIdx = state.members.findIndex(m => m.id === id);
+    const record = {
+      id,
+      name,
+      role,
+      pin,
+      isAdmin: existingIdx >= 0 ? !!state.members[existingIdx].isAdmin : false
+    };
+    if (existingIdx >= 0) state.members[existingIdx] = record;
+    else state.members.push(record);
+
+    document.getElementById('memberNameInput').value = '';
+    document.getElementById('memberIdInput').value = '';
+    document.getElementById('memberPinInput').value = '';
+    saveState();
+    populateLoginSelect();
+    renderAdminGov();
+    alert('ممبر کی تفصیل محفوظ ہو گئی۔');
   }
 
   function addPastLeadScore() {
-    if (!isLeadOrDirectorOrAdmin(currentUser)) {
-      alert('صرف Director یا Admin سابقہ Team Lead کی مارکنگ شامل کر سکتے ہیں۔');
+    if (!hasAdminControl(currentUser)) {
+      alert('صرف Admin یا Director سابقہ Team Lead کی مارکنگ شامل کر سکتے ہیں۔');
       return;
     }
     const name = document.getElementById('pastLeadName').value.trim();
-    const period = document.getElementById('pastLeadPeriod').value.trim() || 'Previous 15 Days';
+    const period = document.getElementById('pastLeadPeriod').value.trim() || 'Previous Cycle';
     const score = parseFloat(document.getElementById('pastLeadScore').value);
     if (!name || isNaN(score) || score < 0 || score > 10) {
       alert('نام اور 0 سے 10 کے درمیان نمبر درج کریں۔');
@@ -613,56 +760,78 @@
     document.getElementById('endTime').value = sch.end || '';
     document.getElementById('dailyNoteInput').value = state.notes[`${currentUser.id}_${d}`] || '';
 
+    const rescheduleAllowed = isAfter6PM();
     const myTasks = state.tasks.filter(t => t.ownerId === currentUser.id && t.date === d);
-    document.getElementById('myTasksList').innerHTML = myTasks.map(t => `
-      <div class="task-item">
-        <div class="row" style="justify-content:space-between;">
-          <div>
-            <strong>${t.title}</strong>
-            <span class="badge ${t.priority}">${t.priority}</span>
-            <span class="badge" style="background:#e2e8f0;">${t.status}</span>
+
+    document.getElementById('myTasksList').innerHTML = myTasks.map(t => {
+      const reschedBlock = rescheduleAllowed
+        ? `
+          <div class="col" style="flex: 1 1 210px;">
+            <select onchange="tlHandleRescheduleSelect('${t.id}', this.value)">
+              <option value="">ری سکیجول منتخب کریں...</option>
+              <option value="tomorrow">کل (Tomorrow)</option>
+              <option value="day_after_tomorrow">پرسوں (Day After Tomorrow)</option>
+              <option value="custom">کیلنڈر سے تاریخ منتخب کریں</option>
+            </select>
           </div>
-          <div class="muted">Assigned by: ${getMemberName(t.assignedBy)} (${t.assignedAt})</div>
+          <div class="col" style="flex: 0 0 180px;">
+            <input type="date" id="customDate_${t.id}" class="hidden" onchange="tlApplyCustomDate('${t.id}', this.value)" />
+          </div>
+        `
+        : `<div class="muted" style="flex: 1 1 240px;">ری سکیجول کا آپشن شام 6:00 بجے کے بعد فعال ہوتا ہے۔</div>`;
+
+      return `
+        <div class="task-item">
+          <div class="row" style="justify-content: space-between; align-items: center;">
+            <div>
+              <strong style="font-size: 17px;">${t.title}</strong>
+              <span class="badge">${t.status}</span>
+            </div>
+            <div class="muted">تاریخ: ${t.date} | Assigned by: ${getMemberName(t.assignedBy)}</div>
+          </div>
+          <div class="row" style="margin-top: 10px;">
+            <div style="flex: 0 0 120px;">
+              <button type="button" class="accent" onclick="tlMarkDone('${t.id}')">Done</button>
+            </div>
+            <div class="col" style="flex: 2 1 230px;">
+              <input type="text" placeholder="مکمل نہ ہونے کی وجہ لکھیں..." value="${t.pendingReason || ''}" onchange="tlSetReason('${t.id}', this.value)" />
+            </div>
+            ${reschedBlock}
+          </div>
+          ${(t.comments || []).length ? `<div class="muted" style="margin-top: 8px;">ہدایات: ${t.comments.map(c => `[${c.by}: ${c.text}]`).join(' | ')}</div>` : ''}
         </div>
-        <div class="row" style="margin-top:8px;">
-          <button type="button" class="accent" style="width:auto;" onclick="tlMarkDone('${t.id}')">Done</button>
-          <input type="text" class="col" placeholder="اگر مکمل نہیں ہوا تو وجہ لکھیں..." value="${t.pendingReason || ''}" onchange="tlSetReason('${t.id}', this.value)" />
-          <button type="button" class="warn" style="width:auto;" onclick="tlReschedule('${t.id}','tomorrow')">Tomorrow</button>
-          <button type="button" class="secondary" style="width:auto;" onclick="tlReschedule('${t.id}','week')">1 Week</button>
-          <input type="date" style="width:auto;" onchange="tlReschedule('${t.id}','custom',this.value)" />
-        </div>
-        ${(t.comments || []).length ? `<div class="muted" style="margin-top:6px;">ہدایات: ${t.comments.map(c => `[${c.by}: ${c.text}]`).join(' | ')}</div>` : ''}
-      </div>
-    `).join('') || '<div class="muted" style="margin-top:10px;">اس تاریخ کے لیے کوئی ٹاسک درج نہیں۔</div>';
+      `;
+    }).join('') || '<div class="muted" style="margin-top: 12px;">اس تاریخ کے لیے ابھی کوئی ٹاسک درج نہیں ہے۔</div>';
   }
 
   function renderTeamBoard() {
-    const canViewAll = isLeadOrDirectorOrAdmin(currentUser);
+    const canViewAll = canViewAllTeamData(currentUser);
     const visibleTasks = canViewAll ? state.tasks : state.tasks.filter(t => t.ownerId === currentUser.id);
     const nowDate = todayStr();
     const overdue = visibleTasks.filter(t => t.status !== 'Done' && t.date < nowDate);
 
     let html = '';
     if (overdue.length) {
-      html += `<div class="alert"><strong>Overdue Tasks (${overdue.length}):</strong> ${overdue.map(t => `${t.title} (${getMemberName(t.ownerId)} - ${t.date})`).join('، ')}</div>`;
+      html += `<div class="alert"><strong>Overdue Tasks (${overdue.length}):</strong> ${overdue.map(t => `${t.title} (${getMemberName(t.ownerId)} — ${t.date})`).join('، ')}</div>`;
     }
 
     html += visibleTasks.map(t => `
       <div class="task-item">
-        <div class="row" style="justify-content:space-between;">
+        <div class="row" style="justify-content: space-between;">
           <div>
             <strong>${getMemberName(t.ownerId)}</strong> — ${t.title}
-            <span class="badge ${t.priority}">${t.priority}</span>
-            <span class="badge" style="background:#e2e8f0;">${t.status}</span>
+            <span class="badge">${t.status}</span>
           </div>
           <div class="muted">تاریخ: ${t.date} | اسائن: ${getMemberName(t.assignedBy)} → ${getMemberName(t.ownerId)} (${t.assignedAt})</div>
         </div>
-        ${t.pendingReason ? `<div class="muted" style="color:var(--danger); margin-top:4px;">وجہ: ${t.pendingReason}</div>` : ''}
-        ${(t.comments || []).map(c => `<div class="muted" style="margin-top:4px;">💬 <strong>${c.by}</strong> (${c.at}): ${c.text}</div>`).join('')}
+        ${t.pendingReason ? `<div class="muted" style="color: var(--danger); margin-top: 6px;">وجہ: ${t.pendingReason}</div>` : ''}
+        ${(t.comments || []).map(c => `<div class="muted" style="margin-top: 6px;">💬 <strong>${c.by}</strong> (${c.at}): ${c.text}</div>`).join('')}
         ${canViewAll ? `
-          <div class="row" style="margin-top:8px;">
-            <input type="text" id="cmt_${t.id}" class="col" placeholder="مختصر ہدایت یا کمنٹ لکھیں..." />
-            <button type="button" style="width:auto;" onclick="tlAddComment('${t.id}')">کمنٹ بھیجیں</button>
+          <div class="row" style="margin-top: 10px;">
+            <input type="text" id="cmt_${t.id}" class="col" placeholder="ہدایت یا کمنٹ لکھیں..." />
+            <div style="flex: 0 0 150px;">
+              <button type="button" onclick="tlAddComment('${t.id}')">کمنٹ بھیجیں</button>
+            </div>
           </div>
         ` : ''}
       </div>
@@ -675,38 +844,42 @@
     const logs = state.tasks.filter(t => t.assignedBy !== t.ownerId);
     document.getElementById('assignedLog').innerHTML = `
       <h4>Task Assignment Tracking Log</h4>
-      <table>
-        <tr><th>ٹاسک</th><th>کس نے دیا</th><th>کس کو دیا</th><th>کب دیا</th><th>اسٹیٹس</th></tr>
-        ${logs.map(l => `<tr><td>${l.title}</td><td>${getMemberName(l.assignedBy)}</td><td>${getMemberName(l.ownerId)}</td><td>${l.assignedAt}</td><td>${l.status}</td></tr>`).join('')}
-      </table>
+      <div class="table-wrap">
+        <table>
+          <tr><th>ٹاسک</th><th>کس نے اسائن کیا</th><th>کس کو اسائن کیا</th><th>کب اسائن کیا</th><th>اسٹیٹس</th></tr>
+          ${logs.map(l => `<tr><td>${l.title}</td><td>${getMemberName(l.assignedBy)}</td><td>${getMemberName(l.ownerId)}</td><td>${l.assignedAt}</td><td>${l.status}</td></tr>`).join('') || '<tr><td colspan="5">ابھی کوئی اسائن شدہ ٹاسک لاگ موجود نہیں۔</td></tr>'}
+        </table>
+      </div>
     `;
   }
 
   function renderRatingTab() {
-    const dayNum = daysDiff(state.cycleStart);
-    const is15thOrLater = dayNum >= 15;
+    const dayNum = Math.max(1, daysDiff(state.cycleStart));
+    const canRate = dayNum >= 15 || forceRatingOpen;
     const leadName = getMemberName(state.currentLeadId);
 
-    document.getElementById('ratingStatusBox').innerHTML = is15thOrLater
-      ? `<strong>15واں دن فعال ہے:</strong> پوری ٹیم اور ڈائریکٹر <b>${leadName}</b> کو 10 میں سے نمبر دے سکتے ہیں۔`
-      : `<strong>نوٹ:</strong> ابھی سائیکل کا <b>${Math.max(1, dayNum)}</b> دن چل رہا ہے۔ 15ویں دن مارکنگ کھل جاتی ہے؛ ٹیسٹنگ کے لیے نیچے سے بھی نمبر درج کر سکتے ہیں۔`;
+    document.getElementById('ratingStatusBox').innerHTML = canRate
+      ? `<strong>مارکنگ کھلی ہے:</strong> پوری ٹیم اور ڈائریکٹر صاحب <b>${leadName}</b> کو 10 میں سے نمبر دے سکتے ہیں۔`
+      : `<strong>معلومات:</strong> ابھی 15 روزہ سائیکل کا <b>${dayNum}</b> واں دن ہے۔ 15ویں دن مارکنگ خودکار طور پر آن ہو جائے گی (یا اوپر ٹیسٹ سوئچ سے ابھی چیک کریں)۔`;
 
-    document.getElementById('ratingFormBox').innerHTML = `
+    document.getElementById('ratingFormBox').innerHTML = canRate ? `
       <div class="row">
         <div class="col">
-          <label class="muted">${leadName} کو نمبر دیں (0 تا 10)</label>
+          <label for="leadScoreInput">${leadName} کے نمبر (0 تا 10)</label>
           <input type="number" id="leadScoreInput" min="0" max="10" step="0.5" placeholder="مثال: 8.5" />
         </div>
-        <div class="col" style="flex:2 1 260px;">
-          <label class="muted">مختصر تبصرہ</label>
+        <div class="col" style="flex: 2 1 260px;">
+          <label for="leadRemarkInput">مختصر رائے</label>
           <input type="text" id="leadRemarkInput" placeholder="کارکردگی کے بارے میں مختصر رائے..." />
         </div>
-        <div class="col" style="flex:0 0 160px; align-self:flex-end;">
+        <div class="col" style="flex: 0 0 180px; align-self: flex-end;">
           <button type="button" class="accent" id="submitRatingBtn">نمبر محفوظ کریں</button>
         </div>
       </div>
-    `;
-    document.getElementById('submitRatingBtn').addEventListener('click', submitLeadRating);
+    ` : '';
+
+    const submitBtn = document.getElementById('submitRatingBtn');
+    if (submitBtn) submitBtn.addEventListener('click', submitLeadRating);
 
     const cycleRatings = state.ratings.filter(r => r.cycle === state.cycleNumber);
     const avg = cycleRatings.length
@@ -714,25 +887,47 @@
       : 'N/A';
 
     document.getElementById('ratingSummaryBox').innerHTML = `
-      <h4>موجودہ سائیکل (#${state.cycleNumber}) کی مارکنگ — اوسط: ${avg} / 10</h4>
-      <table>
-        <tr><th>رائے دینے والا</th><th>نمبر (Out of 10)</th><th>تبصرہ</th></tr>
-        ${cycleRatings.map(r => `<tr><td>${getMemberName(r.raterId)}</td><td>${r.score} / 10</td><td>${r.remark || '-'}</td></tr>`).join('') || '<tr><td colspan="3">ابھی کوئی نمبر درج نہیں ہوا۔</td></tr>'}
-      </table>
+      <h4>موجودہ سائیکل (#${state.cycleNumber}) کا اسکور — اوسط: ${avg} / 10</h4>
+      <div class="table-wrap">
+        <table>
+          <tr><th>رائے دینے والا</th><th>نمبر (Out of 10)</th><th>تبصرہ</th></tr>
+          ${cycleRatings.map(r => `<tr><td>${getMemberName(r.raterId)}</td><td>${r.score} / 10</td><td>${r.remark || '-'}</td></tr>`).join('') || '<tr><td colspan="3">ابھی کوئی نمبر درج نہیں ہوا۔</td></tr>'}
+        </table>
+      </div>
     `;
   }
 
   function renderAdminGov() {
+    document.getElementById('membersRosterBox').innerHTML = `
+      <h4>موجودہ ٹیم فہرست (Director، Secretary، Team Members)</h4>
+      <div class="table-wrap">
+        <table>
+          <tr><th>ID</th><th>نام</th><th>رول</th><th>PIN</th><th>اسٹیٹس</th></tr>
+          ${state.members.map(m => `
+            <tr>
+              <td>${m.id}</td>
+              <td>${m.name}</td>
+              <td>${m.role}</td>
+              <td>${m.pin}</td>
+              <td>${m.id === state.currentLeadId ? '<b>Current Team Lead</b>' : (m.isAdmin ? 'Admin' : 'Active')}</td>
+            </tr>
+          `).join('')}
+        </table>
+      </div>
+    `;
+
     document.getElementById('pastLeadsTable').innerHTML = `
       <h4>سابقہ 2 ٹیم لیڈز کا ریکارڈ</h4>
-      <table>
-        <tr><th>نام</th><th>دورانیہ</th><th>نمبر (Out of 10)</th></tr>
-        ${state.pastLeads.map(p => `<tr><td>${p.name}</td><td>${p.period}</td><td>${p.score} / 10</td></tr>`).join('') || '<tr><td colspan="3">ابھی سابقہ لیڈز کی مارکنگ درج نہیں کی گئی۔</td></tr>'}
-      </table>
+      <div class="table-wrap">
+        <table>
+          <tr><th>نام</th><th>دورانیہ</th><th>نمبر (Out of 10)</th></tr>
+          ${state.pastLeads.map(p => `<tr><td>${p.name}</td><td>${p.period}</td><td>${p.score} / 10</td></tr>`).join('') || '<tr><td colspan="3">ابھی سابقہ لیڈز کی مارکنگ درج نہیں کی گئی۔</td></tr>'}
+        </table>
+      </div>
     `;
 
     document.getElementById('customFeaturesList').innerHTML = `
-      <h4>شامل کیے گئے اضافی فیچرز / ماڈیولز</h4>
+      <h4>محفوظ شدہ اضافی فیچرز / نوٹس</h4>
       ${state.customFeatures.map(f => `<div class="task-item"><strong>${f.title}</strong> <span class="muted">(${f.addedBy} — ${f.date})</span><div class="muted">${f.desc}</div></div>`).join('') || '<div class="muted">کوئی اضافی فیچر نوٹ درج نہیں۔</div>'}
     `;
   }
@@ -742,12 +937,13 @@
     const done = state.tasks.filter(t => t.status === 'Done').length;
     const pending = state.tasks.filter(t => t.status === 'Pending').length;
     const rescheduled = state.tasks.filter(t => t.status === 'Rescheduled').length;
-    const assignedByLead = state.tasks.filter(t => t.assignedBy === state.currentLeadId || t.assignedBy === 'lead').length;
+    const assignedByLead = state.tasks.filter(t => t.assignedBy === state.currentLeadId || t.assignedBy === 'ADMIN-01').length;
 
     const memberRows = state.members.map(m => {
       const mt = state.tasks.filter(t => t.ownerId === m.id);
       return `<tr>
-        <td>${m.name}</td>
+        <td>${getMemberName(m.id)}</td>
+        <td>${m.role}</td>
         <td>${mt.length}</td>
         <td>${mt.filter(t => t.status === 'Done').length}</td>
         <td>${mt.filter(t => t.status === 'Pending').length}</td>
@@ -758,13 +954,15 @@
     document.getElementById('reportsContent').innerHTML = `
       <div class="alert">
         <strong>15-Day Leadership Report (خلاصہ):</strong>
-        کل پلانڈ ٹاسک: <b>${total}</b> | مکمل شدہ: <b>${done}</b> | Pending: <b>${pending}</b> | Re-scheduled: <b>${rescheduled}</b> | Team Lead اسائن کردہ: <b>${assignedByLead}</b>
+        کل ٹاسک: <b>${total}</b> | مکمل: <b>${done}</b> | Pending: <b>${pending}</b> | Rescheduled: <b>${rescheduled}</b> | Team Lead اسائن کردہ: <b>${assignedByLead}</b>
       </div>
       <h4>ممبر وار کارکردگی رپورٹ</h4>
-      <table>
-        <tr><th>ممبر</th><th>کل ٹاسک</th><th>مکمل</th><th>Pending</th><th>Re-scheduled</th></tr>
-        ${memberRows}
-      </table>
+      <div class="table-wrap">
+        <table>
+          <tr><th>ممبر</th><th>رول</th><th>کل ٹاسک</th><th>مکمل</th><th>Pending</th><th>Re-scheduled</th></tr>
+          ${memberRows}
+        </table>
+      </div>
     `;
   }
 
@@ -790,9 +988,14 @@
   document.getElementById('saveNoteBtn').addEventListener('click', saveDailyNote);
   document.getElementById('assignTaskBtn').addEventListener('click', assignTaskToMember);
   document.getElementById('rotateLeadBtn').addEventListener('click', rotateTeamLead);
+  document.getElementById('saveMemberBtn').addEventListener('click', saveMemberInfo);
   document.getElementById('addPastLeadBtn').addEventListener('click', addPastLeadScore);
   document.getElementById('addFeatureBtn').addEventListener('click', addCustomFeature);
   document.getElementById('printBtn').addEventListener('click', () => window.print());
+  document.getElementById('forceRatingToggle').addEventListener('change', (e) => {
+    forceRatingOpen = e.target.checked;
+    renderRatingTab();
+  });
 
   document.querySelectorAll('.tabs button[data-tab]').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
