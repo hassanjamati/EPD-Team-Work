@@ -38,6 +38,7 @@ button{cursor:pointer}
 .top-brand{display:flex;align-items:center;gap:12px;font-weight:800}
 .mini-logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;border:2px solid var(--gold)}
 .top-user{display:flex;align-items:center;gap:10px;font-size:13px}
+.notif-pill{background:#1b3e76;border:1px solid #3560a3;color:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
 .layout{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 68px)}
 .sidebar{background:#fff;border-right:1px solid var(--line);padding:18px 12px}
 .nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#9aa6b8;font-weight:800;padding:12px}
@@ -58,15 +59,13 @@ button{cursor:pointer}
 .panel{padding:18px;margin-bottom:16px}
 .panel h3{margin:0 0 14px;color:var(--navy);font-size:16px}
 .grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
-.toolbar>*{max-width:230px}
 .table-wrap{overflow:auto}
 table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}
 th{text-align:left;color:#75829a;font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:#f7f9fc}
 th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 td{color:#35445b}
 .status{display:inline-block;padding:5px 8px;border-radius:30px;font-size:11px;font-weight:750;background:#edf2f8;color:#50617a}
-.status.Completed,.status.Active,.status.Approved,.status.Approved_Completed{background:#e7f6ef;color:#14734e}
+.status.Completed,.status.Active,.status.Approved,.status.Approved___Completed{background:#e7f6ef;color:#14734e}
 .status.Pending,.status.Planned,.status.In_Progress,.status.Under_Review,.status.Task_Assigned{background:#fff5dc;color:#986b00}
 .status.Overdue,.status.Blocked,.status.Revision_Required{background:#fff0f0;color:#b33a3a}
 .empty{text-align:center;padding:30px;color:#8995a8}
@@ -74,15 +73,10 @@ td{color:#35445b}
 .quick-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px;border:1px solid var(--line);border-radius:10px}
 .quick-item b{font-size:13px}
 .quick-item small{display:block;color:var(--muted);margin-top:4px}
-.member-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.member{border:1px solid var(--line);border-radius:12px;padding:14px}
-.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e9f0fa;color:var(--navy);font-weight:800;margin-bottom:9px}
-.member b{display:block}
-.member small{color:var(--muted)}
 .progress{height:7px;background:#edf1f6;border-radius:8px;overflow:hidden;margin-top:10px}
 .progress i{display:block;height:100%;background:var(--gold)}
 .modal{position:fixed;inset:0;background:#0a183c88;z-index:10;display:grid;place-items:center;padding:18px}
-.modal-box{background:#fff;border-radius:16px;width:min(620px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 60px #0004}
+.modal-box{background:#fff;border-radius:16px;width:min(640px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 60px #0004}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .modal-head h3{margin:0;color:var(--navy)}
 .close{border:0;background:#edf2f8;border-radius:8px;padding:6px 10px}
@@ -138,7 +132,7 @@ td{color:#35445b}
       </div>
       <button class="btn" type="submit">Sign in / لاگ اِن</button>
     </form>
-    <p class="hint">Select your member name and enter your PIN. (Hidden Admin login: tap EPD logo/title 5 times).</p>
+    <p class="hint">Select your name and enter your PIN. (Hidden Admin access: tap EPD emblem/title 5 times).</p>
   </div>
 </div>
 
@@ -151,7 +145,7 @@ td{color:#35445b}
     <div class="top-user">
       <span id="cycleBadge" class="role-chip" style="opacity:.85;font-size:12px;"></span>
       <span id="userLabel" class="role-chip"></span>
-      <button id="syncTopBtn" class="btn light small hidden" onclick="openCloudModal()">Drive Sync</button>
+      <button class="notif-pill" onclick="openNotificationsModal()">🔔 <span id="notifCount">0</span></button>
       <button class="btn gold small" onclick="logout()">Logout</button>
     </div>
   </header>
@@ -176,7 +170,7 @@ td{color:#35445b}
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const KEY = 'epd_office_system_v3';
+const KEY = 'epd_office_system_v4';
 const WORKFLOW_STAGES = [
   'Task Assigned',
   'In Progress',
@@ -197,10 +191,25 @@ const EPD_MEMBERS = [
 
 const ADMIN_USER = { id: 'ADM-HIDDEN', name: 'System Admin', role: 'Admin', pin: '9999', active: true };
 
+function dateToday() { return new Date().toISOString().slice(0, 10); }
+function addDaysStr(baseStr, days) {
+  const d = new Date((baseStr || dateToday()) + 'T00:00:00');
+  d.setDate(d.getDate() + Number(days || 0));
+  return d.toISOString().slice(0, 10);
+}
+
 const seed = {
   scriptUrl: '',
   members: structuredClone(EPD_MEMBERS),
-  activeCycle: { id: 'cycle-1', cycleNumber: 1, startDate: new Date().toISOString().slice(0, 10), currentLeadId: 'SDD-03' },
+  activeCycle: {
+    id: 'cycle-1',
+    cycleNumber: 1,
+    startDate: dateToday(),
+    endDate: addDaysStr(dateToday(), 14),
+    currentLeadId: 'SDD-03',
+    pendingLeadId: '',
+    pendingLeadEffectiveDate: ''
+  },
   tasks: [],
   projects: [],
   meetings: [],
@@ -209,6 +218,7 @@ const seed = {
   leaves: [],
   planner: [],
   comments: [],
+  notifications: [],
   logs: []
 };
 
@@ -219,12 +229,12 @@ function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (!raw) return structuredClone(seed);
-    const hasCustomMembers = Array.isArray(raw.members) && raw.members.some(m => m.id === 'SDD-03');
+    const hasMembers = Array.isArray(raw.members) && raw.members.some(m => m.id === 'SDD-03');
     return {
       ...structuredClone(seed),
       ...raw,
-      members: hasCustomMembers ? raw.members : structuredClone(EPD_MEMBERS),
-      activeCycle: raw.activeCycle || structuredClone(seed.activeCycle)
+      members: hasMembers ? raw.members : structuredClone(EPD_MEMBERS),
+      activeCycle: { ...structuredClone(seed.activeCycle), ...(raw.activeCycle || {}) }
     };
   } catch (e) {
     return structuredClone(seed);
@@ -246,36 +256,106 @@ function esc(s = '') {
   }[c]));
 }
 
-function dateToday() { return new Date().toISOString().slice(0, 10); }
-
 function memberName(mid) {
   if (mid === ADMIN_USER.id) return ADMIN_USER.name;
   const m = (db.members || []).find(x => x.id === mid);
   return m ? m.name : (mid || '—');
 }
 
-function canManageAll() { return ['Admin', 'Director', 'TeamLead'].includes(effectiveRole); }
-
 function toast(s) {
   const t = document.getElementById('toast');
   t.textContent = s;
   t.classList.remove('hidden');
   clearTimeout(t._tm);
-  t._tm = setTimeout(() => t.classList.add('hidden'), 2600);
+  t._tm = setTimeout(() => t.classList.add('hidden'), 2800);
+}
+
+function requestPushPermissionIfNeeded() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
+}
+
+function pushAlert(targetUserId, title, body) {
+  const n = {
+    id: uid('NTF'),
+    to: targetUserId,
+    title,
+    body,
+    createdAt: new Date().toLocaleString(),
+    read: false
+  };
+  db.notifications = db.notifications || [];
+  db.notifications.unshift(n);
+  save();
+
+  if (current && current.id === targetUserId) {
+    updateNotifBadge();
+    toast(`${title}: ${body}`);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification(title, { body }); } catch (e) {}
+    }
+  }
+}
+
+function updateNotifBadge() {
+  if (!current) return;
+  const unread = (db.notifications || []).filter(n => n.to === current.id && !n.read).length;
+  const el = document.getElementById('notifCount');
+  if (el) el.textContent = String(unread);
+}
+
+function openNotificationsModal() {
+  const mine = (db.notifications || []).filter(n => n.to === current.id);
+  mine.forEach(n => { n.read = true; });
+  save();
+  updateNotifBadge();
+
+  document.getElementById('modalTitle').textContent = 'Notifications & Alerts';
+  document.getElementById('modalBody').innerHTML = mine.length
+    ? `<div class="quick-list">${mine.map(n => `
+        <div class="quick-item">
+          <div><b>${esc(n.title)}</b><small>${esc(n.body)} · ${esc(n.createdAt)}</small></div>
+        </div>
+      `).join('')}</div>`
+    : '<div class="empty">No notifications yet.</div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+// Applies scheduled lead change automatically once midnight (new date >= effectiveDate) arrives
+function evaluateScheduledLeadTransitions() {
+  const c = db.activeCycle;
+  const today = dateToday();
+  let changed = false;
+
+  if (c.pendingLeadId && c.pendingLeadEffectiveDate && today >= c.pendingLeadEffectiveDate) {
+    c.cycleNumber = (c.cycleNumber || 1) + 1;
+    c.currentLeadId = c.pendingLeadId;
+    c.startDate = c.pendingLeadEffectiveDate;
+    c.endDate = addDaysStr(c.startDate, 14);
+    c.pendingLeadId = '';
+    c.pendingLeadEffectiveDate = '';
+    changed = true;
+    pushAlert(c.currentLeadId, 'Team Lead Active', `You are now Team Lead for Cycle #${c.cycleNumber}.`);
+  }
+
+  if (c.endDate && today >= c.endDate && !c.pendingLeadId) {
+    const dir = db.members.find(m => m.role === 'Director');
+    if (dir) {
+      const existsToday = (db.notifications || []).some(n => n.to === dir.id && n.title === 'Cycle End — Select Next Lead' && n.createdAt.startsWith(today));
+      if (!existsToday) {
+        pushAlert(dir.id, 'Cycle End — Select Next Lead', `Current Team Lead cycle ends on ${c.endDate}. Please select next Team Lead (takes effect next day at 12:00 AM).`);
+      }
+    }
+  }
+
+  if (changed) save();
 }
 
 function getCycleDay() {
   const start = new Date((db.activeCycle.startDate || dateToday()) + 'T00:00:00');
   const now = new Date(dateToday() + 'T00:00:00');
   return Math.max(1, Math.floor((now - start) / 86400000) + 1);
-}
-
-function isWithin30MinBeforeEnd(endTimeStr) {
-  if (!endTimeStr) return false;
-  const p = endTimeStr.split(':').map(Number);
-  if (p.length < 2 || isNaN(p[0]) || isNaN(p[1])) return false;
-  const now = new Date();
-  return ((p[0] * 60 + p[1]) - (now.getHours() * 60 + now.getMinutes())) <= 30;
 }
 
 async function apiGetBootstrap(userId = '', pin = '') {
@@ -300,6 +380,7 @@ async function apiPost(payload) {
 }
 
 function initLogin() {
+  evaluateScheduledLeadTransitions();
   const sel = document.getElementById('loginMember');
   const list = (db.members || []).filter(m => m.active !== false && m.role !== 'Admin' && m.id !== ADMIN_USER.id);
   sel.innerHTML = list.map(m => {
@@ -309,6 +390,7 @@ function initLogin() {
 }
 
 async function attemptLogin(userId, pin) {
+  evaluateScheduledLeadTransitions();
   if (db.scriptUrl) {
     try {
       const data = await apiGetBootstrap(userId, pin);
@@ -317,13 +399,12 @@ async function attemptLogin(userId, pin) {
         effectiveRole = data.effectiveRole;
         currentPin = pin;
         if (data.roster && data.roster.length) {
-          const merged = data.roster.map(r => {
-            const localMatch = (db.members || []).find(lm => lm.id === r.id);
-            return { ...r, pin: localMatch ? localMatch.pin : '', active: true };
+          db.members = data.roster.map(r => {
+            const local = (db.members || []).find(lm => lm.id === r.id);
+            return { ...r, pin: local ? local.pin : '', active: true };
           });
-          db.members = merged;
         }
-        if (data.activeCycle) db.activeCycle = data.activeCycle;
+        if (data.activeCycle) db.activeCycle = { ...db.activeCycle, ...data.activeCycle };
         if (data.tasks) db.tasks = data.tasks;
         if (data.comments) db.comments = data.comments;
         if (data.projects) db.projects = data.projects;
@@ -332,6 +413,10 @@ async function attemptLogin(userId, pin) {
         if (data.followUps) db.followups = data.followUps;
         if (data.leaves) db.leaves = data.leaves;
         if (data.logs) db.logs = data.logs;
+        evaluateScheduledLeadTransitions();
+        effectiveRole = current.role === 'Admin'
+          ? 'Admin'
+          : (current.role === 'Director' ? 'Director' : (current.id === db.activeCycle.currentLeadId ? 'TeamLead' : current.role));
         save();
         onAuthenticated();
         return;
@@ -375,37 +460,44 @@ function buildSidebar() {
   const nav = document.getElementById('sidebarNav');
   if (effectiveRole === 'Admin') {
     nav.innerHTML = `
-      <div class="nav-label">Administration</div>
+      <div class="nav-label">Full App Control</div>
       <button class="nav-btn active" data-page="admin"><span class="ico">⚙</span> Admin Control</button>
       <button class="nav-btn" data-page="reports"><span class="ico">▥</span> Reports & Log</button>
     `;
     page = 'admin';
-  } else if (effectiveRole === 'Director' || effectiveRole === 'TeamLead') {
+  } else if (effectiveRole === 'Director') {
     nav.innerHTML = `
-      <div class="nav-label">Workspace</div>
-      <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> Dashboard</button>
-      <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> Tasks</button>
+      <div class="nav-label">Director Office</div>
+      <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> Director Dashboard</button>
+      <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> All Office Tasks</button>
       <button class="nav-btn" data-page="projects"><span class="ico">▣</span> Projects</button>
       <button class="nav-btn" data-page="meetings"><span class="ico">▦</span> Meetings</button>
       <button class="nav-btn" data-page="documents"><span class="ico">▤</span> Documents</button>
       <button class="nav-btn" data-page="followups"><span class="ico">↻</span> Follow-up</button>
       <button class="nav-btn" data-page="leaves"><span class="ico">◷</span> Leave & Status</button>
-      <div class="nav-label">Management</div>
-      <button class="nav-btn" data-page="planner"><span class="ico">☷</span> Daily Planner</button>
+      <button class="nav-btn" data-page="reports"><span class="ico">▥</span> Performance Reports</button>
+    `;
+    page = 'dashboard';
+  } else if (effectiveRole === 'TeamLead') {
+    nav.innerHTML = `
+      <div class="nav-label">Team Lead</div>
+      <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> Lead Dashboard</button>
+      <button class="nav-btn" data-page="planner"><span class="ico">☷</span> My Working Plan</button>
+      <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> Team Tasks</button>
+      <button class="nav-btn" data-page="projects"><span class="ico">▣</span> Projects</button>
+      <button class="nav-btn" data-page="meetings"><span class="ico">▦</span> Meetings</button>
+      <button class="nav-btn" data-page="documents"><span class="ico">▤</span> Documents</button>
+      <button class="nav-btn" data-page="followups"><span class="ico">↻</span> Follow-up</button>
+      <button class="nav-btn" data-page="leaves"><span class="ico">◷</span> Leave & Status</button>
       <button class="nav-btn" data-page="reports"><span class="ico">▥</span> Reports</button>
     `;
     page = 'dashboard';
   } else {
     nav.innerHTML = `
-      <div class="nav-label">My Workspace</div>
+      <div class="nav-label">My Dashboard</div>
       <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> My Dashboard</button>
       <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> My Tasks</button>
-      <button class="nav-btn" data-page="planner"><span class="ico">☷</span> Daily Planner</button>
-      <button class="nav-btn" data-page="projects"><span class="ico">▣</span> Projects</button>
-      <button class="nav-btn" data-page="meetings"><span class="ico">▦</span> Meetings</button>
-      <button class="nav-btn" data-page="documents"><span class="ico">▤</span> Documents</button>
-      <button class="nav-btn" data-page="followups"><span class="ico">↻</span> Follow-up</button>
-      <button class="nav-btn" data-page="leaves"><span class="ico">◷</span> Leave & Status</button>
+      <button class="nav-btn" data-page="planner"><span class="ico">☷</span> Daily Notes</button>
     `;
     page = 'dashboard';
   }
@@ -413,12 +505,13 @@ function buildSidebar() {
 }
 
 function onAuthenticated() {
+  requestPushPermissionIfNeeded();
   document.getElementById('loginPin').value = '';
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
-  document.getElementById('syncTopBtn').classList.toggle('hidden', effectiveRole !== 'Admin');
   document.getElementById('userLabel').textContent = `${current.name} · ${effectiveRole}`;
   document.getElementById('cycleBadge').textContent = `Cycle #${db.activeCycle.cycleNumber} · Day ${getCycleDay()}/15`;
+  updateNotifBadge();
   buildSidebar();
   render();
 }
@@ -451,47 +544,22 @@ function statusBadge(s = 'Task Assigned') {
 function btnAdd(label, fn) {
   return `<button class="btn" onclick="${fn}">＋ ${label}</button>`;
 }
-
-function visibleTasks() {
-  const list = db.tasks || [];
-  if (canManageAll()) return list;
-  return list.filter(t => t.ownerId === current.id || t.assignedTo === current.id || t.createdBy === current.id);
+function assignBtn() {
+  return `<button class="btn gold" onclick="openAssignToMemberModal()">➤ Assign Task</button>`;
 }
 
 function render() {
   if (!current) return;
+  evaluateScheduledLeadTransitions();
   const views = {
     dashboard: dashboardPage,
     tasks: tasksPage,
-    projects: () => simpleCollectionPage('projects', 'Projects', 'Project planning & subtasks', [
-      ['title', 'Project Title', 'text', 1],
-      ['ownerId', 'Lead Member', 'member'],
-      ['subtask', 'Key Subtask', 'text'],
-      ['due', 'Target Date', 'date'],
-      ['status', 'Status', 'select:Planned,Active,On Hold,Completed']
-    ], 'Projects'),
-    meetings: () => simpleCollectionPage('meetings', 'Meetings', 'Agenda, decisions & minutes', [
-      ['title', 'Meeting Agenda / Title', 'text', 1],
-      ['date', 'Date', 'date', 1],
-      ['time', 'Time', 'time'],
-      ['attendees', 'Participants', 'text'],
-      ['decisions', 'Decisions / Minutes', 'textarea']
-    ], 'Meetings'),
-    documents: () => simpleCollectionPage('documents', 'Documents & Letters', 'Incoming / outgoing correspondence register', [
-      ['refNo', 'Letter / Diary No.', 'text', 1],
-      ['title', 'Subject / Title', 'text', 1],
-      ['type', 'Type', 'select:Incoming,Outgoing'],
-      ['ownerId', 'Action With', 'member'],
-      ['date', 'Date', 'date']
-    ], 'Letters'),
-    followups: () => simpleCollectionPage('followups', 'Follow-up Register', 'Track commitments & next follow-up dates', [
-      ['title', 'Action / Item', 'text', 1],
-      ['ownerId', 'Responsible', 'member'],
-      ['due', 'Next Follow-up Date', 'date', 1],
-      ['status', 'Status', 'select:Pending,In Progress,Completed,Blocked']
-    ], 'FollowUps'),
-    leaves: leavesPage,
     planner: plannerPage,
+    projects: () => simpleCollectionPage('projects', 'Projects', 'Project planning & subtasks', 'Projects'),
+    meetings: () => simpleCollectionPage('meetings', 'Meetings', 'Agenda, decisions & minutes', 'Meetings'),
+    documents: () => simpleCollectionPage('documents', 'Documents & Letters', 'Incoming / outgoing correspondence', 'Letters'),
+    followups: () => simpleCollectionPage('followups', 'Follow-up Register', 'Track commitments & follow-up dates', 'FollowUps'),
+    leaves: leavesPage,
     reports: reportsPage,
     admin: adminPage
   };
@@ -499,150 +567,325 @@ function render() {
 }
 
 function dashboardPage() {
-  const ts = visibleTasks();
-  const approved = ts.filter(t => t.workflowStage === 'Approved / Completed').length;
-  const open = ts.filter(t => t.workflowStage !== 'Approved / Completed').length;
-  const overdue = ts.filter(t => t.workflowStage !== 'Approved / Completed' && (t.due || t.date) && (t.due || t.date) < dateToday()).length;
-  const dayNum = getCycleDay();
-  const pct = Math.min(100, Math.round((dayNum / 15) * 100));
+  if (effectiveRole === 'Director') return directorDashboard();
+  if (effectiveRole === 'TeamLead') return teamLeadDashboard();
+  return memberDashboard();
+}
 
-  const upcoming = ts.filter(t => t.workflowStage !== 'Approved / Completed')
-    .sort((a, b) => (a.due || a.date || '').localeCompare(b.due || b.date || '')).slice(0, 6);
-
-  const leadMember = db.members.find(m => m.id === db.activeCycle.currentLeadId) || { name: '—', role: 'Team Lead' };
+function memberDashboard() {
+  const mine = (db.tasks || []).filter(t => t.ownerId === current.id || t.assignedTo === current.id);
+  const done = mine.filter(t => t.workflowStage === 'Approved / Completed').length;
+  const open = mine.filter(t => t.workflowStage !== 'Approved / Completed').length;
+  const overdue = mine.filter(t => t.workflowStage !== 'Approved / Completed' && (t.due || t.date) && (t.due || t.date) < dateToday()).length;
 
   return head(
-    `Welcome, ${esc(current.name)}`,
-    `${effectiveRole} Dashboard · Cycle #${db.activeCycle.cycleNumber} (Day ${dayNum}/15)`,
-    btnAdd('New Task', 'openTaskModal()')
+    `My Dashboard · ${esc(current.name)}`,
+    'صرف اپنے ٹاسکس دیکھیں، لکھیں، یا کسی ممبر کو ٹاسک اسائن کریں',
+    assignBtn() + ' ' + btnAdd('Add My Task', 'openTaskModal(false)')
   ) + `
     <div class="stats">
-      ${stat('Open Tasks', open, 'Active workflow items')}
-      ${stat('Approved / Done', approved, 'Completed & approved')}
-      ${stat('Overdue', overdue, 'Past target date')}
-      ${stat('Cycle Progress', pct + '%', `Day ${dayNum} of 15`)}
+      ${stat('My Open Tasks', open, 'Pending / In progress')}
+      ${stat('Completed', done, 'Approved / done')}
+      ${stat('Overdue', overdue, 'Past due date')}
+      ${stat('Cycle Day', `${getCycleDay()} / 15`, `Lead: ${memberName(db.activeCycle.currentLeadId)}`)}
     </div>
-    <div class="grid2">
-      <section class="panel">
-        <h3>Priority & Active Tasks</h3>
-        ${upcoming.length ? `<div class="quick-list">${upcoming.map(t => `
-          <div class="quick-item">
-            <div>
-              <b>${esc(t.title)}</b>
-              <small>${esc(memberName(t.ownerId))} · Due ${esc(t.due || t.date || '—')}</small>
+    <section class="panel">
+      <h3>My Tasks & Instructions</h3>
+      ${mine.length ? `<div class="quick-list">${mine.map(t => {
+        const cmts = (db.comments || []).filter(c => c.taskId === t.id);
+        return `
+          <div class="quick-item" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <b>${esc(t.title)}</b>
+                <small>From: ${esc(memberName(t.assignedBy || t.ownerId))} · Due: ${esc(t.due || t.date || '—')}</small>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                ${statusBadge(t.workflowStage || 'Task Assigned')}
+                <select onchange="changeStage('${esc(t.id)}',this.value)" style="padding:6px;border-radius:8px;border:1px solid var(--line);">
+                  ${WORKFLOW_STAGES.map(s => `<option value="${s}" ${t.workflowStage === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
             </div>
-            ${statusBadge(t.workflowStage || 'Task Assigned')}
+            ${cmts.map(c => `<div class="muted" style="margin-top:6px;">💬 <b>${esc(c.authorName)}</b>: ${esc(c.text)}</div>`).join('')}
           </div>
-        `).join('')}</div>` : '<div class="empty">No active tasks right now.</div>'}
-      </section>
-      <section class="panel">
-        <h3>15-Day Team Lead Cycle</h3>
-        <div class="muted">Current Team Lead</div>
-        <h2 style="color:var(--navy);margin:6px 0">${esc(leadMember.name)}</h2>
-        <div class="muted">Started ${esc(db.activeCycle.startDate)} · Cycle #${db.activeCycle.cycleNumber}</div>
-        <div class="progress"><i style="width:${pct}%"></i></div>
-        ${effectiveRole === 'Director' ? `
-          <div style="margin-top:14px;">
-            <div class="field"><label>Lead Score (0–10)</label><input id="quickLeadScore" type="number" min="0" max="10" step="0.5" placeholder="8.5"></div>
-            <div class="field"><label>Feedback / ہدایت</label><input id="quickLeadNote" type="text" placeholder="Feedback for Team Lead..."></div>
-            <button class="btn gold small" onclick="submitLeadFeedback()">Save Feedback</button>
-          </div>
-        ` : ''}
-      </section>
-    </div>
+        `;
+      }).join('')}</div>` : '<div class="empty">No tasks assigned to you yet.</div>'}
+    </section>
   `;
 }
 
-async function submitLeadFeedback() {
-  const score = parseFloat(document.getElementById('quickLeadScore').value);
-  const text = document.getElementById('quickLeadNote').value.trim();
-  if (isNaN(score) || score < 0 || score > 10) return toast('Enter score between 0 and 10');
-  const cmt = {
-    id: uid('CMT'),
-    taskId: 'CYCLE_' + db.activeCycle.cycleNumber,
-    authorId: current.id,
-    authorName: current.name,
-    text: `[Lead Score: ${score}/10] ${text}`,
-    createdAt: new Date().toLocaleString()
-  };
-  db.comments.push(cmt);
-  save();
-  await apiPost({ action: 'upsertEntity', collection: 'Comments', record: cmt });
-  toast('Feedback saved');
-  document.getElementById('quickLeadNote').value = '';
-}
+function teamLeadDashboard() {
+  const nonDirectorMembers = db.members.filter(m => m.active !== false && m.role !== 'Director' && m.role !== 'Admin');
+  const teamTasks = (db.tasks || []).filter(t => t.ownerId !== 'DIR-01');
+  const dayNum = getCycleDay();
+  const pct = Math.min(100, Math.round((dayNum / 15) * 100));
+  const done = teamTasks.filter(t => t.workflowStage === 'Approved / Completed').length;
+  const pending = teamTasks.filter(t => t.workflowStage !== 'Approved / Completed').length;
+  const overdue = teamTasks.filter(t => t.workflowStage !== 'Approved / Completed' && (t.due || t.date) && (t.due || t.date) < dateToday()).length;
 
-function tasksPage() {
-  const ts = visibleTasks();
-  const rows = ts.map(t => {
-    const stageSel = `<select onchange="changeStage('${esc(t.id)}', this.value)" style="padding:6px 8px;border-radius:8px;border:1px solid var(--line);">
-      ${WORKFLOW_STAGES.map(st => `<option value="${st}" ${t.workflowStage === st ? 'selected' : ''}>${st}</option>`).join('')}
-    </select>`;
-    const canResched = isWithin30MinBeforeEnd(t.endTime);
-    const reschedBtn = canResched
-      ? `<button class="btn light small" onclick="openRescheduleModal('${esc(t.id)}')">Reschedule</button>`
-      : '';
-    return `
-      <tr>
-        <td><b>${esc(t.title)}</b>${t.pendingReason ? `<div class="muted" style="color:var(--red)">Reason: ${esc(t.pendingReason)}</div>` : ''}</td>
-        <td>${esc(memberName(t.ownerId))}</td>
-        <td>${esc(t.due || t.date || '—')}</td>
-        <td>${statusBadge(t.workflowStage || 'Task Assigned')}</td>
-        <td>${stageSel} ${reschedBtn}</td>
-      </tr>
-    `;
-  }).join('');
-
-  return head('Tasks & 5-Stage Workflow', 'Assigned → In Progress → Under Review → Revision Required → Approved / Completed', btnAdd('New Task', 'openTaskModal()')) + `
+  return head(
+    `Team Lead Dashboard · ${esc(current.name)}`,
+    `Cycle #${db.activeCycle.cycleNumber} · Day ${dayNum}/15 (${pct}%) · Start: ${esc(db.activeCycle.startDate)} · End: ${esc(db.activeCycle.endDate || '—')}`,
+    assignBtn() + ' ' + btnAdd('Team Task', 'openTaskModal(true)')
+  ) + `
+    <div class="stats">
+      ${stat('Team Tasks', teamTasks.length, 'Excluding Director')}
+      ${stat('Approved / Done', done, 'Completed tasks')}
+      ${stat('Pending', pending, 'In workflow')}
+      ${stat('Overdue', overdue, 'Needs follow-up')}
+    </div>
+    <div class="progress" style="margin-bottom:18px;"><i style="width:${pct}%"></i></div>
     <section class="panel">
+      <h3>Team Members (Excluding Director) — Performance & Quick Assign</h3>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Task</th><th>Member</th><th>Due Date</th><th>Stage</th><th>Workflow / Action</th></tr></thead>
-          <tbody>${rows || '<tr><td colspan="5" class="empty">No tasks yet</td></tr>'}</tbody>
+          <thead><tr><th>Member</th><th>Role</th><th>Tasks Done</th><th>Action</th></tr></thead>
+          <tbody>
+            ${nonDirectorMembers.map(m => {
+              const mt = teamTasks.filter(t => t.ownerId === m.id);
+              const md = mt.filter(t => t.workflowStage === 'Approved / Completed').length;
+              return `
+                <tr>
+                  <td><b>${esc(m.name)}</b></td>
+                  <td>${esc(m.role)}</td>
+                  <td>${md} / ${mt.length}</td>
+                  <td><button class="btn light small" onclick="openAssignToMemberModal('${esc(m.id)}')">Assign Task</button></td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
         </table>
       </div>
     </section>
   `;
 }
 
-function openTaskModal() {
-  const memberOpts = db.members.filter(m => m.active !== false && m.role !== 'Admin')
-    .map(m => `<option value="${esc(m.id)}" ${m.id === current.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
-  document.getElementById('modalTitle').textContent = 'Create / Assign Task';
+function directorDashboard() {
+  const allTasks = db.tasks || [];
+  const active = allTasks.filter(t => t.workflowStage !== 'Approved / Completed').length;
+  const done = allTasks.filter(t => t.workflowStage === 'Approved / Completed').length;
+  const overdue = allTasks.filter(t => t.workflowStage !== 'Approved / Completed' && (t.due || t.date) && (t.due || t.date) < dateToday()).length;
+  const leadCandidates = db.members.filter(m => m.active !== false && m.role !== 'Director' && m.role !== 'Admin');
+
+  return head(
+    'Director EPD Dashboard',
+    'پورے آفس کی کارکردگی، نیا ٹیم لیڈ شیڈول، تبصرے اور ہدایات',
+    assignBtn()
+  ) + `
+    <div class="stats">
+      ${stat('Active Office Tasks', active, 'Across all members')}
+      ${stat('Approved / Done', done, 'Completed')}
+      ${stat('Overdue', overdue, 'Past target date')}
+      ${stat('Current Team Lead', memberName(db.activeCycle.currentLeadId), `Day ${getCycleDay()}/15`)}
+    </div>
+
+    <div class="grid2">
+      <section class="panel">
+        <h3>Schedule Next Team Lead (Effective Next Day 12:00 AM)</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>Select Team Lead</label>
+            <select id="dirLeadSelect">
+              ${leadCandidates.map(m => `<option value="${esc(m.id)}" ${m.id === (db.activeCycle.pendingLeadId || db.activeCycle.currentLeadId) ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Cycle Start Date (Calendar)</label>
+            <input id="dirCycleStart" type="date" value="${esc(db.activeCycle.startDate || dateToday())}">
+          </div>
+          <div class="field">
+            <label>Cycle End Date (Calendar)</label>
+            <input id="dirCycleEnd" type="date" value="${esc(db.activeCycle.endDate || addDaysStr(dateToday(), 14))}">
+          </div>
+          <div class="field">
+            <label>Effective Date (Midnight 12:00 AM)</label>
+            <input id="dirEffectiveDate" type="date" value="${esc(db.activeCycle.pendingLeadEffectiveDate || addDaysStr(dateToday(), 1))}">
+          </div>
+        </div>
+        <button class="btn gold" onclick="directorScheduleLead()">Save & Schedule Lead</button>
+        ${db.activeCycle.pendingLeadId ? `<p class="hint" style="margin-top:8px;">Scheduled for <b>${esc(memberName(db.activeCycle.pendingLeadId))}</b> from <b>${esc(db.activeCycle.pendingLeadEffectiveDate)}</b> (12:00 AM).</p>` : ''}
+      </section>
+
+      <section class="panel">
+        <h3>Team Lead Performance & Feedback</h3>
+        <div class="field"><label>Score (0–10)</label><input id="dirScoreInput" type="number" min="0" max="10" step="0.5" placeholder="8.5"></div>
+        <div class="field"><label>Feedback / ہدایت</label><input id="dirFeedbackInput" type="text" placeholder="ہدایت یا رائے لکھیں..."></div>
+        <button class="btn" onclick="directorSendLeadFeedback()">Send Feedback to Lead</button>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h3>All Office Tasks — Comments & Directives</h3>
+      ${allTasks.length ? allTasks.map(t => {
+        const cmts = (db.comments || []).filter(c => c.taskId === t.id);
+        return `
+          <div class="quick-item" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div><b>${esc(memberName(t.ownerId))}</b> — ${esc(t.title)} <small>Due: ${esc(t.due || t.date || '—')}</small></div>
+              ${statusBadge(t.workflowStage || 'Task Assigned')}
+            </div>
+            ${cmts.map(c => `<div class="muted" style="margin-top:6px;">💬 <b>${esc(c.authorName)}</b>: ${esc(c.text)}</div>`).join('')}
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <input id="dirCmt_${esc(t.id)}" type="text" placeholder="تبصرہ یا ہدایت لکھیں..." style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;">
+              <button class="btn small" onclick="addTaskComment('${esc(t.id)}','dirCmt_${esc(t.id)}')">Post</button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="empty">No tasks in office yet.</div>'}
+    </section>
+  `;
+}
+
+async function directorScheduleLead() {
+  const leadId = document.getElementById('dirLeadSelect').value;
+  const startDate = document.getElementById('dirCycleStart').value || dateToday();
+  const endDate = document.getElementById('dirCycleEnd').value || addDaysStr(startDate, 14);
+  const effDate = document.getElementById('dirEffectiveDate').value || addDaysStr(dateToday(), 1);
+
+  db.activeCycle.startDate = startDate;
+  db.activeCycle.endDate = endDate;
+
+  if (effDate <= dateToday()) {
+    db.activeCycle.currentLeadId = leadId;
+    db.activeCycle.pendingLeadId = '';
+    db.activeCycle.pendingLeadEffectiveDate = '';
+    toast('Team Lead updated immediately');
+  } else {
+    db.activeCycle.pendingLeadId = leadId;
+    db.activeCycle.pendingLeadEffectiveDate = effDate;
+    toast(`Scheduled ${memberName(leadId)} from ${effDate} (12:00 AM)`);
+  }
+
+  save();
+  initLogin();
+  await apiPost({ action: 'setLead', record: { currentLeadId: db.activeCycle.currentLeadId, startDate } });
+  render();
+}
+
+async function directorSendLeadFeedback() {
+  const score = parseFloat(document.getElementById('dirScoreInput').value);
+  const text = document.getElementById('dirFeedbackInput').value.trim();
+  if (isNaN(score) || score < 0 || score > 10) return toast('Enter score between 0 and 10');
+  const leadId = db.activeCycle.currentLeadId;
+  const cmt = {
+    id: uid('CMT'),
+    taskId: 'LEAD_EVAL_' + db.activeCycle.cycleNumber,
+    authorId: current.id,
+    authorName: current.name,
+    text: `[Score: ${score}/10] ${text}`,
+    createdAt: new Date().toLocaleString()
+  };
+  db.comments.push(cmt);
+  save();
+  pushAlert(leadId, 'Director Feedback', `${text || 'Evaluation updated'} (${score}/10)`);
+  await apiPost({ action: 'upsertEntity', collection: 'Comments', record: cmt });
+  document.getElementById('dirFeedbackInput').value = '';
+}
+
+async function addTaskComment(taskId, inputId) {
+  const inp = document.getElementById(inputId);
+  const text = inp ? inp.value.trim() : '';
+  if (!text) return;
+  const t = (db.tasks || []).find(x => x.id === taskId);
+  const cmt = {
+    id: uid('CMT'),
+    taskId,
+    authorId: current.id,
+    authorName: current.name,
+    text,
+    createdAt: new Date().toLocaleString()
+  };
+  db.comments.push(cmt);
+  save();
+  if (t && t.ownerId && t.ownerId !== current.id) {
+    pushAlert(t.ownerId, 'New Directive / Comment', `${current.name}: ${text}`);
+  }
+  await apiPost({ action: 'upsertEntity', collection: 'Comments', record: cmt });
+  render();
+}
+
+function tasksPage() {
+  const list = (effectiveRole === 'Director' || effectiveRole === 'TeamLead')
+    ? (db.tasks || []).filter(t => effectiveRole === 'Director' || t.ownerId !== 'DIR-01')
+    : (db.tasks || []).filter(t => t.ownerId === current.id || t.assignedTo === current.id);
+
+  const rows = list.map(t => {
+    const cmts = (db.comments || []).filter(c => c.taskId === t.id);
+    const canComment = ['Director', 'TeamLead'].includes(effectiveRole);
+    return `
+      <tr>
+        <td>
+          <b>${esc(t.title)}</b>
+          ${cmts.map(c => `<div class="muted">💬 <b>${esc(c.authorName)}</b>: ${esc(c.text)}</div>`).join('')}
+          ${canComment ? `
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <input id="tblCmt_${esc(t.id)}" type="text" placeholder="Comment / ہدایت..." style="padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px;">
+              <button class="btn light small" onclick="addTaskComment('${esc(t.id)}','tblCmt_${esc(t.id)}')">Send</button>
+            </div>
+          ` : ''}
+        </td>
+        <td>${esc(memberName(t.ownerId))}</td>
+        <td>${esc(t.due || t.date || '—')}</td>
+        <td>${statusBadge(t.workflowStage || 'Task Assigned')}</td>
+        <td>
+          <select onchange="changeStage('${esc(t.id)}',this.value)" style="padding:6px 8px;border-radius:8px;border:1px solid var(--line);">
+            ${WORKFLOW_STAGES.map(s => `<option value="${s}" ${t.workflowStage === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  return head('Tasks & Workflow', 'Manage tasks, stages, comments & assignments', assignBtn() + ' ' + btnAdd('New Task', `openTaskModal(${['Director', 'TeamLead'].includes(effectiveRole)})`)) + `
+    <section class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task & Comments</th><th>Member</th><th>Due Date</th><th>Stage</th><th>Update Stage</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="5" class="empty">No tasks found</td></tr>'}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+function openTaskModal(allowSelectMember = false) {
+  const targets = db.members.filter(m => m.active !== false && m.role !== 'Admin' && (effectiveRole !== 'TeamLead' || m.role !== 'Director'));
+  const opts = targets.map(m => `<option value="${esc(m.id)}" ${m.id === current.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+
+  document.getElementById('modalTitle').textContent = 'Create Task';
   document.getElementById('modalBody').innerHTML = `
     <form id="taskForm">
       <div class="field"><label>Task Title *</label><input name="title" required placeholder="Task details..."></div>
       <div class="form-grid">
-        <div class="field"><label>Assign To</label><select name="ownerId" ${canManageAll() ? '' : 'disabled'}>${memberOpts}</select></div>
+        <div class="field"><label>Member</label><select name="ownerId" ${allowSelectMember ? '' : 'disabled'}>${opts}</select></div>
         <div class="field"><label>Due Date</label><input name="due" type="date" value="${dateToday()}"></div>
-        <div class="field"><label>My End Time (for 30-min review)</label><input name="endTime" type="time"></div>
-        <div class="field"><label>Initial Stage</label><select name="workflowStage">${WORKFLOW_STAGES.map(s => `<option>${s}</option>`).join('')}</select></div>
+        <div class="field wide"><label>Stage</label><select name="workflowStage">${WORKFLOW_STAGES.map(s => `<option>${s}</option>`).join('')}</select></div>
       </div>
-      <div class="field"><label>Pending / Notes</label><input name="pendingReason" placeholder="Optional note or reason..."></div>
-      <div class="modal-actions">
-        <button type="button" class="btn light" onclick="closeModal()">Cancel</button>
-        <button class="btn" type="submit">Save Task</button>
-      </div>
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div>
     </form>
   `;
   document.getElementById('modal').classList.remove('hidden');
   document.getElementById('taskForm').onsubmit = async e => {
     e.preventDefault();
     const f = new FormData(e.target);
+    const ownerId = allowSelectMember ? f.get('ownerId') : current.id;
     const rec = {
       id: uid('TSK'),
       title: f.get('title').trim(),
-      ownerId: canManageAll() ? f.get('ownerId') : current.id,
+      ownerId,
+      assignedTo: ownerId,
       assignedBy: current.id,
       date: dateToday(),
       due: f.get('due') || dateToday(),
-      endTime: f.get('endTime') || '',
       workflowStage: f.get('workflowStage') || 'Task Assigned',
-      pendingReason: f.get('pendingReason') || '',
       cycleNumber: db.activeCycle.cycleNumber
     };
     db.tasks.push(rec);
     save();
+    if (ownerId !== current.id) {
+      pushAlert(ownerId, 'New Task Assigned', `${current.name} assigned: ${rec.title}`);
+    }
     closeModal();
     render();
     toast('Task saved');
@@ -650,77 +893,114 @@ function openTaskModal() {
   };
 }
 
+function openAssignToMemberModal(preselectId = '') {
+  const choices = db.members.filter(m => m.active !== false && m.role !== 'Admin' && m.id !== current.id);
+  const opts = choices.map(m => `<option value="${esc(m.id)}" ${m.id === preselectId ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+
+  document.getElementById('modalTitle').textContent = 'Assign Task to Member';
+  document.getElementById('modalBody').innerHTML = `
+    <form id="assignForm">
+      <div class="field"><label>Select Member *</label><select name="toId" required>${opts}</select></div>
+      <div class="field"><label>Task Description *</label><input name="title" required placeholder="Enter task to assign..."></div>
+      <div class="field"><label>Due Date</label><input name="due" type="date" value="${dateToday()}"></div>
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn gold" type="submit">Assign & Notify</button></div>
+    </form>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('assignForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const toId = f.get('toId');
+    const title = f.get('title').trim();
+    const due = f.get('due') || dateToday();
+    const rec = {
+      id: uid('TSK'),
+      title,
+      ownerId: toId,
+      assignedTo: toId,
+      assignedBy: current.id,
+      date: dateToday(),
+      due,
+      workflowStage: 'Task Assigned',
+      cycleNumber: db.activeCycle.cycleNumber
+    };
+    db.tasks.push(rec);
+    save();
+    pushAlert(toId, 'Task Assigned to You', `${current.name} assigned "${title}" (Due: ${due})`);
+    closeModal();
+    render();
+    await apiPost({ action: 'upsertTask', record: rec });
+  };
+}
+
 async function changeStage(taskId, stage) {
-  const t = db.tasks.find(x => x.id === taskId);
+  const t = (db.tasks || []).find(x => x.id === taskId);
   if (!t) return;
   t.workflowStage = stage;
   save();
+  if (t.assignedBy && t.assignedBy !== current.id) {
+    pushAlert(t.assignedBy, 'Task Stage Updated', `${current.name} moved "${t.title}" to ${stage}`);
+  }
   render();
   await apiPost({ action: 'upsertTask', record: t });
 }
 
-function openRescheduleModal(taskId) {
-  const t = db.tasks.find(x => x.id === taskId);
-  if (!t) return;
-  document.getElementById('modalTitle').textContent = 'Reschedule Task';
+function plannerPage() {
+  const items = (db.planner || []).filter(x => x.owner === current.id || (effectiveRole === 'TeamLead' && x.owner !== 'DIR-01'));
+  return head(effectiveRole === 'TeamLead' ? 'My Working Plan' : 'Daily Notes', 'Daily working plan & notes', btnAdd('Add Plan / Note', 'openPlannerModal()')) + `
+    <section class="panel">
+      ${items.length ? `<div class="quick-list">${items.map(x => `
+        <div class="quick-item">
+          <div><b>${esc(x.title)}</b><small>${esc(x.date)} · ${esc(memberName(x.owner))}</small></div>
+          <button class="btn light small" onclick="togglePlanner('${esc(x.id)}')">${x.done ? 'Completed' : 'Mark Done'}</button>
+        </div>
+      `).join('')}</div>` : '<div class="empty">No items yet.</div>'}
+    </section>
+  `;
+}
+
+function openPlannerModal() {
+  document.getElementById('modalTitle').textContent = 'Add Daily Plan / Note';
   document.getElementById('modalBody').innerHTML = `
-    <p><b>${esc(t.title)}</b></p>
-    <div class="actions" style="margin:12px 0;">
-      <button class="btn light small" onclick="applyReschedule('${esc(taskId)}','tomorrow')">Tomorrow / کل</button>
-      <button class="btn light small" onclick="applyReschedule('${esc(taskId)}','day_after')">Day After / پرسوں</button>
-      <button class="btn light small" onclick="applyReschedule('${esc(taskId)}','week')">1 Week Later</button>
-    </div>
-    <div class="field"><label>Or Pick Custom Date</label><input id="customReschedDate" type="date" value="${esc(t.due || dateToday())}"></div>
-    <div class="modal-actions">
-      <button class="btn light" onclick="closeModal()">Close</button>
-      <button class="btn" onclick="applyReschedule('${esc(taskId)}','custom')">Apply Date</button>
-    </div>
+    <form id="plForm">
+      <div class="field"><label>Details *</label><textarea name="title" required rows="3"></textarea></div>
+      <div class="field"><label>Date</label><input name="date" type="date" value="${dateToday()}" required></div>
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div>
+    </form>
   `;
   document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('plForm').onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    db.planner.push({ id: uid('PLN'), title: f.get('title'), date: f.get('date'), owner: current.id, done: false });
+    save();
+    closeModal();
+    render();
+    toast('Saved');
+  };
 }
 
-async function applyReschedule(taskId, mode) {
-  const t = db.tasks.find(x => x.id === taskId);
-  if (!t) return;
-  const base = new Date((t.due || dateToday()) + 'T00:00:00');
-  if (mode === 'tomorrow') base.setDate(base.getDate() + 1);
-  else if (mode === 'day_after') base.setDate(base.getDate() + 2);
-  else if (mode === 'week') base.setDate(base.getDate() + 7);
-  else if (mode === 'custom') {
-    const val = document.getElementById('customReschedDate').value;
-    if (!val) return;
-    t.due = val;
-    t.date = val;
-  }
-  if (mode !== 'custom') {
-    const iso = base.toISOString().slice(0, 10);
-    t.due = iso;
-    t.date = iso;
-  }
-  t.workflowStage = 'Task Assigned';
-  save();
-  closeModal();
-  render();
-  toast('Task rescheduled');
-  await apiPost({ action: 'upsertTask', record: t });
+function togglePlanner(pid) {
+  const x = (db.planner || []).find(p => p.id === pid);
+  if (x) { x.done = !x.done; save(); render(); }
 }
 
-function simpleCollectionPage(prop, title, sub, fields, cloudCol) {
+function simpleCollectionPage(prop, title, sub, cloudCol) {
   const arr = db[prop] || [];
   const rows = arr.map(x => `
     <tr>
-      <td><b>${esc(x.title)}</b>${x.subtask ? `<div class="muted">${esc(x.subtask)}</div>` : ''}${x.decisions ? `<div class="muted">${esc(x.decisions)}</div>` : ''}</td>
-      <td>${esc(x.refNo || memberName(x.ownerId) || '—')}</td>
+      <td><b>${esc(x.title || x.subject || '—')}</b><div class="muted">${esc(x.subtask || x.decisions || x.refNo || '')}</div></td>
+      <td>${esc(memberName(x.ownerId))}</td>
       <td>${esc(x.due || x.date || '—')}</td>
       <td>${statusBadge(x.status || x.type || 'Active')}</td>
     </tr>
   `).join('');
 
-  return head(title, sub, btnAdd('Add ' + title, `openGenericModal('${prop}','${title}','${cloudCol}',${JSON.stringify(fields).replace(/"/g, '&quot;')})`)) + `
+  return head(title, sub, btnAdd('Add ' + title, `openGenericModal('${prop}','${title}','${cloudCol}')`)) + `
     <section class="panel">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Title / Subject</th><th>Owner / Ref</th><th>Date</th><th>Status / Type</th></tr></thead>
+          <thead><tr><th>Title / Details</th><th>Owner</th><th>Date</th><th>Status</th></tr></thead>
           <tbody>${rows || '<tr><td colspan="4" class="empty">No records yet</td></tr>'}</tbody>
         </table>
       </div>
@@ -728,25 +1008,18 @@ function simpleCollectionPage(prop, title, sub, fields, cloudCol) {
   `;
 }
 
-function openGenericModal(prop, title, cloudCol, fields) {
-  const memberOpts = `<option value="">Select</option>` + db.members.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
-  const htmlFields = fields.map(([k, lbl, kind, req]) => {
-    let inp = '';
-    if (kind === 'textarea') inp = `<textarea name="${k}" rows="3"></textarea>`;
-    else if (kind === 'member') inp = `<select name="${k}">${memberOpts}</select>`;
-    else if (kind.startsWith('select:')) inp = `<select name="${k}">${kind.slice(7).split(',').map(v => `<option>${v}</option>`).join('')}</select>`;
-    else inp = `<input name="${k}" type="${kind}" ${kind === 'date' ? `value="${dateToday()}"` : ''} ${req ? 'required' : ''}>`;
-    return `<div class="field ${kind === 'textarea' ? 'wide' : ''}"><label>${lbl}${req ? ' *' : ''}</label>${inp}</div>`;
-  }).join('');
-
+function openGenericModal(prop, title, cloudCol) {
+  const opts = `<option value="">Select</option>` + db.members.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
   document.getElementById('modalTitle').textContent = 'Add ' + title;
   document.getElementById('modalBody').innerHTML = `
     <form id="genForm">
-      <div class="form-grid">${htmlFields}</div>
-      <div class="modal-actions">
-        <button type="button" class="btn light" onclick="closeModal()">Cancel</button>
-        <button class="btn" type="submit">Save</button>
+      <div class="field"><label>Title / Subject *</label><input name="title" required></div>
+      <div class="form-grid">
+        <div class="field"><label>Member</label><select name="ownerId">${opts}</select></div>
+        <div class="field"><label>Date</label><input name="date" type="date" value="${dateToday()}"></div>
       </div>
+      <div class="field"><label>Notes / Decisions / Reference</label><textarea name="decisions" rows="3"></textarea></div>
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div>
     </form>
   `;
   document.getElementById('modal').classList.remove('hidden');
@@ -765,7 +1038,7 @@ function openGenericModal(prop, title, cloudCol, fields) {
 
 function leavesPage() {
   const list = db.leaves || [];
-  return head('Leave & Availability', 'Leave, field visit, meeting & daily status', btnAdd('Update Status', 'openLeaveModal()')) + `
+  return head('Leave & Availability', 'Leave, field visit & availability log', btnAdd('Update Status', 'openLeaveModal()')) + `
     <section class="panel">
       <div class="table-wrap">
         <table>
@@ -778,12 +1051,12 @@ function leavesPage() {
 }
 
 function openLeaveModal() {
-  document.getElementById('modalTitle').textContent = 'Update Availability / Leave';
+  document.getElementById('modalTitle').textContent = 'Update Availability';
   document.getElementById('modalBody').innerHTML = `
     <form id="lvForm">
       <div class="field"><label>Status</label><select name="status"><option>Available</option><option>Leave</option><option>Field Visit</option><option>In Meeting</option></select></div>
       <div class="field"><label>Date</label><input name="date" type="date" value="${dateToday()}" required></div>
-      <div class="field"><label>Note</label><input name="note" placeholder="Optional details..."></div>
+      <div class="field"><label>Note</label><input name="note"></div>
       <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div>
     </form>
   `;
@@ -795,93 +1068,52 @@ function openLeaveModal() {
     save();
     closeModal();
     render();
-    toast('Status updated');
+    toast('Saved');
     await apiPost({ action: 'upsertEntity', collection: 'Leaves', record: rec });
   };
 }
 
-function plannerPage() {
-  const items = (db.planner || []).filter(x => canManageAll() || x.owner === current.id);
-  return head('Daily Planner', 'Daily notes & personal work checklist', btnAdd('Add Note / Item', 'openPlannerModal()')) + `
-    <section class="panel">
-      ${items.map(x => `
-        <div class="quick-item">
-          <div><b>${esc(x.title)}</b><small>${esc(x.date)} · ${esc(memberName(x.owner))}</small></div>
-          <button class="btn light small" onclick="togglePlanner('${esc(x.id)}')">${x.done ? 'Completed' : 'Mark Done'}</button>
-        </div>
-      `).join('') || '<div class="empty">No planner notes yet.</div>'}
-    </section>
-  `;
-}
-
-function openPlannerModal() {
-  document.getElementById('modalTitle').textContent = 'Add Daily Planner Note';
-  document.getElementById('modalBody').innerHTML = `
-    <form id="plForm">
-      <div class="field"><label>Note / Plan *</label><textarea name="title" required rows="3"></textarea></div>
-      <div class="field"><label>Date</label><input name="date" type="date" value="${dateToday()}" required></div>
-      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div>
-    </form>
-  `;
-  document.getElementById('modal').classList.remove('hidden');
-  document.getElementById('plForm').onsubmit = e => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    db.planner.push({ id: uid('PLN'), title: f.get('title'), date: f.get('date'), owner: current.id, done: false });
-    save();
-    closeModal();
-    render();
-    toast('Saved');
-  };
-}
-
-function togglePlanner(pid) {
-  const x = db.planner.find(p => p.id === pid);
-  if (x) { x.done = !x.done; save(); render(); }
-}
-
 function reportsPage() {
-  const ts = visibleTasks();
+  const ts = db.tasks || [];
   const approved = ts.filter(t => t.workflowStage === 'Approved / Completed').length;
   const pct = ts.length ? Math.round((approved / ts.length) * 100) : 0;
-  return head('Reports & Activity Log', `Cycle #${db.activeCycle.cycleNumber} summary`) + `
+  return head('Reports & Performance', `Cycle #${db.activeCycle.cycleNumber} · Lead: ${esc(memberName(db.activeCycle.currentLeadId))}`) + `
     <div class="stats">
-      ${stat('Total Tasks', ts.length, 'Visible records')}
-      ${stat('Approved', approved, 'Completed & approved')}
-      ${stat('Approval Rate', pct + '%', 'Cycle progress')}
-      ${stat('Cycle Day', `${getCycleDay()} / 15`, `Lead: ${memberName(db.activeCycle.currentLeadId)}`)}
+      ${stat('Total Tasks', ts.length, 'All records')}
+      ${stat('Approved', approved, 'Completed')}
+      ${stat('Approval Rate', pct + '%', 'Completion')}
+      ${stat('Cycle Day', `${getCycleDay()} / 15`, 'Active cycle')}
     </div>
     <section class="panel">
-      <h3>Workflow Stage Breakdown</h3>
+      <h3>Workflow Breakdown</h3>
       ${WORKFLOW_STAGES.map(st => {
         const n = ts.filter(t => t.workflowStage === st).length;
         const w = ts.length ? Math.round((n / ts.length) * 100) : 0;
         return `<div class="report-row"><b>${esc(st)}</b><div class="progress"><i style="width:${w}%"></i></div><span>${n}</span></div>`;
       }).join('')}
     </section>
-    <section class="panel">
-      <h3>Activity Log</h3>
-      ${(db.logs || []).slice().reverse().map(l => `<div class="muted" style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(l.summary || '')}</div>`).join('') || '<div class="empty">No logs recorded yet.</div>'}
-    </section>
   `;
 }
 
 function adminPage() {
-  const leadCandidates = db.members.filter(m => m.role === 'Team Member' || m.role === 'Secretary');
-  return head('Admin Control', 'Manage Team Lead rotation, members, roles & PINs', `<button class="btn gold" onclick="openCloudModal()">Drive Sync URL</button>`) + `
+  const leadCandidates = db.members.filter(m => m.role !== 'Director' && m.role !== 'Admin');
+  return head('Admin Control', 'Full system control: members, roles, PINs, cycle & cloud sync', `<button class="btn gold" onclick="openCloudModal()">Drive Sync URL</button>`) + `
     <section class="panel">
-      <h3>1. Assign 15-Day Team Lead</h3>
+      <h3>1. Team Lead & Cycle Dates</h3>
       <div class="form-grid">
-        <div class="field"><label>Select Team Lead</label><select id="admLeadSel">${leadCandidates.map(m => `<option value="${esc(m.id)}" ${m.id === db.activeCycle.currentLeadId ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
-        <div class="field"><label>Cycle Start Date</label><input id="admLeadStart" type="date" value="${esc(db.activeCycle.startDate || dateToday())}"></div>
+        <div class="field"><label>Current Team Lead</label><select id="admLeadSel">${leadCandidates.map(m => `<option value="${esc(m.id)}" ${m.id === db.activeCycle.currentLeadId ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
+        <div class="field"><label>Start Date</label><input id="admStart" type="date" value="${esc(db.activeCycle.startDate || dateToday())}"></div>
+        <div class="field"><label>End Date</label><input id="admEnd" type="date" value="${esc(db.activeCycle.endDate || addDaysStr(dateToday(), 14))}"></div>
+        <div class="field"><label>Next Lead (Midnight Effective)</label><select id="admNextLead"><option value="">None</option>${leadCandidates.map(m => `<option value="${esc(m.id)}" ${m.id === db.activeCycle.pendingLeadId ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
       </div>
-      <button class="btn" onclick="saveAdminLead()">Update Team Lead</button>
+      <button class="btn" onclick="saveAdminCycle()">Save Cycle Settings</button>
     </section>
+
     <section class="panel">
       <h3>2. Members, Roles & PINs</h3>
       <div class="form-grid">
-        <div class="field"><label>Member ID</label><input id="admMemId" placeholder="SDD-06"></div>
-        <div class="field"><label>Full Name</label><input id="admMemName" placeholder="Name & Designation"></div>
+        <div class="field"><label>ID</label><input id="admMemId" placeholder="SDD-06"></div>
+        <div class="field"><label>Name</label><input id="admMemName" placeholder="Full Name"></div>
         <div class="field"><label>Role</label><select id="admMemRole"><option>Team Member</option><option>Secretary</option><option>Director</option></select></div>
         <div class="field"><label>PIN</label><input id="admMemPin" placeholder="4-digit PIN"></div>
       </div>
@@ -889,26 +1121,41 @@ function adminPage() {
       <div class="table-wrap" style="margin-top:14px">
         <table>
           <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>PIN</th><th>Lead</th></tr></thead>
-          <tbody>${db.members.map(m => `<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td>${esc(m.pin || '—')}</td><td>${m.id === db.activeCycle.currentLeadId ? '<b>Current Lead</b>' : '—'}</td></tr>`).join('')}</tbody>
+          <tbody>${db.members.map(m => `<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td>${esc(m.pin || '—')}</td><td>${m.id === db.activeCycle.currentLeadId ? '<b>Active Lead</b>' : '—'}</td></tr>`).join('')}</tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>3. System Backup & Reset</h3>
+      <div class="actions">
+        <button class="btn light" onclick="exportBackup()">Export JSON</button>
+        <button class="btn danger" onclick="resetSystem()">Reset System Data</button>
       </div>
     </section>
   `;
 }
 
-async function saveAdminLead() {
+async function saveAdminCycle() {
   const leadId = document.getElementById('admLeadSel').value;
-  const startDate = document.getElementById('admLeadStart').value || dateToday();
-  db.activeCycle = {
-    id: 'cycle-' + ((db.activeCycle.cycleNumber || 1) + 1),
-    cycleNumber: (db.activeCycle.cycleNumber || 1) + 1,
-    startDate,
-    currentLeadId: leadId
-  };
+  const startDate = document.getElementById('admStart').value || dateToday();
+  const endDate = document.getElementById('admEnd').value || addDaysStr(startDate, 14);
+  const nextLead = document.getElementById('admNextLead').value;
+
+  db.activeCycle.currentLeadId = leadId;
+  db.activeCycle.startDate = startDate;
+  db.activeCycle.endDate = endDate;
+  if (nextLead) {
+    db.activeCycle.pendingLeadId = nextLead;
+    db.activeCycle.pendingLeadEffectiveDate = addDaysStr(dateToday(), 1);
+  } else {
+    db.activeCycle.pendingLeadId = '';
+    db.activeCycle.pendingLeadEffectiveDate = '';
+  }
   save();
   initLogin();
   await apiPost({ action: 'setLead', record: { currentLeadId: leadId, startDate } });
-  toast('Team Lead updated');
+  toast('Cycle settings saved');
   render();
 }
 
@@ -916,21 +1163,39 @@ async function saveAdminMember() {
   const id = document.getElementById('admMemId').value.trim();
   const name = document.getElementById('admMemName').value.trim();
   const role = document.getElementById('admMemRole').value;
-  const newPin = document.getElementById('admMemPin').value.trim();
+  const pin = document.getElementById('admMemPin').value.trim();
   if (!id || !name) return toast('Enter ID and Name');
   const idx = db.members.findIndex(m => m.id === id);
-  const existingPin = idx >= 0 ? db.members[idx].pin : '1234';
-  const item = { id, name, role, pin: newPin || existingPin, active: true };
-  if (idx >= 0) db.members[idx] = item;
-  else db.members.push(item);
+  const oldPin = idx >= 0 ? db.members[idx].pin : '1234';
+  const rec = { id, name, role, pin: pin || oldPin, active: true };
+  if (idx >= 0) db.members[idx] = rec;
+  else db.members.push(rec);
   save();
   initLogin();
-  await apiPost({ action: 'upsertMember', record: { id, name, role, newPin } });
+  await apiPost({ action: 'upsertMember', record: { id, name, role, newPin: pin } });
   toast('Member saved');
   document.getElementById('admMemId').value = '';
   document.getElementById('admMemName').value = '';
   document.getElementById('admMemPin').value = '';
   render();
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'epd-office-backup-' + dateToday() + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function resetSystem() {
+  if (!confirm('Reset all local data to default EPD configuration?')) return;
+  db = structuredClone(seed);
+  save();
+  initLogin();
+  render();
+  toast('System reset complete');
 }
 
 function openCloudModal() {
@@ -951,8 +1216,8 @@ async function saveCloudUrl() {
   closeModal();
   if (db.scriptUrl) {
     const data = await apiGetBootstrap(current ? current.id : '', currentPin || '');
-    if (data && data.ok) {
-      if (data.activeCycle) db.activeCycle = data.activeCycle;
+    if (data && data.ok && data.activeCycle) {
+      db.activeCycle = { ...db.activeCycle, ...data.activeCycle };
       save();
       toast('Synced with Cloud Backend');
       render();
