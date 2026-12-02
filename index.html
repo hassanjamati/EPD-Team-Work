@@ -170,7 +170,7 @@ td{color:#35445b}
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const KEY = 'epd_office_system_v4';
+const KEY = 'epd_office_system_v5';
 const WORKFLOW_STAGES = [
   'Task Assigned',
   'In Progress',
@@ -322,7 +322,6 @@ function openNotificationsModal() {
   document.getElementById('modal').classList.remove('hidden');
 }
 
-// Applies scheduled lead change automatically once midnight (new date >= effectiveDate) arrives
 function evaluateScheduledLeadTransitions() {
   const c = db.activeCycle;
   const today = dateToday();
@@ -469,6 +468,7 @@ function buildSidebar() {
     nav.innerHTML = `
       <div class="nav-label">Director Office</div>
       <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> Director Dashboard</button>
+      <button class="nav-btn" data-page="director_controls"><span class="ico">★</span> Director Controls</button>
       <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> All Office Tasks</button>
       <button class="nav-btn" data-page="projects"><span class="ico">▣</span> Projects</button>
       <button class="nav-btn" data-page="meetings"><span class="ico">▦</span> Meetings</button>
@@ -553,6 +553,7 @@ function render() {
   evaluateScheduledLeadTransitions();
   const views = {
     dashboard: dashboardPage,
+    director_controls: directorControlsPage,
     tasks: tasksPage,
     planner: plannerPage,
     projects: () => simpleCollectionPage('projects', 'Projects', 'Project planning & subtasks', 'Projects'),
@@ -666,12 +667,11 @@ function directorDashboard() {
   const active = allTasks.filter(t => t.workflowStage !== 'Approved / Completed').length;
   const done = allTasks.filter(t => t.workflowStage === 'Approved / Completed').length;
   const overdue = allTasks.filter(t => t.workflowStage !== 'Approved / Completed' && (t.due || t.date) && (t.due || t.date) < dateToday()).length;
-  const leadCandidates = db.members.filter(m => m.active !== false && m.role !== 'Director' && m.role !== 'Admin');
 
   return head(
     'Director EPD Dashboard',
-    'پورے آفس کی کارکردگی، نیا ٹیم لیڈ شیڈول، تبصرے اور ہدایات',
-    assignBtn()
+    'پورے آفس کی کارکردگی، ٹیم لیڈ کا شیڈول/اسکور، اور ہدایات',
+    assignBtn() + ' ' + `<button class="btn" onclick="go('director_controls')">★ Director Controls</button>`
   ) + `
     <div class="stats">
       ${stat('Active Office Tasks', active, 'Across all members')}
@@ -679,10 +679,28 @@ function directorDashboard() {
       ${stat('Overdue', overdue, 'Past target date')}
       ${stat('Current Team Lead', memberName(db.activeCycle.currentLeadId), `Day ${getCycleDay()}/15`)}
     </div>
+    ${directorScheduleAndFeedbackBlocks()}
+    ${directorAllTasksCommentsBlock()}
+  `;
+}
 
+function directorControlsPage() {
+  return head(
+    'Director Controls',
+    'ٹیم لیڈ کا انتخاب، کیلنڈر تاریخیں (رات 12 بجے خودکار نفاذ)، کارکردگی کا اسکور، اور ٹاسکس پر ہدایات',
+    assignBtn()
+  ) + `
+    ${directorScheduleAndFeedbackBlocks()}
+    ${directorAllTasksCommentsBlock()}
+  `;
+}
+
+function directorScheduleAndFeedbackBlocks() {
+  const leadCandidates = db.members.filter(m => m.active !== false && m.role !== 'Director' && m.role !== 'Admin');
+  return `
     <div class="grid2">
       <section class="panel">
-        <h3>Schedule Next Team Lead (Effective Next Day 12:00 AM)</h3>
+        <h3>Team Lead Schedule (Effective Next Day 12:00 AM)</h3>
         <div class="form-grid">
           <div class="field">
             <label>Select Team Lead</label>
@@ -691,11 +709,11 @@ function directorDashboard() {
             </select>
           </div>
           <div class="field">
-            <label>Cycle Start Date (Calendar)</label>
+            <label>Start Date (Calendar)</label>
             <input id="dirCycleStart" type="date" value="${esc(db.activeCycle.startDate || dateToday())}">
           </div>
           <div class="field">
-            <label>Cycle End Date (Calendar)</label>
+            <label>End Date (Calendar)</label>
             <input id="dirCycleEnd" type="date" value="${esc(db.activeCycle.endDate || addDaysStr(dateToday(), 14))}">
           </div>
           <div class="field">
@@ -708,13 +726,19 @@ function directorDashboard() {
       </section>
 
       <section class="panel">
-        <h3>Team Lead Performance & Feedback</h3>
+        <h3>Team Lead Score & Feedback</h3>
+        <div class="muted">Active Lead: <b>${esc(memberName(db.activeCycle.currentLeadId))}</b></div>
         <div class="field"><label>Score (0–10)</label><input id="dirScoreInput" type="number" min="0" max="10" step="0.5" placeholder="8.5"></div>
-        <div class="field"><label>Feedback / ہدایت</label><input id="dirFeedbackInput" type="text" placeholder="ہدایت یا رائے لکھیں..."></div>
+        <div class="field"><label>Feedback / ہدایت</label><input id="dirFeedbackInput" type="text" placeholder="ہدایت یا فیڈ بیک لکھیں..."></div>
         <button class="btn" onclick="directorSendLeadFeedback()">Send Feedback to Lead</button>
       </section>
     </div>
+  `;
+}
 
+function directorAllTasksCommentsBlock() {
+  const allTasks = db.tasks || [];
+  return `
     <section class="panel">
       <h3>All Office Tasks — Comments & Directives</h3>
       ${allTasks.length ? allTasks.map(t => {
