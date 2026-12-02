@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EPD Team &amp; Daily Task System</title>
+  <title>EPD Office Management System | ای پی ڈی آفس مینجمنٹ</title>
   <style>
     :root {
       --bg: #eef2f6;
@@ -12,66 +12,73 @@
       --accent: #0d7377;
       --warn: #b45309;
       --danger: #b91c1c;
+      --ok: #15803d;
       --text: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; font-size: 16px; line-height: 1.55; }
-    .container { max-width: 980px; margin: 0 auto; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; font-size: 15px; line-height: 1.55; }
+    .container { max-width: 1080px; margin: 0 auto; }
     .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(15,23,42,0.06); }
-    h1 { font-size: 24px; margin: 0 0 6px 0; color: var(--primary); }
-    h2 { font-size: 20px; margin: 0 0 10px 0; color: var(--primary); user-select: none; }
-    h3 { font-size: 18px; margin: 0 0 8px 0; color: var(--primary); }
-    h4 { font-size: 16px; margin: 14px 0 8px 0; color: var(--primary); }
-    .guide-box { background: #f0f9ff; border-right: 4px solid var(--primary); padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; color: #1e293b; font-size: 15px; }
+    .hero-banner { background: linear-gradient(135deg, #0f2942 0%, #12355b 60%, #0d7377 100%); color: #fff; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .hero-banner h2, .hero-banner h3, .hero-banner div { color: #fff; }
+    .progress-track { width: 100%; height: 10px; background: rgba(255,255,255,0.25); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: #2dd4bf; transition: width 0.3s ease; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+    .kpi-box { border: 1.5px solid var(--border); border-radius: 12px; padding: 14px; background: #f8fafc; }
+    .kpi-num { font-size: 26px; font-weight: 800; margin-top: 4px; }
+    h1 { font-size: 22px; margin: 0 0 4px 0; color: var(--primary); }
+    h2 { font-size: 19px; margin: 0 0 10px 0; color: var(--primary); user-select: none; }
+    h3 { font-size: 17px; margin: 0 0 8px 0; color: var(--primary); }
+    h4 { font-size: 15px; margin: 14px 0 8px 0; color: var(--primary); }
+    .guide-box { background: #f0f9ff; border-right: 4px solid var(--primary); padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; color: #1e293b; font-size: 14px; }
     .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
-    .col { flex: 1 1 220px; }
-    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 15px; color: #1e293b; }
+    .col { flex: 1 1 210px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 14px; color: #1e293b; }
     input, select, textarea, button {
-      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #94a3b8; font-size: 16px; background: #fff; color: var(--text);
+      width: 100%; padding: 11px 13px; border-radius: 10px; border: 1.5px solid #94a3b8; font-size: 15px; background: #fff; color: var(--text);
     }
-    textarea { min-height: 80px; }
-    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 700; font-size: 16px; padding: 12px 16px; }
+    textarea { min-height: 76px; }
+    button { background: var(--primary); color: #fff; border: none; cursor: pointer; font-weight: 700; font-size: 15px; padding: 11px 15px; }
     button:hover { opacity: 0.94; }
     button.secondary { background: #475569; }
     button.accent { background: var(--accent); }
     button.warn { background: var(--warn); }
     button.danger { background: var(--danger); }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #e2e8f0; color: #0f172a; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #e2e8f0; color: #0f172a; }
     .task-item { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-top: 12px; background: #f8fafc; }
-    .muted { color: var(--muted); font-size: 14px; }
-    .alert { background: #fffbeb; border: 1.5px solid #f59e0b; color: #78350f; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 15px; }
-    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .tabs button { padding: 13px 10px; font-size: 15px; border-radius: 10px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .alert { background: #fffbeb; border: 1.5px solid #f59e0b; color: #78350f; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; }
+    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .tabs button { padding: 12px 10px; font-size: 14px; border-radius: 10px; }
     .tabs button.active-tab { background: var(--accent); outline: 3px solid #99f6e4; }
     .hidden { display: none; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; background: #fff; }
-    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: right; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; background: #fff; }
+    th, td { border: 1px solid #cbd5e1; padding: 9px; text-align: right; }
     th { background: #e2e8f0; color: #0f172a; }
     .table-wrap { overflow-x: auto; }
-    hr { margin: 20px 0; border: none; border-top: 1.5px solid #e2e8f0; }
+    hr { margin: 18px 0; border: none; border-top: 1.5px solid #e2e8f0; }
   </style>
 </head>
 <body>
 <div class="container">
-  <!-- Header -->
+  <!-- Header & Cloud Sync -->
   <div class="card">
     <div class="row" style="justify-content: space-between; align-items: center;">
       <div class="col" style="flex: 2 1 280px;">
-        <h1>EPD Team &amp; Daily Task System</h1>
-        <div class="muted" id="cycleInfo">سائیکل لوڈ ہو رہا ہے...</div>
-        <div class="muted" id="userRoleBanner"></div>
-        <div class="muted" id="syncStatus">گوگل ڈرائیو / لوکل اسٹوریج تیار</div>
+        <h1>EPD Office Management System | ای پی ڈی آفس نظام</h1>
+        <div class="muted" id="cycleInfo">Cycle info loading...</div>
+        <div class="muted" id="syncStatus">Cloud + Offline Backup Ready</div>
       </div>
       <div class="row" style="width: auto; flex: 0 0 auto;">
         <button type="button" class="secondary hidden" style="width: auto;" id="driveSyncBtn">Drive Sync</button>
-        <button type="button" class="danger hidden" id="logoutBtn" style="width: auto;">Logout</button>
+        <button type="button" class="danger hidden" id="logoutBtn" style="width: auto;">Logout / خروج</button>
       </div>
     </div>
 
     <div id="cloudBox" class="hidden" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0;">
-      <div class="guide-box">یہاں اپنا Google Apps Script Web App URL ڈالیں تاکہ سب ممبرز کا ڈیٹا گوگل ڈرائیو میں محفوظ رہے۔</div>
+      <div class="guide-box">Google Apps Script Web App URL درج کریں تاکہ تمام Collections (Members, Tasks, Projects, Meetings, Letters, FollowUps, Leaves) کلاؤڈ پر محفوظ رہیں۔</div>
       <label for="scriptUrlInput">Google Apps Script Web App URL</label>
       <div class="row">
         <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="col" />
@@ -80,37 +87,45 @@
     </div>
   </div>
 
-  <!-- Login -->
+  <!-- Login Card -->
   <div class="card" id="loginCard">
-    <h2 id="loginHeading">سادہ لاگ ان (Name + PIN)</h2>
-    <div class="guide-box">اپنا نام منتخب کریں اور اپنا PIN درج کر کے براہِ راست اپنے ڈیلی ٹاسک دیکھیں اور انٹر کریں۔</div>
+    <h2 id="loginHeading">سادہ لاگ ان | Simple Login (Name + PIN)</h2>
+    <div class="guide-box">اپنا نام منتخب کریں اور PIN درج کر کے اپنے ڈیش بورڈ میں داخل ہوں۔ (Admin لاگ ان کے لیے اوپر عنوان پر 5 بار کلک کریں)۔</div>
     <div class="row">
       <div class="col">
-        <label for="loginUser">نام منتخب کریں</label>
+        <label for="loginUser">نام منتخب کریں | Select Member</label>
         <select id="loginUser"></select>
       </div>
       <div class="col">
         <label for="loginPin">PIN</label>
-        <input type="password" id="loginPin" maxlength="6" placeholder="اپنا PIN درج کریں" />
+        <input type="password" id="loginPin" maxlength="8" placeholder="PIN درج کریں" />
       </div>
       <div class="col" style="flex: 0 0 170px; align-self: flex-end;">
-        <button type="button" id="loginBtn">انٹر ہوں</button>
+        <button type="button" id="loginBtn">انٹر ہوں | Login</button>
       </div>
+    </div>
+    <div class="muted" style="margin-top: 10px;">
+      Default PINs: Director (1001)، SDDs (2001–2005)، Secretary (3001)
     </div>
   </div>
 
-  <!-- Main App -->
+  <!-- Authenticated Workspace -->
   <div id="appSection" class="hidden">
     <div id="reminderBanner" class="alert hidden"></div>
     <div class="tabs" id="roleTabs"></div>
 
-    <!-- Tab: My Day -->
-    <div class="card tab-panel hidden" id="tab-myDay">
-      <h3>میرا ڈیلی پلان اور ٹاسک</h3>
-      <div class="guide-box">یہاں آپ اپنا Start Time اور End Time درج کر سکتے ہیں، اپنے ڈیلی ٹاسک لکھ سکتے ہیں، مکمل ہونے پر Done دبا سکتے ہیں، یا شام 6 بجے کے بعد ڈراپ ڈاؤن سے ری سکیجول کر سکتے ہیں۔</div>
+    <!-- ROLE DASHBOARD: MEMBER / OFFICE SECRETARY -->
+    <div class="card tab-panel hidden" id="tab-memberDash">
+      <div class="hero-banner">
+        <h2 id="memberHeroTitle">السلام علیکم</h2>
+        <div id="memberHeroSub">Member / Secretary Dashboard</div>
+      </div>
+      <div class="kpi-grid" id="memberKpis"></div>
+      <div class="guide-box">آج کا پلان، اپنے Assigned Tasks، Deadlines، 5-مرحلہ ورک فلو، اپنے End Time سے 30 منٹ پہلے ری سکیجول، اور Daily Notes یہاں سے منظم کریں۔</div>
+
       <div class="row">
         <div class="col">
-          <label for="workDate">تاریخ</label>
+          <label for="workDate">تاریخ | Date</label>
           <input type="date" id="workDate" />
         </div>
         <div class="col">
@@ -123,940 +138,1072 @@
         </div>
       </div>
 
-      <div class="row" style="margin-top: 14px;">
-        <div class="col" style="flex: 3 1 300px;">
-          <label for="newTaskTitle">نیا ڈیلی ٹاسک لکھیں</label>
-          <input type="text" id="newTaskTitle" placeholder="آج کا ٹاسک یہاں لکھیں..." />
+      <div class="row" style="margin-top: 12px;">
+        <div class="col" style="flex: 2 1 260px;">
+          <label for="newTaskTitle">نیا ٹاسک | New Task</label>
+          <input type="text" id="newTaskTitle" placeholder="آج کا ٹاسک لکھیں..." />
         </div>
-        <div class="col" style="flex: 1 1 170px; align-self: flex-end;">
-          <button type="button" class="accent" id="addTaskBtn">ٹاسک شامل کریں</button>
+        <div class="col">
+          <label for="newTaskDueDate">Deadline Date</label>
+          <input type="date" id="newTaskDueDate" />
+        </div>
+        <div class="col" style="flex: 0 0 170px; align-self: flex-end;">
+          <button type="button" class="accent" id="addTaskBtn">شامل کریں | Add</button>
         </div>
       </div>
 
       <div id="myTasksList"></div>
 
       <hr />
-      <h3>Daily Notes</h3>
-      <label for="dailyNoteInput">آج کے کام کا مختصر نوٹ</label>
-      <textarea id="dailyNoteInput" placeholder="دن کے آخر میں مختصر نوٹ لکھیں..."></textarea>
+      <h3>Daily Notes | روزانہ نوٹس</h3>
+      <textarea id="dailyNoteInput" placeholder="آج کا مختصر نوٹ لکھیں..."></textarea>
       <div style="margin-top: 10px;">
-        <button type="button" style="width: auto;" id="saveNoteBtn">نوٹ محفوظ کریں</button>
+        <button type="button" style="width: auto;" id="saveNoteBtn">نوٹ محفوظ کریں | Save Note</button>
       </div>
     </div>
 
-    <!-- Tab: Director Office Work -->
-    <div class="card tab-panel hidden" id="tab-directorOffice">
-      <h3>ڈائریکٹر آفس ورک اور ٹیم ٹاسک</h3>
-      <div class="guide-box">یہاں Director EPD کو آفس ورک سے متعلق کام، ٹیم لیڈ، ممبرز، اور آفس سیکرٹری کے ٹاسک، Overdue کام، اور کمنٹس نظر آتے ہیں۔</div>
+    <!-- ROLE DASHBOARD: TEAM LEAD -->
+    <div class="card tab-panel hidden" id="tab-leadDash">
+      <div class="hero-banner">
+        <h2 id="leadHeroTitle">السلام علیکم</h2>
+        <div id="leadHeroSub">Team Lead · Cycle Progress</div>
+        <div class="progress-track"><div class="progress-fill" id="leadCycleBar" style="width: 0%;"></div></div>
+      </div>
+      <div class="kpi-grid" id="leadKpis"></div>
+
+      <h4>Quick Actions</h4>
+      <div class="row" style="margin-bottom: 14px;">
+        <div class="col"><button type="button" class="accent" data-jump="assignTask">+ Add / Assign Task</button></div>
+        <div class="col"><button type="button" data-jump="teamBoard">Team Board</button></div>
+        <div class="col"><button type="button" class="secondary" data-jump="memberDash">My Daily Planner</button></div>
+        <div class="col"><button type="button" class="warn" data-jump="reports">Cycle Reports</button></div>
+      </div>
+
+      <h4>Team Activity | ٹیم کارکردگی</h4>
+      <div id="leadTeamActivity"></div>
+    </div>
+
+    <!-- ROLE DASHBOARD: DIRECTOR EPD -->
+    <div class="card tab-panel hidden" id="tab-directorDash">
+      <div class="hero-banner">
+        <h2>Director EPD Dashboard | ڈائریکٹر ڈیش بورڈ</h2>
+        <div>پورے آفس کے Active Tasks، روزانہ و 15 روزہ کارکردگی، Pending/Overdue، ہدایات اور Team Lead فیڈ بیک</div>
+      </div>
+      <div class="kpi-grid" id="directorKpis"></div>
+
+      <h4>Team Lead 15-Day Feedback &amp; Score (0–10)</h4>
       <div class="row">
-        <div class="col" style="flex: 3 1 300px;">
-          <label for="dirTaskTitle">نیا آفس ٹاسک درج کریں</label>
-          <input type="text" id="dirTaskTitle" placeholder="آفس ورک سے متعلق کام لکھیں..." />
-        </div>
         <div class="col">
-          <label for="dirTaskDate">تاریخ</label>
-          <input type="date" id="dirTaskDate" />
+          <label for="dirLeadScore">Score (0–10)</label>
+          <input type="number" id="dirLeadScore" min="0" max="10" step="0.5" placeholder="8.5" />
+        </div>
+        <div class="col" style="flex: 2 1 260px;">
+          <label for="dirLeadFeedback">Feedback / ہدایت</label>
+          <input type="text" id="dirLeadFeedback" placeholder="ٹیم لیڈ کی کارکردگی پر رائے..." />
         </div>
         <div class="col" style="flex: 0 0 180px; align-self: flex-end;">
-          <button type="button" class="accent" id="addDirTaskBtn">آفس ٹاسک شامل کریں</button>
+          <button type="button" class="accent" id="saveDirFeedbackBtn">Save Feedback</button>
         </div>
       </div>
-      <div id="directorTasksView" style="margin-top: 14px;"></div>
+
+      <div id="directorTasksList" style="margin-top: 14px;"></div>
     </div>
 
-    <!-- Tab: Team Board (Team Lead) -->
+    <!-- TEAM BOARD & TASK ASSIGNMENT -->
     <div class="card tab-panel hidden" id="tab-teamBoard">
-      <h3>ٹیم اور آفس سیکرٹری بورڈ</h3>
-      <div class="guide-box">یہاں Team Lead کو ممبرز اور آفس سیکرٹری کے ٹاسک، تاخیر شدہ کام، اور کمنٹس کا آپشن نظر آتا ہے۔</div>
-      <div id="teamBoardContent"></div>
-    </div>
-
-    <!-- Tab: Assign Task -->
-    <div class="card tab-panel hidden" id="tab-assignTask">
-      <h3>ٹاسک اسائن کریں</h3>
-      <div class="guide-box">جس ممبر یا آفس سیکرٹری کو ٹاسک دینا ہے اسے منتخب کریں۔ کس نے، کس کو، اور کب ٹاسک دیا اس کا ریکارڈ محفوظ ہوگا۔</div>
-      <div class="row">
+      <h3>Team Board &amp; 5-Stage Workflow | ٹیم بورڈ</h3>
+      <div class="row" style="margin-bottom: 10px;">
         <div class="col">
-          <label for="assignToSelect">کس کو اسائن کرنا ہے؟</label>
-          <select id="assignToSelect"></select>
+          <label for="filterMember">Member Filter</label>
+          <select id="filterMember"></select>
         </div>
         <div class="col">
-          <label for="assignDate">تاریخ</label>
-          <input type="date" id="assignDate" />
-        </div>
-      </div>
-      <div class="row" style="margin-top: 12px;">
-        <div class="col" style="flex: 3 1 300px;">
-          <label for="assignTitle">ٹاسک کی تفصیل</label>
-          <input type="text" id="assignTitle" placeholder="اسائن کیے جانے والے ٹاسک کی تفصیل..." />
-        </div>
-        <div class="col" style="flex: 1 1 180px; align-self: flex-end;">
-          <button type="button" class="accent" id="assignTaskBtn">اسائن کریں</button>
-        </div>
-      </div>
-      <div id="assignedLog" style="margin-top: 18px;"></div>
-    </div>
-
-    <!-- Tab: 15th Day Rating -->
-    <div class="card tab-panel hidden" id="tab-leadEval">
-      <h3>15ویں دن ٹیم لیڈ کی مارکنگ (10 میں سے نمبر)</h3>
-      <div class="guide-box">15 دن مکمل ہونے پر Team Lead کو 10 میں سے نمبر دینے کا آپشن کھل جاتا ہے۔</div>
-      <div id="ratingStatusBox" class="alert"></div>
-      <div class="row" style="margin-bottom: 12px;">
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; width:auto;">
-          <input type="checkbox" id="forceRatingToggle" style="width:auto;" />
-          <span>ٹیسٹنگ کے لیے ابھی مارکنگ فارم کھولیں</span>
-        </label>
-      </div>
-      <div id="ratingFormBox"></div>
-      <div id="ratingSummaryBox" style="margin-top: 16px;"></div>
-    </div>
-
-    <!-- Tab: Admin Control -->
-    <div class="card tab-panel hidden" id="tab-adminControl">
-      <h3>ایڈمن کنٹرول — Team Lead، ممبرز، IDs اور PINs</h3>
-      <div class="guide-box">یہاں ایڈمن مقرر کرتا ہے کہ کون Team Lead ہے، کون Director ہے، کون Secretary ہے، اور کون Team Member ہے—اور سب کے نام، IDs اور PINs کا انتظام کرتا ہے۔</div>
-
-      <h4>1. موجودہ Team Lead مقرر کریں</h4>
-      <div class="row">
-        <div class="col">
-          <label for="nextLeadSelect">Team Lead منتخب کریں</label>
-          <select id="nextLeadSelect"></select>
-        </div>
-        <div class="col">
-          <label for="nextCycleStartDate">15 روزہ سائیکل کی شروعاتی تاریخ</label>
-          <input type="date" id="nextCycleStartDate" />
-        </div>
-        <div class="col" style="flex: 0 0 220px; align-self: flex-end;">
-          <button type="button" class="warn" id="rotateLeadBtn">Team Lead مقرر کریں</button>
-        </div>
-      </div>
-
-      <hr />
-      <h4>2. ممبر کا نام، ID، رول اور PIN شامل / اپ ڈیٹ کریں</h4>
-      <div class="row">
-        <div class="col">
-          <label for="memberIdInput">ID</label>
-          <input type="text" id="memberIdInput" placeholder="مثال: SDD-01 یا OS-01" />
-        </div>
-        <div class="col">
-          <label for="memberNameInput">نام و عہدہ</label>
-          <input type="text" id="memberNameInput" placeholder="نام لکھیں" />
-        </div>
-        <div class="col">
-          <label for="memberRoleInput">رول</label>
-          <select id="memberRoleInput">
-            <option value="Member">Team Member</option>
-            <option value="Secretary">Office Secretary</option>
-            <option value="Director">Director</option>
+          <label for="filterStage">Workflow Stage Filter</label>
+          <select id="filterStage">
+            <option value="">All Stages</option>
+            <option value="Task Assigned">Task Assigned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Revision Required">Revision Required</option>
+            <option value="Approved / Completed">Approved / Completed</option>
           </select>
         </div>
         <div class="col">
-          <label for="memberPinInput">PIN</label>
-          <input type="text" id="memberPinInput" maxlength="6" placeholder="4 ہندسوں کا PIN" />
-        </div>
-        <div class="col" style="flex: 0 0 180px; align-self: flex-end;">
-          <button type="button" class="accent" id="saveMemberBtn">محفوظ کریں</button>
+          <label for="filterDate">Date Filter</label>
+          <input type="date" id="filterDate" />
         </div>
       </div>
-
-      <div id="adminMembersTable" style="margin-top: 14px;"></div>
-
-      <hr />
-      <h4>3. سابقہ 2 ٹیم لیڈز کی مارکنگ (10 میں سے)</h4>
-      <div class="row">
-        <div class="col">
-          <label for="pastLeadName">سابقہ Team Lead کا نام</label>
-          <input type="text" id="pastLeadName" placeholder="نام لکھیں" />
-        </div>
-        <div class="col">
-          <label for="pastLeadPeriod">دورانیہ / نوٹ</label>
-          <input type="text" id="pastLeadPeriod" placeholder="مثال: پچھلا 15 دن کا دور" />
-        </div>
-        <div class="col">
-          <label for="pastLeadScore">نمبر (0 تا 10)</label>
-          <input type="number" id="pastLeadScore" min="0" max="10" step="0.5" placeholder="0 تا 10" />
-        </div>
-        <div class="col" style="flex: 0 0 180px; align-self: flex-end;">
-          <button type="button" class="accent" id="addPastLeadBtn">مارکنگ شامل کریں</button>
-        </div>
-      </div>
-      <div id="pastLeadsTable" style="margin-top: 10px;"></div>
+      <div id="teamBoardList"></div>
     </div>
 
-    <!-- Tab: Reports -->
+    <div class="card tab-panel hidden" id="tab-assignTask">
+      <h3>Assign Task | ٹاسک اسائن کریں</h3>
+      <div class="row">
+        <div class="col">
+          <label for="assignToSelect">Assign To</label>
+          <select id="assignToSelect"></select>
+        </div>
+        <div class="col">
+          <label for="assignDate">Target / Deadline Date</label>
+          <input type="date" id="assignDate" />
+        </div>
+      </div>
+      <div class="row" style="margin-top: 10px;">
+        <div class="col" style="flex: 2 1 260px;">
+          <label for="assignTitle">Task Description</label>
+          <input type="text" id="assignTitle" placeholder="ٹاسک کی تفصیل..." />
+        </div>
+        <div class="col" style="flex: 0 0 180px; align-self: flex-end;">
+          <button type="button" class="accent" id="assignTaskBtn">Assign Task</button>
+        </div>
+      </div>
+      <div id="assignedLogTable" style="margin-top: 14px;"></div>
+    </div>
+
+    <!-- OFFICE MODULES: PROJECTS, MEETINGS, LETTERS, FOLLOW-UPS, LEAVES -->
+    <div class="card tab-panel hidden" id="tab-projects">
+      <h3>Office Projects | دفتری منصوبے (مراکزِ علم، ورکشاپس، رپورٹس)</h3>
+      <div class="row">
+        <div class="col"><label for="projTitle">Project Name</label><input type="text" id="projTitle" placeholder="مثال: مراکزِ علم ورکشاپ" /></div>
+        <div class="col"><label for="projOwner">Lead Member</label><select id="projOwner"></select></div>
+        <div class="col"><label for="projSubtask">Key Subtask</label><input type="text" id="projSubtask" placeholder="ذیلی کام..." /></div>
+        <div class="col" style="flex:0 0 160px; align-self:flex-end;"><button type="button" class="accent" id="addProjBtn">Add Project</button></div>
+      </div>
+      <div id="projectsList" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card tab-panel hidden" id="tab-meetings">
+      <h3>Meeting Management | میٹنگز اور منٹس</h3>
+      <div class="row">
+        <div class="col"><label for="meetTitle">Agenda / Topic</label><input type="text" id="meetTitle" placeholder="میٹنگ کا ایجنڈا..." /></div>
+        <div class="col"><label for="meetDate">Date &amp; Time</label><input type="datetime-local" id="meetDate" /></div>
+        <div class="col"><label for="meetDecisions">Decisions / Action</label><input type="text" id="meetDecisions" placeholder="فیصلے..." /></div>
+        <div class="col" style="flex:0 0 160px; align-self:flex-end;"><button type="button" class="accent" id="addMeetBtn">Save Meeting</button></div>
+      </div>
+      <div id="meetingsList" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card tab-panel hidden" id="tab-letters">
+      <h3>Document &amp; Letter Tracking | خط و کتابت / مراسلات</h3>
+      <div class="row">
+        <div class="col"><label for="letRefNo">Letter / Diary No.</label><input type="text" id="letRefNo" placeholder="EPD/2026/..." /></div>
+        <div class="col"><label for="letType">Type</label><select id="letType"><option value="Incoming">Incoming / موصولہ</option><option value="Outgoing">Outgoing / ارسال کردہ</option></select></div>
+        <div class="col"><label for="letSubject">Subject</label><input type="text" id="letSubject" placeholder="موضوع..." /></div>
+        <div class="col"><label for="letTo">Action With</label><select id="letTo"></select></div>
+        <div class="col" style="flex:0 0 150px; align-self:flex-end;"><button type="button" class="accent" id="addLetterBtn">Save Letter</button></div>
+      </div>
+      <div id="lettersList" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card tab-panel hidden" id="tab-followups">
+      <h3>Follow-up Register | فالو اپ رجسٹر</h3>
+      <div class="row">
+        <div class="col" style="flex:2 1 240px;"><label for="fuItem">Action / Subject</label><input type="text" id="fuItem" placeholder="فالو اپ کا موضوع..." /></div>
+        <div class="col"><label for="fuDate">Next Follow-up Date</label><input type="date" id="fuDate" /></div>
+        <div class="col"><label for="fuOwner">Responsible</label><select id="fuOwner"></select></div>
+        <div class="col" style="flex:0 0 160px; align-self:flex-end;"><button type="button" class="accent" id="addFuBtn">Add Follow-up</button></div>
+      </div>
+      <div id="followUpsList" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card tab-panel hidden" id="tab-leaves">
+      <h3>Leave &amp; Availability | چھٹی / فیلڈ وزٹ / دستیابی</h3>
+      <div class="row">
+        <div class="col"><label for="lvStatus">Status</label><select id="lvStatus"><option value="Available">Available / حاضر</option><option value="Leave">Leave / چھٹی</option><option value="Field Visit">Field Visit / فیلڈ وزٹ</option><option value="In Meeting">In Meeting / میٹنگ میں</option></select></div>
+        <div class="col"><label for="lvDate">Date</label><input type="date" id="lvDate" /></div>
+        <div class="col"><label for="lvNote">Note</label><input type="text" id="lvNote" placeholder="مختصر تفصیل..." /></div>
+        <div class="col" style="flex:0 0 160px; align-self:flex-end;"><button type="button" class="accent" id="addLvBtn">Update Status</button></div>
+      </div>
+      <div id="leavesList" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- ADMIN CONTROL -->
+    <div class="card tab-panel hidden" id="tab-adminControl">
+      <h3>Admin Control | ایڈمن کنٹرول</h3>
+      <div class="guide-box">یہاں ایڈمن Team Lead مقرر کرتا ہے اور ممبرز کے نام، IDs، رولز اور PINs کا انتظام کرتا ہے۔</div>
+      <h4>1. Assign Team Lead (15-Day Cycle)</h4>
+      <div class="row">
+        <div class="col"><label for="nextLeadSelect">Select Team Lead</label><select id="nextLeadSelect"></select></div>
+        <div class="col"><label for="nextCycleStart">Cycle Start Date</label><input type="date" id="nextCycleStart" /></div>
+        <div class="col" style="flex:0 0 200px; align-self:flex-end;"><button type="button" class="warn" id="rotateLeadBtn">Set Team Lead</button></div>
+      </div>
+
+      <hr />
+      <h4>2. Add / Update Member &amp; PIN</h4>
+      <div class="row">
+        <div class="col"><label for="memId">ID</label><input type="text" id="memId" placeholder="SDD-06" /></div>
+        <div class="col"><label for="memName">Name</label><input type="text" id="memName" placeholder="نام لکھیں" /></div>
+        <div class="col"><label for="memRole">Role</label><select id="memRole"><option value="Member">Member</option><option value="Secretary">Secretary</option><option value="Director">Director</option></select></div>
+        <div class="col"><label for="memPin">New PIN (optional on edit)</label><input type="text" id="memPin" maxlength="8" placeholder="4 digits" /></div>
+        <div class="col" style="flex:0 0 160px; align-self:flex-end;"><button type="button" class="accent" id="saveMemBtn">Save Member</button></div>
+      </div>
+      <div id="adminMembersTable" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- REPORTS & ACTIVITY LOG -->
     <div class="card tab-panel hidden" id="tab-reports">
       <div class="row" style="justify-content: space-between; align-items: center;">
-        <h3>رپورٹس (Weekly &amp; 15-Day Summary)</h3>
+        <h3>15-Day Cycle Report &amp; Activity Log</h3>
         <button type="button" style="width: auto;" id="printBtn">Print / Save PDF</button>
       </div>
-      <div id="reportsContent"></div>
+      <div id="reportsSummary"></div>
+      <h4>Activity Log</h4>
+      <div id="activityLogBox"></div>
     </div>
   </div>
 </div>
 
 <script>
 (function() {
-  const ADMIN_CONFIG = { id: 'ADM-HIDDEN', name: 'System Admin', role: 'Admin', pin: '9999' };
+  const WORKFLOW_STAGES = [
+    'Task Assigned',
+    'In Progress',
+    'Under Review',
+    'Revision Required',
+    'Approved / Completed'
+  ];
 
-  const PUBLIC_MEMBERS = [
-    { id: 'DIR-01', name: 'Director EPD', role: 'Director', pin: '1001' },
-    { id: 'SDD-01', name: 'Mahmood Masood Qadri (SDD EPD)', role: 'Member', pin: '2001' },
-    { id: 'SDD-02', name: 'Muhammad Sarfraz Qadri (SDD EPD)', role: 'Member', pin: '2002' },
-    { id: 'SDD-03', name: 'Hassan Mehmood Jamati (SDD EPD)', role: 'Member', pin: '2003' },
-    { id: 'SDD-04', name: 'Ahmad Waheed Qadri (SDD EPD)', role: 'Member', pin: '2004' },
-    { id: 'SDD-05', name: 'Ata ul Mustafa Qadri (SDD EPD)', role: 'Member', pin: '2005' },
-    { id: 'OS-01', name: 'Ali Hassan Qadri (OS)', role: 'Secretary', pin: '3001' }
+  const DEFAULT_ROSTER = [
+    { id: 'DIR-01', name: 'Director EPD', role: 'Director' },
+    { id: 'SDD-01', name: 'Mahmood Masood Qadri (SDD EPD)', role: 'Member' },
+    { id: 'SDD-02', name: 'Muhammad Sarfraz Qadri (SDD EPD)', role: 'Member' },
+    { id: 'SDD-03', name: 'Hassan Mehmood Jamati (SDD EPD)', role: 'Member' },
+    { id: 'SDD-04', name: 'Ahmad Waheed Qadri (SDD EPD)', role: 'Member' },
+    { id: 'SDD-05', name: 'Ata ul Mustafa Qadri (SDD EPD)', role: 'Member' },
+    { id: 'OS-01', name: 'Ali Hassan Qadri (OS)', role: 'Secretary' }
   ];
 
   const todayStr = () => new Date().toISOString().slice(0, 10);
 
-  function daysDiff(startDateStr) {
-    const start = new Date((startDateStr || todayStr()) + 'T00:00:00');
-    const now = new Date(todayStr() + 'T00:00:00');
-    return Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
-  function isAfter6PM() {
-    return new Date().getHours() >= 18;
+  function genId(prefix) {
+    if (window.crypto && crypto.randomUUID) {
+      return prefix + '-' + crypto.randomUUID().slice(0, 8);
+    }
+    return prefix + '-' + Math.random().toString(36).slice(2, 10);
   }
 
-  let state;
-  try {
-    state = JSON.parse(localStorage.getItem('tl15_v6_state') || 'null');
-  } catch (e) {
-    state = null;
-  }
+  let db = JSON.parse(localStorage.getItem('epd_oms_v1') || 'null') || {
+    scriptUrl: '',
+    roster: DEFAULT_ROSTER,
+    adminMembers: [],
+    activeCycle: { id: 'cycle-1', cycleNumber: 1, startDate: todayStr(), currentLeadId: 'SDD-03' },
+    tasks: [],
+    comments: [],
+    projects: [],
+    meetings: [],
+    letters: [],
+    followUps: [],
+    leaves: [],
+    logs: []
+  };
 
-  if (!state) {
-    state = {
-      scriptUrl: '',
-      cycleNumber: 1,
-      cycleStart: todayStr(),
-      currentLeadId: 'SDD-03',
-      members: PUBLIC_MEMBERS,
-      schedules: {},
-      notes: {},
-      tasks: [],
-      notifications: [],
-      ratings: [],
-      pastLeads: []
-    };
-  }
+  let session = {
+    authenticated: false,
+    user: null,
+    pin: '',
+    effectiveRole: 'Guest'
+  };
 
-  let currentUser = null;
-  let forceRatingOpen = false;
   let adminTapCount = 0;
   let adminTapTimer = null;
 
-  function saveState(pushCloud = true) {
-    try {
-      localStorage.setItem('tl15_v6_state', JSON.stringify(state));
-    } catch (e) {}
-    if (pushCloud && state.scriptUrl) {
-      fetch(state.scriptUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: 'tl15_v6_main', payload: state })
-      }).then(() => {
-        document.getElementById('syncStatus').textContent = 'گوگل ڈرائیو کے ساتھ سنک ہو گیا';
-      }).catch(() => {});
-    }
-  }
-
-  function getMember(id) {
-    if (id === ADMIN_CONFIG.id) return ADMIN_CONFIG;
-    return state.members.find(m => m.id === id);
+  function saveLocalBackup() {
+    try { localStorage.setItem('epd_oms_v1', JSON.stringify(db)); } catch (e) {}
   }
 
   function getMemberName(id) {
-    const m = getMember(id);
+    if (id === 'ADM-HIDDEN') return 'System Admin / ایڈمن';
+    const m = db.roster.find(x => x.id === id) || db.adminMembers.find(x => x.id === id);
     return m ? m.name : id;
   }
 
-  function getEffectiveRole(user) {
-    if (!user) return 'Guest';
-    if (user.id === ADMIN_CONFIG.id || user.role === 'Admin') return 'Admin';
-    if (user.role === 'Director') return 'Director';
-    if (user.id === state.currentLeadId) return 'TeamLead';
-    if (user.role === 'Secretary') return 'Secretary';
-    return 'Member';
-  }
-
-  function getAllowedTabs(user) {
-    const r = getEffectiveRole(user);
-    if (r === 'Admin') {
-      return [
-        { id: 'adminControl', label: 'Admin کنٹرول' },
-        { id: 'reports', label: 'رپورٹس' }
-      ];
-    }
-    if (r === 'Director') {
-      return [
-        { id: 'directorOffice', label: 'ڈائریکٹر آفس ورک' },
-        { id: 'assignTask', label: 'ٹاسک اسائن کریں' },
-        { id: 'leadEval', label: '15ویں دن اسکور' },
-        { id: 'reports', label: 'رپورٹس' }
-      ];
-    }
-    if (r === 'TeamLead') {
-      return [
-        { id: 'myDay', label: 'میرا ڈیلی پلان' },
-        { id: 'teamBoard', label: 'ٹیم و سیکرٹری بورڈ' },
-        { id: 'assignTask', label: 'ٹاسک اسائن کریں' },
-        { id: 'leadEval', label: '15ویں دن اسکور' },
-        { id: 'reports', label: 'رپورٹس' }
-      ];
-    }
-    return [
-      { id: 'myDay', label: 'میرا ڈیلی پلان' }
-    ];
-  }
-
-  function populateLoginSelect() {
+  function populateLoginDropdown() {
     const sel = document.getElementById('loginUser');
-    const visibleMembers = state.members.filter(m => m.role !== 'Admin' && m.id !== ADMIN_CONFIG.id);
-    sel.innerHTML = visibleMembers.map(m => {
-      const leadTag = m.id === state.currentLeadId ? ' (Team Lead)' : '';
-      return `<option value="${m.id}">${m.name}${leadTag}</option>`;
+    const list = db.roster.length ? db.roster : DEFAULT_ROSTER;
+    sel.innerHTML = list.map(m => {
+      const leadMark = m.id === db.activeCycle.currentLeadId ? ' ★ Team Lead' : '';
+      return `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}${leadMark}</option>`;
     }).join('');
   }
 
-  function updateCycleBanner() {
-    const dayNum = Math.max(1, daysDiff(state.cycleStart));
-    const lead = getMember(state.currentLeadId);
-    const leadLabel = lead ? lead.name : state.currentLeadId;
+  function updateHeaderCycle() {
+    const c = db.activeCycle || { cycleNumber: 1, startDate: todayStr(), currentLeadId: 'SDD-03' };
+    const start = new Date((c.startDate || todayStr()) + 'T00:00:00');
+    const now = new Date(todayStr() + 'T00:00:00');
+    const dayNum = Math.min(15, Math.max(1, Math.floor((now - start) / 86400000) + 1));
     document.getElementById('cycleInfo').textContent =
-      `سائیکل #${state.cycleNumber} | دن: ${dayNum} / 15 | موجودہ Team Lead: ${leadLabel} | آغاز: ${state.cycleStart}`;
-    if (currentUser) {
-      document.getElementById('userRoleBanner').textContent =
-        `لاگ ان: ${currentUser.name} | رول: ${getEffectiveRole(currentUser)}`;
-    } else {
-      document.getElementById('userRoleBanner').textContent = '';
+      `Cycle #${c.cycleNumber} · Day ${dayNum}/15 · Current Team Lead: ${getMemberName(c.currentLeadId)}`;
+  }
+
+  async function apiGetBootstrap(userId = '', pin = '') {
+    if (!db.scriptUrl) return null;
+    const url = `${db.scriptUrl}?action=bootstrap&userId=${encodeURIComponent(userId)}&pin=${encodeURIComponent(pin)}`;
+    const res = await fetch(url);
+    return await res.json();
+  }
+
+  async function apiPost(payload) {
+    if (!db.scriptUrl) return { ok: false, offline: true };
+    const body = Object.assign({
+      authUserId: session.user ? session.user.id : '',
+      authPin: session.pin || ''
+    }, payload);
+    const res = await fetch(db.scriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    });
+    return await res.json();
+  }
+
+  async function saveScriptUrl() {
+    db.scriptUrl = document.getElementById('scriptUrlInput').value.trim();
+    saveLocalBackup();
+    if (!db.scriptUrl) return;
+    try {
+      const data = await apiGetBootstrap(session.user ? session.user.id : '', session.pin || '');
+      if (data && data.ok) {
+        if (data.roster) db.roster = data.roster;
+        if (data.activeCycle) db.activeCycle = data.activeCycle;
+        if (data.authenticated) applyBootstrapPayload(data);
+        saveLocalBackup();
+        populateLoginDropdown();
+        updateHeaderCycle();
+        document.getElementById('syncStatus').textContent = 'Synced with Google Sheets Backend';
+        alert('Cloud backend connected!');
+      }
+    } catch (e) {
+      alert('URL saved locally; verify Web App deployment permissions.');
     }
   }
 
-  function buildTabsForUser() {
-    const tabs = getAllowedTabs(currentUser);
+  function applyBootstrapPayload(data) {
+    session.authenticated = true;
+    session.user = data.user;
+    session.effectiveRole = data.effectiveRole;
+    if (data.roster) db.roster = data.roster;
+    if (data.adminMembers) db.adminMembers = data.adminMembers;
+    if (data.activeCycle) db.activeCycle = data.activeCycle;
+    if (data.tasks) db.tasks = data.tasks;
+    if (data.comments) db.comments = data.comments;
+    if (data.projects) db.projects = data.projects;
+    if (data.meetings) db.meetings = data.meetings;
+    if (data.letters) db.letters = data.letters;
+    if (data.followUps) db.followUps = data.followUps;
+    if (data.leaves) db.leaves = data.leaves;
+    if (data.logs) db.logs = data.logs;
+    saveLocalBackup();
+  }
+
+  async function attemptLogin(userId, pin) {
+    if (db.scriptUrl) {
+      try {
+        const res = await apiGetBootstrap(userId, pin);
+        if (res && res.ok && res.authenticated) {
+          session.pin = pin;
+          applyBootstrapPayload(res);
+          enterWorkspace();
+          return;
+        } else {
+          alert('غلط PIN! درست PIN درج کریں۔');
+          return;
+        }
+      } catch (e) {
+        alert('Cloud verification error; checking offline/local fallback.');
+      }
+    }
+    // Offline/Local fallback if no cloud URL is configured yet
+    const fallbackPins = {
+      'ADM-HIDDEN': '9999',
+      'DIR-01': '1001',
+      'SDD-01': '2001',
+      'SDD-02': '2002',
+      'SDD-03': '2003',
+      'SDD-04': '2004',
+      'SDD-05': '2005',
+      'OS-01': '3001'
+    };
+    if (fallbackPins[userId] && fallbackPins[userId] === pin) {
+      const m = userId === 'ADM-HIDDEN'
+        ? { id: 'ADM-HIDDEN', name: 'System Admin / ایڈمن', role: 'Admin' }
+        : (db.roster.find(x => x.id === userId) || { id: userId, name: userId, role: 'Member' });
+      session.authenticated = true;
+      session.user = m;
+      session.pin = pin;
+      session.effectiveRole = m.role === 'Admin' ? 'Admin' : (m.role === 'Director' ? 'Director' : (m.id === db.activeCycle.currentLeadId ? 'TeamLead' : m.role));
+      enterWorkspace();
+    } else {
+      alert('غلط PIN! درست PIN درج کریں۔');
+    }
+  }
+
+  function handleSecretAdminTap() {
+    adminTapCount += 1;
+    clearTimeout(adminTapTimer);
+    adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2200);
+    if (adminTapCount >= 5) {
+      adminTapCount = 0;
+      const pin = prompt('Admin PIN:');
+      if (pin !== null) attemptLogin('ADM-HIDDEN', pin.trim());
+    }
+  }
+
+  function getTabsForRole(role) {
+    if (role === 'Admin') {
+      return [
+        { id: 'adminControl', label: 'Admin Control' },
+        { id: 'reports', label: 'Reports & Log' }
+      ];
+    }
+    if (role === 'Director') {
+      return [
+        { id: 'directorDash', label: 'Director Dashboard' },
+        { id: 'assignTask', label: 'Assign Task' },
+        { id: 'teamBoard', label: 'Office Board' },
+        { id: 'projects', label: 'Projects' },
+        { id: 'meetings', label: 'Meetings' },
+        { id: 'letters', label: 'Letters' },
+        { id: 'followups', label: 'Follow-ups' },
+        { id: 'leaves', label: 'Leave / Availability' },
+        { id: 'reports', label: 'Reports & Log' }
+      ];
+    }
+    if (role === 'TeamLead') {
+      return [
+        { id: 'leadDash', label: 'Team Lead Dashboard' },
+        { id: 'memberDash', label: 'My Planner' },
+        { id: 'teamBoard', label: 'Team Board' },
+        { id: 'assignTask', label: 'Assign Task' },
+        { id: 'projects', label: 'Projects' },
+        { id: 'meetings', label: 'Meetings' },
+        { id: 'letters', label: 'Letters' },
+        { id: 'followups', label: 'Follow-ups' },
+        { id: 'leaves', label: 'Leave / Availability' },
+        { id: 'reports', label: 'Reports & Log' }
+      ];
+    }
+    // Member & Secretary: focused personal & operational modules
+    return [
+      { id: 'memberDash', label: 'My Dashboard | میرا پلان' },
+      { id: 'projects', label: 'Projects' },
+      { id: 'meetings', label: 'Meetings' },
+      { id: 'letters', label: 'Letters' },
+      { id: 'followups', label: 'Follow-ups' },
+      { id: 'leaves', label: 'Leave / Availability' }
+    ];
+  }
+
+  function enterWorkspace() {
+    document.getElementById('loginCard').classList.add('hidden');
+    document.getElementById('appSection').classList.remove('hidden');
+    document.getElementById('logoutBtn').classList.remove('hidden');
+    document.getElementById('driveSyncBtn').classList.toggle('hidden', session.effectiveRole !== 'Admin');
+
+    const t = todayStr();
+    ['workDate', 'newTaskDueDate', 'assignDate', 'nextCycleStart', 'fuDate', 'lvDate'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value) el.value = t;
+    });
+
+    const memberOptions = db.roster.filter(m => m.id !== session.user.id)
+      .map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+    document.getElementById('assignToSelect').innerHTML = memberOptions;
+
+    const allOptions = db.roster.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+    document.getElementById('projOwner').innerHTML = allOptions;
+    document.getElementById('letTo').innerHTML = allOptions;
+    document.getElementById('fuOwner').innerHTML = allOptions;
+    document.getElementById('filterMember').innerHTML = `<option value="">All Members</option>` + allOptions;
+
+    document.getElementById('nextLeadSelect').innerHTML = db.roster
+      .filter(m => m.role === 'Member' || m.role === 'Secretary')
+      .map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+
+    const tabs = getTabsForRole(session.effectiveRole);
     const tabsEl = document.getElementById('roleTabs');
-    tabsEl.innerHTML = tabs.map((t, idx) =>
-      `<button type="button" data-tab="${t.id}" class="${idx === 0 ? 'active-tab' : ''}">${t.label}</button>`
+    tabsEl.innerHTML = tabs.map((tab, i) =>
+      `<button type="button" data-tab="${tab.id}" class="${i === 0 ? 'active-tab' : ''}">${tab.label}</button>`
     ).join('');
     tabsEl.querySelectorAll('button[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
     });
-    if (tabs.length) switchTab(tabs[0].id);
+
+    updateHeaderCycle();
+    switchTab(tabs[0].id);
+    checkUserEndTimeReminder();
   }
 
-  function completeLogin(user) {
-    currentUser = user;
-    const effRole = getEffectiveRole(user);
-
-    document.getElementById('loginCard').classList.add('hidden');
-    document.getElementById('appSection').classList.remove('hidden');
-    document.getElementById('logoutBtn').classList.remove('hidden');
-    document.getElementById('driveSyncBtn').classList.toggle('hidden', effRole !== 'Admin');
-
-    document.getElementById('workDate').value = todayStr();
-    document.getElementById('assignDate').value = todayStr();
-    document.getElementById('dirTaskDate').value = todayStr();
-    document.getElementById('nextCycleStartDate').value = todayStr();
-
-    document.getElementById('assignToSelect').innerHTML = state.members
-      .filter(m => m.id !== user.id)
-      .map(m => `<option value="${m.id}">${m.name}${m.id === state.currentLeadId ? ' (Team Lead)' : ''}</option>`).join('');
-
-    document.getElementById('nextLeadSelect').innerHTML = state.members
-      .filter(m => m.role === 'Member' || m.role === 'Secretary')
-      .map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-
-    updateCycleBanner();
-    buildTabsForUser();
-    renderAll();
-    checkAlerts();
-  }
-
-  function login() {
-    const uid = document.getElementById('loginUser').value;
-    const pin = document.getElementById('loginPin').value.trim();
-    const user = state.members.find(m => m.id === uid && m.pin === pin);
-    if (!user) {
-      alert('غلط PIN! درست PIN درج کریں۔');
-      return;
-    }
-    completeLogin(user);
-  }
-
-  function handleSecretAdminTrigger() {
-    adminTapCount += 1;
-    clearTimeout(adminTapTimer);
-    adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2000);
-    if (adminTapCount >= 5) {
-      adminTapCount = 0;
-      const enteredPin = prompt('Admin PIN درج کریں:');
-      if (enteredPin === null) return;
-      if (enteredPin.trim() === ADMIN_CONFIG.pin) {
-        completeLogin(ADMIN_CONFIG);
-      } else {
-        alert('غلط Admin PIN!');
-      }
-    }
+  function switchTab(tabId) {
+    const allowed = getTabsForRole(session.effectiveRole).map(t => t.id);
+    if (!allowed.includes(tabId)) return;
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    const el = document.getElementById('tab-' + tabId);
+    if (el) el.classList.remove('hidden');
+    document.querySelectorAll('#roleTabs button[data-tab]').forEach(b => {
+      b.classList.toggle('active-tab', b.getAttribute('data-tab') === tabId);
+    });
+    renderCurrentView(tabId);
   }
 
   function logout() {
-    currentUser = null;
+    session = { authenticated: false, user: null, pin: '', effectiveRole: 'Guest' };
     document.getElementById('appSection').classList.add('hidden');
     document.getElementById('logoutBtn').classList.add('hidden');
     document.getElementById('driveSyncBtn').classList.add('hidden');
     document.getElementById('cloudBox').classList.add('hidden');
     document.getElementById('loginCard').classList.remove('hidden');
     document.getElementById('loginPin').value = '';
-    updateCycleBanner();
+    updateHeaderCycle();
   }
 
-  function switchTab(name) {
-    const allowed = getAllowedTabs(currentUser).map(t => t.id);
-    if (!allowed.includes(name)) return;
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-    const target = document.getElementById('tab-' + name);
-    if (target) target.classList.remove('hidden');
-    document.querySelectorAll('#roleTabs button[data-tab]').forEach(b => {
-      b.classList.toggle('active-tab', b.getAttribute('data-tab') === name);
-    });
-    renderAll();
+  function isWithin30MinBeforeEnd(endTimeStr) {
+    if (!endTimeStr) return false;
+    const parts = endTimeStr.split(':').map(Number);
+    if (parts.length < 2) return false;
+    const endMins = parts[0] * 60 + parts[1];
+    const now = new Date();
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    return (endMins - nowMins) <= 30;
   }
 
-  function openCloudConfig() {
-    if (getEffectiveRole(currentUser) !== 'Admin') return;
-    document.getElementById('cloudBox').classList.toggle('hidden');
-    document.getElementById('scriptUrlInput').value = state.scriptUrl || '';
-  }
-
-  function saveScriptUrl() {
-    if (getEffectiveRole(currentUser) !== 'Admin') return;
-    state.scriptUrl = document.getElementById('scriptUrlInput').value.trim();
-    saveState(false);
-    if (!state.scriptUrl) {
-      alert('براہِ کرم Apps Script Web App URL درج کریں۔');
-      return;
-    }
-    fetch(`${state.scriptUrl}?key=tl15_v6_main`)
-      .then(r => r.json())
-      .then(res => {
-        if (res && res.ok && res.data) {
-          state = Object.assign({}, state, res.data, { scriptUrl: state.scriptUrl });
-          saveState(false);
-          alert('گوگل ڈرائیو سے ڈیٹا لوڈ ہو گیا!');
-          populateLoginSelect();
-          updateCycleBanner();
-          renderAll();
-        } else {
-          alert('URL محفوظ ہو گیا۔');
-        }
-      })
-      .catch(() => alert('URL محفوظ کر لیا گیا ہے۔'));
-  }
-
-  function saveSchedule() {
-    if (!currentUser) return;
-    const d = document.getElementById('workDate').value || todayStr();
-    state.schedules[`${currentUser.id}_${d}`] = {
-      start: document.getElementById('startTime').value,
-      end: document.getElementById('endTime').value
-    };
-    saveState();
-    checkAlerts();
-  }
-
-  function checkAlerts() {
-    if (!currentUser) return;
-    const d = todayStr();
-    const sch = state.schedules[`${currentUser.id}_${d}`];
-    const userNotifs = state.notifications.filter(n => n.to === currentUser.id && !n.seen);
-    const msgs = userNotifs.map(n => `نیا اسائن شدہ ٹاسک: <strong>${n.text}</strong> (از ${getMemberName(n.from)})`);
-    if (sch && sch.end) {
-      const parts = sch.end.split(':').map(Number);
-      const now = new Date();
-      const diff = (parts[0] * 60 + parts[1]) - (now.getHours() * 60 + now.getMinutes());
-      if (diff <= 30 && diff >= -120) {
-        msgs.unshift(`آپ کے End Time (${sch.end}) میں 30 منٹ یا اس سے کم وقت باقی ہے — ٹاسک مارک یا ری سکیجول کریں۔`);
-      }
-    }
+  function checkUserEndTimeReminder() {
+    if (!session.user) return;
+    const endVal = document.getElementById('endTime').value;
     const banner = document.getElementById('reminderBanner');
-    if (msgs.length) {
-      banner.innerHTML = msgs.join('<br>');
+    if (endVal && isWithin30MinBeforeEnd(endVal)) {
+      banner.innerHTML = `آپ کے مقررہ <strong>End Time (${escapeHtml(endVal)})</strong> میں 30 منٹ یا اس سے کم وقت باقی ہے — براہِ کرم ٹاسک کا اسٹیٹس اپ ڈیٹ یا ری سکیجول کریں۔`;
       banner.classList.remove('hidden');
     } else {
       banner.classList.add('hidden');
     }
   }
 
-  function addPersonalTask() {
-    if (!currentUser) return;
+  async function addPersonalTask() {
     const title = document.getElementById('newTaskTitle').value.trim();
     if (!title) return;
-    state.tasks.push({
-      id: 't_' + Date.now(),
-      ownerId: currentUser.id,
-      assignedBy: currentUser.id,
-      assignedAt: new Date().toLocaleString(),
+    const task = {
+      id: genId('TSK'),
+      ownerId: session.user.id,
+      assignedBy: session.user.id,
+      assignedTo: session.user.id,
       date: document.getElementById('workDate').value || todayStr(),
+      dueDate: document.getElementById('newTaskDueDate').value || document.getElementById('workDate').value || todayStr(),
+      endTime: document.getElementById('endTime').value || '',
       title,
-      status: 'Pending',
+      workflowStage: 'Task Assigned',
       pendingReason: '',
-      comments: []
-    });
+      cycleNumber: db.activeCycle.cycleNumber
+    };
+    db.tasks.push(task);
+    saveLocalBackup();
     document.getElementById('newTaskTitle').value = '';
-    saveState();
-    renderMyDay();
+    await apiPost({ action: 'upsertTask', record: task });
+    renderMemberDash();
   }
 
-  function addDirectorOfficeTask() {
-    if (!currentUser || getEffectiveRole(currentUser) !== 'Director') return;
-    const title = document.getElementById('dirTaskTitle').value.trim();
-    if (!title) return;
-    state.tasks.push({
-      id: 't_' + Date.now(),
-      ownerId: currentUser.id,
-      assignedBy: currentUser.id,
-      assignedAt: new Date().toLocaleString(),
-      date: document.getElementById('dirTaskDate').value || todayStr(),
-      title,
-      status: 'Pending',
-      pendingReason: '',
-      comments: []
-    });
-    document.getElementById('dirTaskTitle').value = '';
-    saveState();
-    renderDirectorOffice();
-  }
-
-  window.tlMarkDone = function(id) {
-    const t = state.tasks.find(x => x.id === id);
-    if (t) { t.status = 'Done'; t.pendingReason = ''; saveState(); renderAll(); }
+  window.epdSetStage = async function(taskId, stage) {
+    const t = db.tasks.find(x => x.id === taskId);
+    if (!t) return;
+    t.workflowStage = stage;
+    saveLocalBackup();
+    await apiPost({ action: 'upsertTask', record: t });
+    renderCurrentView('memberDash');
   };
 
-  window.tlSetReason = function(id, reason) {
-    const t = state.tasks.find(x => x.id === id);
-    if (t) { t.status = 'Pending'; t.pendingReason = reason; saveState(); }
+  window.epdSetReason = async function(taskId, reason) {
+    const t = db.tasks.find(x => x.id === taskId);
+    if (!t) return;
+    t.pendingReason = reason;
+    saveLocalBackup();
+    await apiPost({ action: 'upsertTask', record: t });
   };
 
-  window.tlHandleRescheduleSelect = function(id, mode) {
-    if (!mode) return;
-    const customInput = document.getElementById('customDate_' + id);
-    if (mode === 'custom') {
-      if (customInput) customInput.classList.remove('hidden');
+  window.epdRescheduleOption = function(taskId, choice) {
+    const calEl = document.getElementById('reschedCal_' + taskId);
+    if (choice === 'custom') {
+      if (calEl) calEl.classList.remove('hidden');
       return;
     }
-    if (customInput) customInput.classList.add('hidden');
-    applyRescheduleDate(id, mode, '');
-  };
-
-  window.tlApplyCustomDate = function(id, dateVal) {
-    if (!dateVal) return;
-    applyRescheduleDate(id, 'custom', dateVal);
-  };
-
-  function applyRescheduleDate(id, mode, customDate) {
-    const t = state.tasks.find(x => x.id === id);
+    if (calEl) calEl.classList.add('hidden');
+    if (!choice) return;
+    const t = db.tasks.find(x => x.id === taskId);
     if (!t) return;
-    const base = new Date((t.date || todayStr()) + 'T00:00:00');
-    if (mode === 'tomorrow') {
-      base.setDate(base.getDate() + 1);
-      t.date = base.toISOString().slice(0, 10);
-    } else if (mode === 'day_after_tomorrow') {
-      base.setDate(base.getDate() + 2);
-      t.date = base.toISOString().slice(0, 10);
-    } else if (mode === 'custom' && customDate) {
-      t.date = customDate;
-    } else return;
-    t.status = 'Rescheduled';
-    saveState();
-    renderMyDay();
-    alert(`ٹاسک نئی تاریخ (${t.date}) پر ری سکیجول ہو گیا۔`);
-  }
-
-  window.tlAddComment = function(taskId) {
-    const inp = document.getElementById('cmt_' + taskId);
-    const text = inp ? inp.value.trim() : '';
-    if (!text || !currentUser) return;
-    const t = state.tasks.find(x => x.id === taskId);
-    if (t) {
-      t.comments.push({ by: currentUser.name, text, at: new Date().toLocaleTimeString() });
-      inp.value = '';
-      saveState();
-      renderAll();
-    }
+    const base = new Date((t.dueDate || t.date || todayStr()) + 'T00:00:00');
+    if (choice === 'tomorrow') base.setDate(base.getDate() + 1);
+    else if (choice === 'day_after') base.setDate(base.getDate() + 2);
+    else if (choice === 'one_week') base.setDate(base.getDate() + 7);
+    const nextDate = base.toISOString().slice(0, 10);
+    epdCommitReschedule(taskId, nextDate);
   };
 
-  function saveDailyNote() {
-    if (!currentUser) return;
-    const d = document.getElementById('workDate').value || todayStr();
-    state.notes[`${currentUser.id}_${d}`] = document.getElementById('dailyNoteInput').value.trim();
-    saveState();
-    alert('Daily Note محفوظ ہو گیا');
-  }
+  window.epdCommitReschedule = async function(taskId, nextDate) {
+    if (!nextDate) return;
+    const t = db.tasks.find(x => x.id === taskId);
+    if (!t) return;
+    t.dueDate = nextDate;
+    t.date = nextDate;
+    t.workflowStage = 'Task Assigned';
+    saveLocalBackup();
+    await apiPost({ action: 'upsertTask', record: t });
+    renderMemberDash();
+  };
 
-  function assignTaskToMember() {
-    if (!currentUser) return;
-    const role = getEffectiveRole(currentUser);
-    if (role !== 'TeamLead' && role !== 'Director') return;
+  async function assignTask() {
     const toId = document.getElementById('assignToSelect').value;
     const title = document.getElementById('assignTitle').value.trim();
-    if (!title) return;
-    const nowStr = new Date().toLocaleString();
-    state.tasks.push({
-      id: 't_' + Date.now(),
+    if (!title || !toId) return;
+    const rec = {
+      id: genId('TSK'),
       ownerId: toId,
-      assignedBy: currentUser.id,
-      assignedAt: nowStr,
-      date: document.getElementById('assignDate').value || todayStr(),
+      assignedBy: session.user.id,
+      assignedTo: toId,
+      date: todayStr(),
+      dueDate: document.getElementById('assignDate').value || todayStr(),
       title,
-      status: 'Pending',
+      workflowStage: 'Task Assigned',
       pendingReason: '',
-      comments: []
-    });
-    state.notifications.push({ to: toId, from: currentUser.id, text: title, seen: false });
+      cycleNumber: db.activeCycle.cycleNumber
+    };
+    db.tasks.push(rec);
+    saveLocalBackup();
     document.getElementById('assignTitle').value = '';
-    saveState();
+    await apiPost({ action: 'upsertTask', record: rec });
     renderAssignTab();
-    alert('ٹاسک اسائن ہو گیا۔');
+    alert('Task assigned!');
   }
 
-  function submitLeadRating() {
-    if (!currentUser) return;
-    const score = parseFloat(document.getElementById('leadScoreInput').value);
-    const remark = document.getElementById('leadRemarkInput').value.trim();
+  window.epdAddComment = async function(taskId) {
+    const inp = document.getElementById('cmtInput_' + taskId);
+    const text = inp ? inp.value.trim() : '';
+    if (!text) return;
+    const cmt = {
+      id: genId('CMT'),
+      taskId,
+      authorId: session.user.id,
+      authorName: session.user.name,
+      text,
+      createdAt: new Date().toLocaleString()
+    };
+    db.comments.push(cmt);
+    saveLocalBackup();
+    inp.value = '';
+    await apiPost({ action: 'upsertEntity', collection: 'Comments', record: cmt });
+    renderCurrentView('teamBoard');
+    renderCurrentView('directorDash');
+  };
+
+  async function saveDirectorFeedback() {
+    const score = parseFloat(document.getElementById('dirLeadScore').value);
+    const feedback = document.getElementById('dirLeadFeedback').value.trim();
     if (isNaN(score) || score < 0 || score > 10) {
       alert('0 سے 10 کے درمیان نمبر درج کریں۔');
       return;
     }
-    state.ratings = state.ratings.filter(r => !(r.cycle === state.cycleNumber && r.raterId === currentUser.id));
-    state.ratings.push({
-      cycle: state.cycleNumber,
-      leadId: state.currentLeadId,
-      raterId: currentUser.id,
+    const rec = {
+      id: genId('FDB'),
+      cycleNumber: db.activeCycle.cycleNumber,
+      leadId: db.activeCycle.currentLeadId,
       score,
-      remark
+      feedback,
+      givenBy: session.user.name,
+      date: todayStr()
+    };
+    db.comments.push({
+      id: rec.id,
+      taskId: 'LEAD_CYCLE_' + db.activeCycle.cycleNumber,
+      authorId: session.user.id,
+      authorName: session.user.name,
+      text: `[Lead Score: ${score}/10] ${feedback}`,
+      createdAt: new Date().toLocaleString()
     });
-    saveState();
-    renderRatingTab();
-    alert('مارکنگ محفوظ ہو گئی۔');
+    saveLocalBackup();
+    document.getElementById('dirLeadFeedback').value = '';
+    await apiPost({ action: 'upsertEntity', collection: 'Comments', record: rec });
+    alert('Feedback saved!');
   }
 
-  function rotateTeamLead() {
-    if (getEffectiveRole(currentUser) !== 'Admin') return;
-    const newLeadId = document.getElementById('nextLeadSelect').value;
-    const nextStart = document.getElementById('nextCycleStartDate').value || todayStr();
-    state.cycleNumber += 1;
-    state.currentLeadId = newLeadId;
-    state.cycleStart = nextStart;
-    saveState();
-    populateLoginSelect();
-    updateCycleBanner();
+  async function setTeamLead() {
+    const leadId = document.getElementById('nextLeadSelect').value;
+    const startDate = document.getElementById('nextCycleStart').value || todayStr();
+    db.activeCycle = {
+      id: 'cycle-' + ((db.activeCycle.cycleNumber || 1) + 1),
+      cycleNumber: (db.activeCycle.cycleNumber || 1) + 1,
+      startDate,
+      currentLeadId: leadId
+    };
+    saveLocalBackup();
+    populateLoginDropdown();
+    updateHeaderCycle();
+    await apiPost({ action: 'setLead', record: { currentLeadId: leadId, startDate } });
     renderAdminControl();
-    alert(`نیا Team Lead مقرر ہو گیا: ${getMemberName(newLeadId)}`);
+    alert('Team Lead updated!');
   }
 
-  function saveMemberInfo() {
-    if (getEffectiveRole(currentUser) !== 'Admin') return;
-    const id = document.getElementById('memberIdInput').value.trim();
-    const name = document.getElementById('memberNameInput').value.trim();
-    const role = document.getElementById('memberRoleInput').value;
-    const pin = document.getElementById('memberPinInput').value.trim();
-    if (!id || !name || !pin) {
-      alert('ID، نام اور PIN لازمی درج کریں۔');
-      return;
-    }
-    const idx = state.members.findIndex(m => m.id === id);
-    const rec = { id, name, role, pin };
-    if (idx >= 0) state.members[idx] = rec;
-    else state.members.push(rec);
-
-    document.getElementById('memberIdInput').value = '';
-    document.getElementById('memberNameInput').value = '';
-    document.getElementById('memberPinInput').value = '';
-    saveState();
-    populateLoginSelect();
+  async function saveMemberRecord() {
+    const id = document.getElementById('memId').value.trim();
+    const name = document.getElementById('memName').value.trim();
+    const role = document.getElementById('memRole').value;
+    const newPin = document.getElementById('memPin').value.trim();
+    if (!id || !name) return;
+    const existingIdx = db.roster.findIndex(m => m.id === id);
+    const item = { id, name, role };
+    if (existingIdx >= 0) db.roster[existingIdx] = item;
+    else db.roster.push(item);
+    saveLocalBackup();
+    populateLoginDropdown();
+    document.getElementById('memId').value = '';
+    document.getElementById('memName').value = '';
+    document.getElementById('memPin').value = '';
+    await apiPost({ action: 'upsertMember', record: { id, name, role, newPin } });
     renderAdminControl();
-    alert('ممبر کی تفصیل محفوظ ہو گئی۔');
+    alert('Member saved!');
   }
 
-  function addPastLeadScore() {
-    if (getEffectiveRole(currentUser) !== 'Admin') return;
-    const name = document.getElementById('pastLeadName').value.trim();
-    const period = document.getElementById('pastLeadPeriod').value.trim() || 'Previous Cycle';
-    const score = parseFloat(document.getElementById('pastLeadScore').value);
-    if (!name || isNaN(score) || score < 0 || score > 10) {
-      alert('نام اور 0 سے 10 کے درمیان نمبر درج کریں۔');
-      return;
-    }
-    state.pastLeads.push({ name, period, score });
-    document.getElementById('pastLeadName').value = '';
-    document.getElementById('pastLeadPeriod').value = '';
-    document.getElementById('pastLeadScore').value = '';
-    saveState();
-    renderAdminControl();
+  async function addEntity(collection, record) {
+    db[collection.toLowerCase()] = db[collection.toLowerCase()] || [];
+    db[collection.toLowerCase()].push(record);
+    saveLocalBackup();
+    await apiPost({ action: 'upsertEntity', collection, record });
   }
 
-  function renderMyDay() {
-    const d = document.getElementById('workDate').value || todayStr();
-    const sch = state.schedules[`${currentUser.id}_${d}`] || {};
-    document.getElementById('startTime').value = sch.start || '';
-    document.getElementById('endTime').value = sch.end || '';
-    document.getElementById('dailyNoteInput').value = state.notes[`${currentUser.id}_${d}`] || '';
+  function renderMemberDash() {
+    const myTasks = db.tasks.filter(t => t.ownerId === session.user.id || t.assignedTo === session.user.id);
+    const completed = myTasks.filter(t => t.workflowStage === 'Approved / Completed').length;
+    const pending = myTasks.filter(t => t.workflowStage !== 'Approved / Completed').length;
+    const overdue = myTasks.filter(t => t.workflowStage !== 'Approved / Completed' && (t.dueDate || t.date) < todayStr()).length;
 
-    const rescheduleAllowed = isAfter6PM();
-    const myTasks = state.tasks.filter(t => t.ownerId === currentUser.id && t.date === d);
+    document.getElementById('memberHeroTitle').textContent = `السلام علیکم، ${session.user.name}`;
+    document.getElementById('memberHeroSub').textContent = `Role: ${session.effectiveRole} · My Daily Plan & Assigned Tasks`;
+    document.getElementById('memberKpis').innerHTML = `
+      <div class="kpi-box"><div class="muted">My Tasks</div><div class="kpi-num">${myTasks.length}</div></div>
+      <div class="kpi-box"><div class="muted">Completed</div><div class="kpi-num" style="color:var(--ok);">${completed}</div></div>
+      <div class="kpi-box"><div class="muted">Pending</div><div class="kpi-num" style="color:var(--warn);">${pending}</div></div>
+      <div class="kpi-box"><div class="muted">Overdue</div><div class="kpi-num" style="color:var(--danger);">${overdue}</div></div>
+    `;
+
+    const canReschedule = isWithin30MinBeforeEnd(document.getElementById('endTime').value);
+    const stageOptions = WORKFLOW_STAGES.map(s => `<option value="${s}">${s}</option>`).join('');
 
     document.getElementById('myTasksList').innerHTML = myTasks.map(t => {
-      const reschedBlock = rescheduleAllowed
-        ? `
-          <div class="col" style="flex: 1 1 210px;">
-            <select onchange="tlHandleRescheduleSelect('${t.id}', this.value)">
-              <option value="">ری سکیجول منتخب کریں...</option>
-              <option value="tomorrow">کل (Tomorrow)</option>
-              <option value="day_after_tomorrow">پرسوں (Day After Tomorrow)</option>
-              <option value="custom">کیلنڈر سے تاریخ منتخب کریں</option>
-            </select>
-          </div>
-          <div class="col" style="flex: 0 0 180px;">
-            <input type="date" id="customDate_${t.id}" class="hidden" onchange="tlApplyCustomDate('${t.id}', this.value)" />
-          </div>
-        `
-        : `<div class="muted" style="flex: 1 1 240px;">ری سکیجول کا آپشن شام 6:00 بجے کے بعد فعال ہوتا ہے۔</div>`;
+      const selStages = WORKFLOW_STAGES.map(s =>
+        `<option value="${s}" ${t.workflowStage === s ? 'selected' : ''}>${s}</option>`
+      ).join('');
+      const reschedHtml = canReschedule ? `
+        <div class="col">
+          <select onchange="epdRescheduleOption('${escapeHtml(t.id)}', this.value)">
+            <option value="">Reschedule...</option>
+            <option value="tomorrow">Tomorrow / کل</option>
+            <option value="day_after">Day After Tomorrow / پرسوں</option>
+            <option value="one_week">1 Week Later / ایک ہفتے بعد</option>
+            <option value="custom">Pick Date / کیلنڈر</option>
+          </select>
+        </div>
+        <div class="col" style="flex:0 0 170px;">
+          <input type="date" id="reschedCal_${escapeHtml(t.id)}" class="hidden" onchange="epdCommitReschedule('${escapeHtml(t.id)}', this.value)" />
+        </div>
+      ` : `<div class="muted">Reschedule unlocks 30 mins before End Time (${escapeHtml(document.getElementById('endTime').value || 'Not set')}).</div>`;
+
+      const taskCmts = db.comments.filter(c => c.taskId === t.id);
 
       return `
         <div class="task-item">
-          <div class="row" style="justify-content: space-between; align-items: center;">
-            <div>
-              <strong style="font-size: 17px;">${t.title}</strong>
-              <span class="badge">${t.status}</span>
-            </div>
-            <div class="muted">تاریخ: ${t.date} | Assigned by: ${getMemberName(t.assignedBy)}</div>
+          <div class="row" style="justify-content:space-between;">
+            <div><strong>${escapeHtml(t.title)}</strong> <span class="badge">${escapeHtml(t.workflowStage || 'Task Assigned')}</span></div>
+            <div class="muted">Due: ${escapeHtml(t.dueDate || t.date)} · From: ${escapeHtml(getMemberName(t.assignedBy))}</div>
           </div>
-          <div class="row" style="margin-top: 10px;">
-            <div style="flex: 0 0 120px;">
-              <button type="button" class="accent" onclick="tlMarkDone('${t.id}')">Done</button>
-            </div>
-            <div class="col" style="flex: 2 1 230px;">
-              <input type="text" placeholder="مکمل نہ ہونے کی وجہ لکھیں..." value="${t.pendingReason || ''}" onchange="tlSetReason('${t.id}', this.value)" />
-            </div>
-            ${reschedBlock}
+          <div class="row" style="margin-top:10px;">
+            <div class="col"><select onchange="epdSetStage('${escapeHtml(t.id)}', this.value)">${selStages}</select></div>
+            <div class="col"><input type="text" placeholder="Pending reason..." value="${escapeHtml(t.pendingReason || '')}" onchange="epdSetReason('${escapeHtml(t.id)}', this.value)" /></div>
+            ${reschedHtml}
           </div>
-          ${(t.comments || []).length ? `<div class="muted" style="margin-top: 8px;">ہدایات: ${t.comments.map(c => `[${c.by}: ${c.text}]`).join(' | ')}</div>` : ''}
+          ${taskCmts.map(c => `<div class="muted" style="margin-top:6px;">💬 <strong>${escapeHtml(c.authorName)}</strong>: ${escapeHtml(c.text)}</div>`).join('')}
         </div>
       `;
-    }).join('') || '<div class="muted" style="margin-top: 12px;">اس تاریخ کے لیے کوئی ٹاسک درج نہیں۔</div>';
+    }).join('') || '<div class="muted" style="margin-top:10px;">کوئی ٹاسک درج نہیں۔</div>';
   }
 
-  function renderDirectorOffice() {
-    const nowDate = todayStr();
-    const overdue = state.tasks.filter(t => t.status !== 'Done' && t.date < nowDate);
-    let html = '';
-    if (overdue.length) {
-      html += `<div class="alert"><strong>Overdue Tasks (${overdue.length}):</strong> ${overdue.map(t => `${t.title} (${getMemberName(t.ownerId)} — ${t.date})`).join('، ')}</div>`;
-    }
-    html += state.tasks.map(t => `
-      <div class="task-item">
-        <div class="row" style="justify-content: space-between;">
-          <div>
-            <strong>${getMemberName(t.ownerId)}</strong> — ${t.title}
-            <span class="badge">${t.status}</span>
+  function renderLeadDash() {
+    const c = db.activeCycle || { cycleNumber: 1, startDate: todayStr(), currentLeadId: 'SDD-03' };
+    const start = new Date((c.startDate || todayStr()) + 'T00:00:00');
+    const now = new Date(todayStr() + 'T00:00:00');
+    const dayNum = Math.min(15, Math.max(1, Math.floor((now - start) / 86400000) + 1));
+    const pct = Math.round((dayNum / 15) * 100);
+
+    const todayTasks = db.tasks.filter(t => t.date === todayStr());
+    const completed = db.tasks.filter(t => t.workflowStage === 'Approved / Completed').length;
+    const pending = db.tasks.filter(t => t.workflowStage !== 'Approved / Completed').length;
+    const overdue = db.tasks.filter(t => t.workflowStage !== 'Approved / Completed' && (t.dueDate || t.date) < todayStr()).length;
+
+    document.getElementById('leadHeroTitle').textContent = `السلام علیکم، ${session.user.name}`;
+    document.getElementById('leadHeroSub').textContent = `Team Lead · Day ${String(dayNum).padStart(2, '0')} / 15 · Cycle Progress ${pct}%`;
+    document.getElementById('leadCycleBar').style.width = pct + '%';
+
+    document.getElementById('leadKpis').innerHTML = `
+      <div class="kpi-box"><div class="muted">Today's Tasks</div><div class="kpi-num">${String(todayTasks.length).padStart(2, '0')}</div></div>
+      <div class="kpi-box"><div class="muted">Completed</div><div class="kpi-num" style="color:var(--ok);">${String(completed).padStart(2, '0')}</div></div>
+      <div class="kpi-box"><div class="muted">Pending</div><div class="kpi-num" style="color:var(--warn);">${String(pending).padStart(2, '0')}</div></div>
+      <div class="kpi-box"><div class="muted">Overdue</div><div class="kpi-num" style="color:var(--danger);">${String(overdue).padStart(2, '0')}</div></div>
+    `;
+
+    document.getElementById('leadTeamActivity').innerHTML = db.roster.filter(m => m.role !== 'Director').map(m => {
+      const mt = db.tasks.filter(t => t.ownerId === m.id || t.assignedTo === m.id);
+      const doneCount = mt.filter(t => t.workflowStage === 'Approved / Completed').length;
+      const ratio = mt.length ? Math.round((doneCount / mt.length) * 100) : 0;
+      return `
+        <div class="task-item">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${escapeHtml(m.name)}</strong>
+            <span class="muted">${doneCount} / ${mt.length} tasks approved (${ratio}%)</span>
           </div>
-          <div class="muted">تاریخ: ${t.date} | اسائن: ${getMemberName(t.assignedBy)} → ${getMemberName(t.ownerId)}</div>
+          <div class="progress-track" style="background:#e2e8f0;"><div class="progress-fill" style="width:${ratio}%; background:var(--accent);"></div></div>
         </div>
-        ${t.pendingReason ? `<div class="muted" style="color: var(--danger); margin-top: 6px;">وجہ: ${t.pendingReason}</div>` : ''}
-        ${(t.comments || []).map(c => `<div class="muted" style="margin-top: 6px;">💬 <strong>${c.by}</strong> (${c.at}): ${c.text}</div>`).join('')}
-        <div class="row" style="margin-top: 10px;">
-          <input type="text" id="cmt_${t.id}" class="col" placeholder="ڈائریکٹر ہدایت یا کمنٹ لکھیں..." />
-          <div style="flex: 0 0 150px;">
-            <button type="button" onclick="tlAddComment('${t.id}')">کمنٹ بھیجیں</button>
+      `;
+    }).join('');
+  }
+
+  function renderDirectorDash() {
+    const active = db.tasks.filter(t => t.workflowStage !== 'Approved / Completed').length;
+    const done = db.tasks.filter(t => t.workflowStage === 'Approved / Completed').length;
+    const overdue = db.tasks.filter(t => t.workflowStage !== 'Approved / Completed' && (t.dueDate || t.date) < todayStr()).length;
+
+    document.getElementById('directorKpis').innerHTML = `
+      <div class="kpi-box"><div class="muted">Active Tasks</div><div class="kpi-num">${active}</div></div>
+      <div class="kpi-box"><div class="muted">Approved / Done</div><div class="kpi-num" style="color:var(--ok);">${done}</div></div>
+      <div class="kpi-box"><div class="muted">Pending / Overdue</div><div class="kpi-num" style="color:var(--danger);">${overdue}</div></div>
+      <div class="kpi-box"><div class="muted">Current Lead</div><div class="kpi-num" style="font-size:16px;">${escapeHtml(getMemberName(db.activeCycle.currentLeadId))}</div></div>
+    `;
+
+    document.getElementById('directorTasksList').innerHTML = db.tasks.map(t => {
+      const cmts = db.comments.filter(c => c.taskId === t.id);
+      return `
+        <div class="task-item">
+          <div class="row" style="justify-content:space-between;">
+            <div><strong>${escapeHtml(getMemberName(t.ownerId))}</strong> — ${escapeHtml(t.title)} <span class="badge">${escapeHtml(t.workflowStage || 'Task Assigned')}</span></div>
+            <div class="muted">Due: ${escapeHtml(t.dueDate || t.date)}</div>
+          </div>
+          ${t.pendingReason ? `<div class="muted" style="color:var(--danger);">Reason: ${escapeHtml(t.pendingReason)}</div>` : ''}
+          ${cmts.map(c => `<div class="muted">💬 <strong>${escapeHtml(c.authorName)}</strong>: ${escapeHtml(c.text)}</div>`).join('')}
+          <div class="row" style="margin-top:8px;">
+            <input type="text" id="cmtInput_${escapeHtml(t.id)}" class="col" placeholder="ہدایت یا کمنٹ..." />
+            <div style="flex:0 0 140px;"><button type="button" onclick="epdAddComment('${escapeHtml(t.id)}')">Comment</button></div>
           </div>
         </div>
-      </div>
-    `).join('') || '<div class="muted">ابھی کوئی ٹاسک موجود نہیں۔</div>';
-    document.getElementById('directorTasksView').innerHTML = html;
+      `;
+    }).join('') || '<div class="muted">کوئی ٹاسک موجود نہیں۔</div>';
   }
 
   function renderTeamBoard() {
-    const teamTasks = state.tasks.filter(t => t.ownerId !== 'DIR-01');
-    document.getElementById('teamBoardContent').innerHTML = teamTasks.map(t => `
-      <div class="task-item">
-        <div class="row" style="justify-content: space-between;">
-          <div>
-            <strong>${getMemberName(t.ownerId)}</strong> — ${t.title}
-            <span class="badge">${t.status}</span>
+    const fMem = document.getElementById('filterMember').value;
+    const fStage = document.getElementById('filterStage').value;
+    const fDate = document.getElementById('filterDate').value;
+
+    const list = db.tasks.filter(t => {
+      if (fMem && t.ownerId !== fMem && t.assignedTo !== fMem) return false;
+      if (fStage && t.workflowStage !== fStage) return false;
+      if (fDate && t.date !== fDate && t.dueDate !== fDate) return false;
+      return true;
+    });
+
+    document.getElementById('teamBoardList').innerHTML = list.map(t => {
+      const cmts = db.comments.filter(c => c.taskId === t.id);
+      return `
+        <div class="task-item">
+          <div class="row" style="justify-content:space-between;">
+            <div><strong>${escapeHtml(getMemberName(t.ownerId))}</strong> — ${escapeHtml(t.title)} <span class="badge">${escapeHtml(t.workflowStage || 'Task Assigned')}</span></div>
+            <div class="muted">Date: ${escapeHtml(t.date)} · Due: ${escapeHtml(t.dueDate || t.date)}</div>
           </div>
-          <div class="muted">تاریخ: ${t.date} | اسائن: ${getMemberName(t.assignedBy)} → ${getMemberName(t.ownerId)}</div>
-        </div>
-        ${t.pendingReason ? `<div class="muted" style="color: var(--danger); margin-top: 6px;">وجہ: ${t.pendingReason}</div>` : ''}
-        ${(t.comments || []).map(c => `<div class="muted" style="margin-top: 6px;">💬 <strong>${c.by}</strong> (${c.at}): ${c.text}</div>`).join('')}
-        <div class="row" style="margin-top: 10px;">
-          <input type="text" id="cmt_${t.id}" class="col" placeholder="ہدایت یا کمنٹ لکھیں..." />
-          <div style="flex: 0 0 150px;">
-            <button type="button" onclick="tlAddComment('${t.id}')">کمنٹ بھیجیں</button>
+          ${cmts.map(c => `<div class="muted">💬 <strong>${escapeHtml(c.authorName)}</strong>: ${escapeHtml(c.text)}</div>`).join('')}
+          <div class="row" style="margin-top:8px;">
+            <input type="text" id="cmtInput_${escapeHtml(t.id)}" class="col" placeholder="Add comment..." />
+            <div style="flex:0 0 140px;"><button type="button" onclick="epdAddComment('${escapeHtml(t.id)}')">Comment</button></div>
           </div>
         </div>
-      </div>
-    `).join('') || '<div class="muted">کوئی ٹاسک موجود نہیں۔</div>';
+      `;
+    }).join('') || '<div class="muted">کوئی ریکارڈ نہیں ملا۔</div>';
   }
 
   function renderAssignTab() {
-    const logs = state.tasks.filter(t => t.assignedBy !== t.ownerId);
-    document.getElementById('assignedLog').innerHTML = `
-      <h4>Task Assignment Tracking Log</h4>
-      <div class="table-wrap">
-        <table>
-          <tr><th>ٹاسک</th><th>کس نے اسائن کیا</th><th>کس کو اسائن کیا</th><th>کب اسائن کیا</th><th>اسٹیٹس</th></tr>
-          ${logs.map(l => `<tr><td>${l.title}</td><td>${getMemberName(l.assignedBy)}</td><td>${getMemberName(l.ownerId)}</td><td>${l.assignedAt}</td><td>${l.status}</td></tr>`).join('') || '<tr><td colspan="5">ابھی کوئی اسائن شدہ ٹاسک لاگ نہیں۔</td></tr>'}
-        </table>
-      </div>
+    const assigned = db.tasks.filter(t => t.assignedBy !== t.ownerId);
+    document.getElementById('assignedLogTable').innerHTML = `
+      <div class="table-wrap"><table>
+        <tr><th>Task</th><th>Assigned By</th><th>Assigned To</th><th>Due Date</th><th>Stage</th></tr>
+        ${assigned.map(a => `<tr><td>${escapeHtml(a.title)}</td><td>${escapeHtml(getMemberName(a.assignedBy))}</td><td>${escapeHtml(getMemberName(a.ownerId))}</td><td>${escapeHtml(a.dueDate || a.date)}</td><td>${escapeHtml(a.workflowStage || 'Task Assigned')}</td></tr>`).join('') || '<tr><td colspan="5">No assigned tasks yet.</td></tr>'}
+      </table></div>
     `;
   }
 
-  function renderRatingTab() {
-    const dayNum = Math.max(1, daysDiff(state.cycleStart));
-    const canRate = dayNum >= 15 || forceRatingOpen;
-    const leadName = getMemberName(state.currentLeadId);
+  function renderModules() {
+    document.getElementById('projectsList').innerHTML = (db.projects || []).map(p =>
+      `<div class="task-item"><strong>${escapeHtml(p.title)}</strong> <span class="badge">${escapeHtml(getMemberName(p.ownerId))}</span><div class="muted">Subtask: ${escapeHtml(p.subtask || '-')}</div></div>`
+    ).join('') || '<div class="muted">No projects yet.</div>';
 
-    document.getElementById('ratingStatusBox').innerHTML = canRate
-      ? `<strong>مارکنگ کھلی ہے:</strong> <b>${leadName}</b> کو 10 میں سے نمبر درج کریں۔`
-      : `<strong>معلومات:</strong> ابھی سائیکل کا <b>${dayNum}</b> واں دن ہے۔ 15ویں دن مارکنگ کھلتی ہے (یا ٹیسٹ سوئچ آن کریں)۔`;
+    document.getElementById('meetingsList').innerHTML = (db.meetings || []).map(m =>
+      `<div class="task-item"><strong>${escapeHtml(m.title)}</strong> <span class="muted">(${escapeHtml(m.dateTime || '')})</span><div class="muted">Decisions: ${escapeHtml(m.decisions || '-')}</div></div>`
+    ).join('') || '<div class="muted">No meetings recorded.</div>';
 
-    document.getElementById('ratingFormBox').innerHTML = canRate ? `
-      <div class="row">
-        <div class="col">
-          <label for="leadScoreInput">${leadName} کے نمبر (0 تا 10)</label>
-          <input type="number" id="leadScoreInput" min="0" max="10" step="0.5" placeholder="مثال: 8.5" />
-        </div>
-        <div class="col" style="flex: 2 1 260px;">
-          <label for="leadRemarkInput">مختصر رائے</label>
-          <input type="text" id="leadRemarkInput" placeholder="کارکردگی کے بارے میں مختصر رائے..." />
-        </div>
-        <div class="col" style="flex: 0 0 180px; align-self: flex-end;">
-          <button type="button" class="accent" id="submitRatingBtn">نمبر محفوظ کریں</button>
-        </div>
-      </div>
-    ` : '';
+    document.getElementById('lettersList').innerHTML = (db.letters || []).map(l =>
+      `<div class="task-item"><strong>[${escapeHtml(l.type)}] ${escapeHtml(l.refNo)}</strong> — ${escapeHtml(l.subject)} <span class="muted">→ ${escapeHtml(getMemberName(l.actionWith))}</span></div>`
+    ).join('') || '<div class="muted">No letters tracked.</div>';
 
-    const submitBtn = document.getElementById('submitRatingBtn');
-    if (submitBtn) submitBtn.addEventListener('click', submitLeadRating);
+    document.getElementById('followUpsList').innerHTML = (db.followUps || []).map(f =>
+      `<div class="task-item"><strong>${escapeHtml(f.item)}</strong> <span class="badge">Next: ${escapeHtml(f.nextDate)}</span> <span class="muted">(${escapeHtml(getMemberName(f.ownerId))})</span></div>`
+    ).join('') || '<div class="muted">No follow-ups logged.</div>';
 
-    const cycleRatings = state.ratings.filter(r => r.cycle === state.cycleNumber);
-    const avg = cycleRatings.length
-      ? (cycleRatings.reduce((a, b) => a + b.score, 0) / cycleRatings.length).toFixed(2)
-      : 'N/A';
-
-    document.getElementById('ratingSummaryBox').innerHTML = `
-      <h4>موجودہ سائیکل (#${state.cycleNumber}) کا اسکور — اوسط: ${avg} / 10</h4>
-      <div class="table-wrap">
-        <table>
-          <tr><th>رائے دینے والا</th><th>نمبر (Out of 10)</th><th>تبصرہ</th></tr>
-          ${cycleRatings.map(r => `<tr><td>${getMemberName(r.raterId)}</td><td>${r.score} / 10</td><td>${r.remark || '-'}</td></tr>`).join('') || '<tr><td colspan="3">ابھی کوئی نمبر درج نہیں ہوا۔</td></tr>'}
-        </table>
-      </div>
-    `;
+    document.getElementById('leavesList').innerHTML = (db.leaves || []).map(lv =>
+      `<div class="task-item"><strong>${escapeHtml(getMemberName(lv.userId))}</strong> — <span class="badge">${escapeHtml(lv.status)}</span> <span class="muted">(${escapeHtml(lv.date)})</span><div class="muted">${escapeHtml(lv.note || '')}</div></div>`
+    ).join('') || '<div class="muted">No availability updates yet.</div>';
   }
 
   function renderAdminControl() {
+    const list = db.adminMembers.length ? db.adminMembers : db.roster;
     document.getElementById('adminMembersTable').innerHTML = `
-      <h4>مکمل فہرست (نام، ID، رول اور PIN)</h4>
-      <div class="table-wrap">
-        <table>
-          <tr><th>ID</th><th>نام و عہدہ</th><th>رول</th><th>PIN</th><th>موجودہ Team Lead</th></tr>
-          ${state.members.map(m => `
-            <tr>
-              <td>${m.id}</td>
-              <td>${m.name}</td>
-              <td>${m.role}</td>
-              <td>${m.pin}</td>
-              <td>${m.id === state.currentLeadId ? '<b>ہاں (Team Lead)</b>' : '-'}</td>
-            </tr>
-          `).join('')}
-        </table>
-      </div>
-    `;
-
-    document.getElementById('pastLeadsTable').innerHTML = `
-      <h4>سابقہ 2 ٹیم لیڈز کی مارکنگ</h4>
-      <div class="table-wrap">
-        <table>
-          <tr><th>نام</th><th>دورانیہ</th><th>نمبر (Out of 10)</th></tr>
-          ${state.pastLeads.map(p => `<tr><td>${p.name}</td><td>${p.period}</td><td>${p.score} / 10</td></tr>`).join('') || '<tr><td colspan="3">ابھی کوئی ریکارڈ درج نہیں۔</td></tr>'}
-        </table>
-      </div>
+      <div class="table-wrap"><table>
+        <tr><th>ID</th><th>Name</th><th>Role</th><th>Lead Status</th></tr>
+        ${list.map(m => `<tr><td>${escapeHtml(m.id)}</td><td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.role)}</td><td>${m.id === db.activeCycle.currentLeadId ? '<b>Active Team Lead</b>' : '-'}</td></tr>`).join('')}
+      </table></div>
     `;
   }
 
   function renderReports() {
-    const total = state.tasks.length;
-    const done = state.tasks.filter(t => t.status === 'Done').length;
-    const pending = state.tasks.filter(t => t.status === 'Pending').length;
-    const rescheduled = state.tasks.filter(t => t.status === 'Rescheduled').length;
-
-    const memberRows = state.members.map(m => {
-      const mt = state.tasks.filter(t => t.ownerId === m.id);
-      return `<tr>
-        <td>${m.name}</td>
-        <td>${m.id === state.currentLeadId ? 'Team Lead' : m.role}</td>
-        <td>${mt.length}</td>
-        <td>${mt.filter(t => t.status === 'Done').length}</td>
-        <td>${mt.filter(t => t.status === 'Pending').length}</td>
-        <td>${mt.filter(t => t.status === 'Rescheduled').length}</td>
-      </tr>`;
-    }).join('');
-
-    document.getElementById('reportsContent').innerHTML = `
-      <div class="alert">
-        <strong>15-Day Summary:</strong>
-        کل ٹاسک: <b>${total}</b> | مکمل: <b>${done}</b> | Pending: <b>${pending}</b> | Rescheduled: <b>${rescheduled}</b>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <tr><th>ممبر</th><th>رول</th><th>کل ٹاسک</th><th>مکمل</th><th>Pending</th><th>Re-scheduled</th></tr>
-          ${memberRows}
-        </table>
-      </div>
+    const total = db.tasks.length;
+    const approved = db.tasks.filter(t => t.workflowStage === 'Approved / Completed').length;
+    const review = db.tasks.filter(t => t.workflowStage === 'Under Review' || t.workflowStage === 'Revision Required').length;
+    document.getElementById('reportsSummary').innerHTML = `
+      <div class="alert">Cycle #${db.activeCycle.cycleNumber}: Total Tasks <b>${total}</b> · Approved <b>${approved}</b> · In Review/Revision <b>${review}</b></div>
     `;
+    document.getElementById('activityLogBox').innerHTML = (db.logs || []).slice().reverse().map(l =>
+      `<div class="muted" style="padding:4px 0; border-bottom:1px solid #e2e8f0;">${escapeHtml(l.summary || '')}</div>`
+    ).join('') || '<div class="muted">No logs yet.</div>';
   }
 
-  function renderAll() {
-    if (!currentUser) return;
-    const r = getEffectiveRole(currentUser);
-    if (r === 'Member' || r === 'Secretary' || r === 'TeamLead') renderMyDay();
-    if (r === 'Director') renderDirectorOffice();
-    if (r === 'TeamLead') renderTeamBoard();
-    if (r === 'TeamLead' || r === 'Director') renderAssignTab();
-    if (r === 'TeamLead' || r === 'Director') renderRatingTab();
-    if (r === 'Admin') renderAdminControl();
-    if (r === 'Admin' || r === 'Director' || r === 'TeamLead') renderReports();
+  function renderCurrentView(tabId) {
+    if (!session.authenticated) return;
+    if (tabId === 'memberDash') renderMemberDash();
+    else if (tabId === 'leadDash') renderLeadDash();
+    else if (tabId === 'directorDash') renderDirectorDash();
+    else if (tabId === 'teamBoard') renderTeamBoard();
+    else if (tabId === 'assignTask') renderAssignTab();
+    else if (['projects', 'meetings', 'letters', 'followups', 'leaves'].includes(tabId)) renderModules();
+    else if (tabId === 'adminControl') renderAdminControl();
+    else if (tabId === 'reports') renderReports();
   }
 
-  document.getElementById('loginHeading').addEventListener('click', handleSecretAdminTrigger);
-  document.getElementById('driveSyncBtn').addEventListener('click', openCloudConfig);
-  document.getElementById('saveSyncBtn').addEventListener('click', saveScriptUrl);
-  document.getElementById('loginBtn').addEventListener('click', login);
+  document.getElementById('loginHeading').addEventListener('click', handleSecretAdminTap);
+  document.getElementById('loginBtn').addEventListener('click', () => {
+    attemptLogin(document.getElementById('loginUser').value, document.getElementById('loginPin').value.trim());
+  });
   document.getElementById('logoutBtn').addEventListener('click', logout);
-  document.getElementById('workDate').addEventListener('change', renderMyDay);
-  document.getElementById('startTime').addEventListener('change', saveSchedule);
-  document.getElementById('endTime').addEventListener('change', saveSchedule);
+  document.getElementById('driveSyncBtn').addEventListener('click', () => {
+    document.getElementById('cloudBox').classList.toggle('hidden');
+    document.getElementById('scriptUrlInput').value = db.scriptUrl || '';
+  });
+  document.getElementById('saveSyncBtn').addEventListener('click', saveScriptUrl);
+  document.getElementById('endTime').addEventListener('change', checkUserEndTimeReminder);
   document.getElementById('addTaskBtn').addEventListener('click', addPersonalTask);
-  document.getElementById('addDirTaskBtn').addEventListener('click', addDirectorOfficeTask);
-  document.getElementById('saveNoteBtn').addEventListener('click', saveDailyNote);
-  document.getElementById('assignTaskBtn').addEventListener('click', assignTaskToMember);
-  document.getElementById('rotateLeadBtn').addEventListener('click', rotateTeamLead);
-  document.getElementById('saveMemberBtn').addEventListener('click', saveMemberInfo);
-  document.getElementById('addPastLeadBtn').addEventListener('click', addPastLeadScore);
+  document.getElementById('saveNoteBtn').addEventListener('click', async () => {
+    const rec = {
+      id: genId('NOT'),
+      userId: session.user.id,
+      date: document.getElementById('workDate').value || todayStr(),
+      note: document.getElementById('dailyNoteInput').value.trim()
+    };
+    saveLocalBackup();
+    await apiPost({ action: 'upsertEntity', collection: 'Leaves', record: rec });
+    alert('Note saved!');
+  });
+  document.getElementById('assignTaskBtn').addEventListener('click', assignTask);
+  document.getElementById('saveDirFeedbackBtn').addEventListener('click', saveDirectorFeedback);
+  document.getElementById('rotateLeadBtn').addEventListener('click', setTeamLead);
+  document.getElementById('saveMemBtn').addEventListener('click', saveMemberRecord);
   document.getElementById('printBtn').addEventListener('click', () => window.print());
-  document.getElementById('forceRatingToggle').addEventListener('change', (e) => {
-    forceRatingOpen = e.target.checked;
-    renderRatingTab();
+
+  ['filterMember', 'filterStage', 'filterDate'].forEach(id => {
+    document.getElementById(id).addEventListener('change', renderTeamBoard);
   });
 
-  populateLoginSelect();
-  updateCycleBanner();
+  document.querySelectorAll('button[data-jump]').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-jump')));
+  });
+
+  document.getElementById('addProjBtn').addEventListener('click', async () => {
+    const title = document.getElementById('projTitle').value.trim();
+    if (!title) return;
+    await addEntity('Projects', {
+      id: genId('PRJ'),
+      title,
+      ownerId: document.getElementById('projOwner').value,
+      subtask: document.getElementById('projSubtask').value.trim()
+    });
+    document.getElementById('projTitle').value = '';
+    document.getElementById('projSubtask').value = '';
+    renderModules();
+  });
+
+  document.getElementById('addMeetBtn').addEventListener('click', async () => {
+    const title = document.getElementById('meetTitle').value.trim();
+    if (!title) return;
+    await addEntity('Meetings', {
+      id: genId('MTG'),
+      title,
+      dateTime: document.getElementById('meetDate').value,
+      decisions: document.getElementById('meetDecisions').value.trim()
+    });
+    document.getElementById('meetTitle').value = '';
+    document.getElementById('meetDecisions').value = '';
+    renderModules();
+  });
+
+  document.getElementById('addLetterBtn').addEventListener('click', async () => {
+    const subject = document.getElementById('letSubject').value.trim();
+    if (!subject) return;
+    await addEntity('Letters', {
+      id: genId('LTR'),
+      refNo: document.getElementById('letRefNo').value.trim(),
+      type: document.getElementById('letType').value,
+      subject,
+      actionWith: document.getElementById('letTo').value
+    });
+    document.getElementById('letRefNo').value = '';
+    document.getElementById('letSubject').value = '';
+    renderModules();
+  });
+
+  document.getElementById('addFuBtn').addEventListener('click', async () => {
+    const item = document.getElementById('fuItem').value.trim();
+    if (!item) return;
+    await addEntity('FollowUps', {
+      id: genId('FUP'),
+      item,
+      nextDate: document.getElementById('fuDate').value || todayStr(),
+      ownerId: document.getElementById('fuOwner').value
+    });
+    document.getElementById('fuItem').value = '';
+    renderModules();
+  });
+
+  document.getElementById('addLvBtn').addEventListener('click', async () => {
+    await addEntity('Leaves', {
+      id: genId('LVE'),
+      userId: session.user.id,
+      status: document.getElementById('lvStatus').value,
+      date: document.getElementById('lvDate').value || todayStr(),
+      note: document.getElementById('lvNote').value.trim()
+    });
+    document.getElementById('lvNote').value = '';
+    renderModules();
+  });
+
+  populateLoginDropdown();
+  updateHeaderCycle();
 })();
 </script>
 </body>
