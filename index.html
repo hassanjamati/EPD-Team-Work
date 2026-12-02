@@ -74,7 +74,7 @@ td{color:#35445b}
 .quick-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px;border:1px solid var(--line);border-radius:10px}
 .quick-item b{font-size:13px}
 .quick-item small{display:block;color:var(--muted);margin-top:4px}
-.member-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.member-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .member{border:1px solid var(--line);border-radius:12px;padding:14px}
 .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e9f0fa;color:var(--navy);font-weight:800;margin-bottom:9px}
 .member b{display:block}
@@ -125,7 +125,7 @@ td{color:#35445b}
     <div class="brand">
       <div class="brand-mark" id="brandMarkTap">EPD</div>
       <h1 id="loginTitleTap">Office Management System</h1>
-      <p>Plan · Manage · Achieve · منظم دفتری نظام</p>
+      <p>Plan · Manage · Achieve · ای پی ڈی آفس مینجمنٹ</p>
     </div>
     <form id="loginForm">
       <div class="field">
@@ -138,7 +138,7 @@ td{color:#35445b}
       </div>
       <button class="btn" type="submit">Sign in / لاگ اِن</button>
     </form>
-    <p class="hint">Select your name and enter your PIN. (Hidden Admin access: tap the EPD emblem/title 5 times).</p>
+    <p class="hint">Select your member name and enter your PIN. (Hidden Admin login: tap EPD logo/title 5 times).</p>
   </div>
 </div>
 
@@ -176,7 +176,7 @@ td{color:#35445b}
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const KEY = 'epd_office_system_v2';
+const KEY = 'epd_office_system_v3';
 const WORKFLOW_STAGES = [
   'Task Assigned',
   'In Progress',
@@ -185,20 +185,21 @@ const WORKFLOW_STAGES = [
   'Approved / Completed'
 ];
 
-const DEFAULT_ROSTER = [
-  { id: 'DIR-01', name: 'Director EPD', role: 'Director', active: true },
-  { id: 'SDD-01', name: 'Mahmood Masood Qadri (SDD EPD)', role: 'Team Member', active: true },
-  { id: 'SDD-02', name: 'Muhammad Sarfraz Qadri (SDD EPD)', role: 'Team Member', active: true },
-  { id: 'SDD-03', name: 'Hassan Mehmood Jamati (SDD EPD)', role: 'Team Member', active: true },
-  { id: 'SDD-04', name: 'Ahmad Waheed Qadri (SDD EPD)', role: 'Team Member', active: true },
-  { id: 'SDD-05', name: 'Ata ul Mustafa Qadri (SDD EPD)', role: 'Team Member', active: true },
-  { id: 'OS-01', name: 'Ali Hassan Qadri (OS)', role: 'Secretary', active: true }
+const EPD_MEMBERS = [
+  { id: 'DIR-01', name: 'Director EPD', role: 'Director', pin: '1001', active: true },
+  { id: 'SDD-01', name: 'Mahmood Masood Qadri (SDD EPD)', role: 'Team Member', pin: '2001', active: true },
+  { id: 'SDD-02', name: 'Muhammad Sarfraz Qadri (SDD EPD)', role: 'Team Member', pin: '2002', active: true },
+  { id: 'SDD-03', name: 'Hassan Mehmood Jamati (SDD EPD)', role: 'Team Member', pin: '2003', active: true },
+  { id: 'SDD-04', name: 'Ahmad Waheed Qadri (SDD EPD)', role: 'Team Member', pin: '2004', active: true },
+  { id: 'SDD-05', name: 'Ata ul Mustafa Qadri (SDD EPD)', role: 'Team Member', pin: '2005', active: true },
+  { id: 'OS-01', name: 'Ali Hassan Qadri (OS)', role: 'Secretary', pin: '3001', active: true }
 ];
+
+const ADMIN_USER = { id: 'ADM-HIDDEN', name: 'System Admin', role: 'Admin', pin: '9999', active: true };
 
 const seed = {
   scriptUrl: '',
-  roster: DEFAULT_ROSTER,
-  adminMembers: [],
+  members: structuredClone(EPD_MEMBERS),
   activeCycle: { id: 'cycle-1', cycleNumber: 1, startDate: new Date().toISOString().slice(0, 10), currentLeadId: 'SDD-03' },
   tasks: [],
   projects: [],
@@ -216,13 +217,14 @@ let adminTapCount = 0, adminTapTimer = null;
 
 function load() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (!parsed) return structuredClone(seed);
+    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!raw) return structuredClone(seed);
+    const hasCustomMembers = Array.isArray(raw.members) && raw.members.some(m => m.id === 'SDD-03');
     return {
       ...structuredClone(seed),
-      ...parsed,
-      roster: (parsed.roster && parsed.roster.length) ? parsed.roster : DEFAULT_ROSTER,
-      activeCycle: parsed.activeCycle || structuredClone(seed.activeCycle)
+      ...raw,
+      members: hasCustomMembers ? raw.members : structuredClone(EPD_MEMBERS),
+      activeCycle: raw.activeCycle || structuredClone(seed.activeCycle)
     };
   } catch (e) {
     return structuredClone(seed);
@@ -245,13 +247,15 @@ function esc(s = '') {
 }
 
 function dateToday() { return new Date().toISOString().slice(0, 10); }
+
 function memberName(mid) {
-  if (mid === 'ADM-HIDDEN') return 'System Admin';
-  const m = db.roster.find(x => x.id === mid) || db.adminMembers.find(x => x.id === mid);
+  if (mid === ADMIN_USER.id) return ADMIN_USER.name;
+  const m = (db.members || []).find(x => x.id === mid);
   return m ? m.name : (mid || '—');
 }
-function isLeadUser() { return current && current.id === db.activeCycle.currentLeadId; }
+
 function canManageAll() { return ['Admin', 'Director', 'TeamLead'].includes(effectiveRole); }
+
 function toast(s) {
   const t = document.getElementById('toast');
   t.textContent = s;
@@ -297,24 +301,11 @@ async function apiPost(payload) {
 
 function initLogin() {
   const sel = document.getElementById('loginMember');
-  const list = (db.roster || []).filter(m => m.active !== false && m.role !== 'Admin');
+  const list = (db.members || []).filter(m => m.active !== false && m.role !== 'Admin' && m.id !== ADMIN_USER.id);
   sel.innerHTML = list.map(m => {
     const leadTag = m.id === db.activeCycle.currentLeadId ? ' ★ Team Lead' : '';
     return `<option value="${esc(m.id)}">${esc(m.name)}${leadTag}</option>`;
   }).join('');
-  if (db.scriptUrl) {
-    apiGetBootstrap().then(data => {
-      if (data && data.ok) {
-        if (data.roster) db.roster = data.roster;
-        if (data.activeCycle) db.activeCycle = data.activeCycle;
-        save();
-        sel.innerHTML = (db.roster || []).filter(m => m.active !== false && m.role !== 'Admin').map(m => {
-          const leadTag = m.id === db.activeCycle.currentLeadId ? ' ★ Team Lead' : '';
-          return `<option value="${esc(m.id)}">${esc(m.name)}${leadTag}</option>`;
-        }).join('');
-      }
-    }).catch(() => {});
-  }
 }
 
 async function attemptLogin(userId, pin) {
@@ -325,8 +316,13 @@ async function attemptLogin(userId, pin) {
         current = data.user;
         effectiveRole = data.effectiveRole;
         currentPin = pin;
-        if (data.roster) db.roster = data.roster;
-        if (data.adminMembers) db.adminMembers = data.adminMembers;
+        if (data.roster && data.roster.length) {
+          const merged = data.roster.map(r => {
+            const localMatch = (db.members || []).find(lm => lm.id === r.id);
+            return { ...r, pin: localMatch ? localMatch.pin : '', active: true };
+          });
+          db.members = merged;
+        }
         if (data.activeCycle) db.activeCycle = data.activeCycle;
         if (data.tasks) db.tasks = data.tasks;
         if (data.comments) db.comments = data.comments;
@@ -339,32 +335,24 @@ async function attemptLogin(userId, pin) {
         save();
         onAuthenticated();
         return;
-      } else {
-        toast('Incorrect PIN');
-        return;
       }
-    } catch (e) {
-      toast('Cloud check failed, using offline fallback');
-    }
+    } catch (e) {}
   }
 
-  const demoPins = {
-    'ADM-HIDDEN': '9999',
-    'DIR-01': '1001',
-    'SDD-01': '2001',
-    'SDD-02': '2002',
-    'SDD-03': '2003',
-    'SDD-04': '2004',
-    'SDD-05': '2005',
-    'OS-01': '3001'
-  };
-  if (demoPins[userId] && demoPins[userId] === pin) {
-    current = userId === 'ADM-HIDDEN'
-      ? { id: 'ADM-HIDDEN', name: 'System Admin', role: 'Admin' }
-      : (db.roster.find(x => x.id === userId) || { id: userId, name: userId, role: 'Team Member' });
-    effectiveRole = current.role === 'Admin'
-      ? 'Admin'
-      : (current.role === 'Director' ? 'Director' : (current.id === db.activeCycle.currentLeadId ? 'TeamLead' : current.role));
+  if (userId === ADMIN_USER.id && pin === ADMIN_USER.pin) {
+    current = { ...ADMIN_USER };
+    effectiveRole = 'Admin';
+    currentPin = pin;
+    onAuthenticated();
+    return;
+  }
+
+  const found = (db.members || []).find(m => m.id === userId && m.pin === pin && m.active !== false);
+  if (found) {
+    current = { ...found };
+    effectiveRole = found.role === 'Director'
+      ? 'Director'
+      : (found.id === db.activeCycle.currentLeadId ? 'TeamLead' : found.role);
     currentPin = pin;
     onAuthenticated();
   } else {
@@ -378,8 +366,8 @@ function handleSecretTap() {
   adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2200);
   if (adminTapCount >= 5) {
     adminTapCount = 0;
-    const p = prompt('Admin PIN:');
-    if (p !== null) attemptLogin('ADM-HIDDEN', p.trim());
+    const p = prompt('Enter Admin PIN:');
+    if (p !== null) attemptLogin(ADMIN_USER.id, p.trim());
   }
 }
 
@@ -521,7 +509,7 @@ function dashboardPage() {
   const upcoming = ts.filter(t => t.workflowStage !== 'Approved / Completed')
     .sort((a, b) => (a.due || a.date || '').localeCompare(b.due || b.date || '')).slice(0, 6);
 
-  const leadMember = db.roster.find(m => m.id === db.activeCycle.currentLeadId) || { name: '—', role: 'Team Lead' };
+  const leadMember = db.members.find(m => m.id === db.activeCycle.currentLeadId) || { name: '—', role: 'Team Lead' };
 
   return head(
     `Welcome, ${esc(current.name)}`,
@@ -618,7 +606,7 @@ function tasksPage() {
 }
 
 function openTaskModal() {
-  const memberOpts = db.roster.filter(m => m.active !== false && m.role !== 'Admin')
+  const memberOpts = db.members.filter(m => m.active !== false && m.role !== 'Admin')
     .map(m => `<option value="${esc(m.id)}" ${m.id === current.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
   document.getElementById('modalTitle').textContent = 'Create / Assign Task';
   document.getElementById('modalBody').innerHTML = `
@@ -741,7 +729,7 @@ function simpleCollectionPage(prop, title, sub, fields, cloudCol) {
 }
 
 function openGenericModal(prop, title, cloudCol, fields) {
-  const memberOpts = `<option value="">Select</option>` + db.roster.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+  const memberOpts = `<option value="">Select</option>` + db.members.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
   const htmlFields = fields.map(([k, lbl, kind, req]) => {
     let inp = '';
     if (kind === 'textarea') inp = `<textarea name="${k}" rows="3"></textarea>`;
@@ -879,7 +867,7 @@ function reportsPage() {
 }
 
 function adminPage() {
-  const leadCandidates = db.roster.filter(m => m.role === 'Team Member' || m.role === 'Secretary');
+  const leadCandidates = db.members.filter(m => m.role === 'Team Member' || m.role === 'Secretary');
   return head('Admin Control', 'Manage Team Lead rotation, members, roles & PINs', `<button class="btn gold" onclick="openCloudModal()">Drive Sync URL</button>`) + `
     <section class="panel">
       <h3>1. Assign 15-Day Team Lead</h3>
@@ -890,18 +878,18 @@ function adminPage() {
       <button class="btn" onclick="saveAdminLead()">Update Team Lead</button>
     </section>
     <section class="panel">
-      <h3>2. Add / Update Member & PIN</h3>
+      <h3>2. Members, Roles & PINs</h3>
       <div class="form-grid">
         <div class="field"><label>Member ID</label><input id="admMemId" placeholder="SDD-06"></div>
         <div class="field"><label>Full Name</label><input id="admMemName" placeholder="Name & Designation"></div>
         <div class="field"><label>Role</label><select id="admMemRole"><option>Team Member</option><option>Secretary</option><option>Director</option></select></div>
-        <div class="field"><label>New PIN (optional on edit)</label><input id="admMemPin" placeholder="4-digit PIN"></div>
+        <div class="field"><label>PIN</label><input id="admMemPin" placeholder="4-digit PIN"></div>
       </div>
       <button class="btn gold" onclick="saveAdminMember()">Save Member</button>
       <div class="table-wrap" style="margin-top:14px">
         <table>
-          <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Lead</th></tr></thead>
-          <tbody>${db.roster.map(m => `<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td>${m.id === db.activeCycle.currentLeadId ? '<b>Current Lead</b>' : '—'}</td></tr>`).join('')}</tbody>
+          <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>PIN</th><th>Lead</th></tr></thead>
+          <tbody>${db.members.map(m => `<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td>${esc(m.pin || '—')}</td><td>${m.id === db.activeCycle.currentLeadId ? '<b>Current Lead</b>' : '—'}</td></tr>`).join('')}</tbody>
         </table>
       </div>
     </section>
@@ -918,6 +906,7 @@ async function saveAdminLead() {
     currentLeadId: leadId
   };
   save();
+  initLogin();
   await apiPost({ action: 'setLead', record: { currentLeadId: leadId, startDate } });
   toast('Team Lead updated');
   render();
@@ -929,11 +918,13 @@ async function saveAdminMember() {
   const role = document.getElementById('admMemRole').value;
   const newPin = document.getElementById('admMemPin').value.trim();
   if (!id || !name) return toast('Enter ID and Name');
-  const idx = db.roster.findIndex(m => m.id === id);
-  const item = { id, name, role, active: true };
-  if (idx >= 0) db.roster[idx] = item;
-  else db.roster.push(item);
+  const idx = db.members.findIndex(m => m.id === id);
+  const existingPin = idx >= 0 ? db.members[idx].pin : '1234';
+  const item = { id, name, role, pin: newPin || existingPin, active: true };
+  if (idx >= 0) db.members[idx] = item;
+  else db.members.push(item);
   save();
+  initLogin();
   await apiPost({ action: 'upsertMember', record: { id, name, role, newPin } });
   toast('Member saved');
   document.getElementById('admMemId').value = '';
@@ -961,7 +952,6 @@ async function saveCloudUrl() {
   if (db.scriptUrl) {
     const data = await apiGetBootstrap(current ? current.id : '', currentPin || '');
     if (data && data.ok) {
-      if (data.roster) db.roster = data.roster;
       if (data.activeCycle) db.activeCycle = data.activeCycle;
       save();
       toast('Synced with Cloud Backend');
