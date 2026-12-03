@@ -38,8 +38,9 @@ button{cursor:pointer}
 .top-brand{display:flex;align-items:center;gap:12px;font-weight:800;cursor:pointer;user-select:none}
 .top-brand:hover span{text-decoration:underline;text-underline-offset:4px}
 .mini-logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;border:2px solid var(--gold)}
-.top-user{display:flex;align-items:center;gap:10px;font-size:13px}
+.top-user{display:flex;align-items:center;gap:10px;font-size:13px;flex-wrap:wrap}
 .notif-pill{background:#1b3e76;border:1px solid #3560a3;color:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
+.sync-pill{background:#153668;border:1px solid #2e5694;color:#dce8fa;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:650}
 .layout{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 68px)}
 .sidebar{background:#fff;border-right:1px solid var(--line);padding:18px 12px}
 .nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#9aa6b8;font-weight:800;padding:12px}
@@ -62,43 +63,32 @@ button{cursor:pointer}
 .panel{padding:18px;margin-bottom:16px}
 .panel h3{margin:0 0 14px;color:var(--navy);font-size:16px}
 .grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
 .table-wrap{overflow:auto}
 table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
 th{text-align:left;color:#75829a;font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:#f7f9fc}
 th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 td{color:#35445b}
-
-/* افقی سائیڈ سکرول بار برائے Start Date, Start Time, End Date, End Time */
 .dt-scroll{
-  display:flex;
-  flex-direction:row;
-  align-items:center;
-  gap:8px;
-  overflow-x:auto;
-  white-space:nowrap;
-  max-width:100%;
-  padding:8px 10px;
-  margin-top:8px;
-  background:#f7f9fc;
-  border:1px solid var(--line);
-  border-radius:10px;
-  -webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:row;align-items:center;gap:8px;
+  overflow-x:auto;white-space:nowrap;max-width:100%;
+  padding:8px 10px;margin-top:8px;background:#f7f9fc;
+  border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch
 }
 .dt-chip{
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
-  font-size:12px;
-  color:#2b3b52;
-  background:#fff;
-  border:1px solid #dce4f0;
-  border-radius:8px;
-  padding:4px 9px;
-  flex:0 0 auto;
+  display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#2b3b52;
+  background:#fff;border:1px solid #dce4f0;border-radius:8px;padding:4px 9px;flex:0 0 auto
 }
 .dt-chip b{color:var(--navy)}
 .dt-sep{color:#9aa6b8;font-weight:700;flex:0 0 auto}
-
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal-day{border:1px solid var(--line);border-radius:12px;padding:8px;min-height:115px;background:#fafcff}
+.cal-day.today{border-color:var(--navy);background:#eef4ff}
+.cal-day-num{font-weight:800;font-size:12px;color:var(--navy);margin-bottom:6px;display:flex;justify-content:space-between}
+.cal-ev{font-size:11px;padding:3px 6px;border-radius:6px;margin-bottom:4px;background:#edf3fb;color:var(--navy);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-ev.leave{background:#fff0f0;color:#b33a3a}
+.cal-ev.meeting{background:#e7f6ef;color:#14734e}
+.cal-ev.task{background:#fff5dc;color:#986b00}
 .status{display:inline-block;padding:5px 8px;border-radius:30px;font-size:11px;font-weight:750;background:#edf2f8;color:#50617a}
 .status.Completed,.status.Active,.status.Active_Now,.status.Approved,.status.Approved___Completed{background:#e7f6ef;color:#14734e}
 .status.Pending,.status.Planned,.status.Upcoming,.status.In_Progress,.status.Under_Review,.status.Task_Assigned{background:#fff5dc;color:#986b00}
@@ -111,7 +101,7 @@ td{color:#35445b}
 .progress{height:7px;background:#edf1f6;border-radius:8px;overflow:hidden;margin-top:10px}
 .progress i{display:block;height:100%;background:var(--gold)}
 .modal{position:fixed;inset:0;background:#0a183c88;z-index:10;display:grid;place-items:center;padding:18px}
-.modal-box{background:#fff;border-radius:16px;width:min(640px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 60px #0004}
+.modal-box{background:#fff;border-radius:16px;width:min(680px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 60px #0004}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .modal-head h3{margin:0;color:var(--navy)}
 .close{border:0;background:#edf2f8;border-radius:8px;padding:6px 10px}
@@ -131,6 +121,7 @@ td{color:#35445b}
   .main{padding:18px}
   .grid2{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(2,1fr)}
+  .cal-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:560px){
   .topbar{padding:0 12px}
@@ -144,6 +135,11 @@ td{color:#35445b}
   .form-grid{grid-template-columns:1fr}
   .form-grid .wide{grid-column:auto}
   .top-brand span{font-size:13px}
+}
+@media print{
+  .topbar,.sidebar,.actions,.modal,.toast,.footer-note,.no-print{display:none!important}
+  .layout{display:block}
+  .main{padding:0}
 }
 </style>
 </head>
@@ -166,7 +162,7 @@ td{color:#35445b}
       </div>
       <button class="btn" type="submit">Sign in / لاگ اِن</button>
     </form>
-    <p class="hint">Select your name and enter your PIN. (Hidden Admin access: tap EPD emblem/title 5 times).</p>
+    <p class="hint">Select your account and enter your PIN.</p>
   </div>
 </div>
 
@@ -177,6 +173,7 @@ td{color:#35445b}
       <span>EPD Office Management System</span>
     </div>
     <div class="top-user">
+      <span id="syncStatusPill" class="sync-pill">Auto Sync: Ready</span>
       <span id="cycleBadge" class="role-chip" style="opacity:.85;font-size:12px;"></span>
       <span id="userLabel" class="role-chip"></span>
       <button class="notif-pill" onclick="openNotificationsModal()">🔔 <span id="notifCount">0</span></button>
@@ -189,7 +186,7 @@ td{color:#35445b}
     <main class="main" id="main"></main>
   </div>
 
-  <div class="footer-note">EPD Office Management System · Auto Cloud Sync</div>
+  <div class="footer-note">EPD Office Management System · Auto Save & Auto Sync (PKT)</div>
 </div>
 
 <div id="modal" class="modal hidden">
@@ -204,9 +201,10 @@ td{color:#35445b}
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbw5L4EFa5DU-piubxng_YO28mnl7iyNl8wUJXX9nMy6mveWTP5bCuKRhQ6R89XBWH8z/exec';
+const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwVG-j7t7RwSug441Na7MFRk4xVTL9S-wdD8myH0HD3rJYkaqCDMge7Dd1ZTSRDgegQEg/exec';
+const PKT_TZ = 'Asia/Karachi';
+const KEY = 'epd_office_system_v13';
 
-const KEY = 'epd_office_system_v11';
 const WORKFLOW_STAGES = [
   'Task Assigned',
   'In Progress',
@@ -215,43 +213,87 @@ const WORKFLOW_STAGES = [
   'Approved / Completed'
 ];
 
+const APPROVAL_STAGES = ['Approved / Completed'];
+
 const EPD_MEMBERS = [
-  { id: 'DIR-01', name: 'Director EPD', role: 'Director', pin: '1001', active: true },
-  { id: 'SDD-01', name: 'Mahmood Masood Qadri (SDD EPD)', role: 'Team Member', pin: '2001', active: true },
-  { id: 'SDD-02', name: 'Muhammad Sarfraz Qadri (SDD EPD)', role: 'Team Member', pin: '2002', active: true },
-  { id: 'SDD-03', name: 'Hassan Mehmood Jamati (SDD EPD)', role: 'Team Member', pin: '2003', active: true },
-  { id: 'SDD-04', name: 'Ahmad Waheed Qadri (SDD EPD)', role: 'Team Member', pin: '2004', active: true },
-  { id: 'SDD-05', name: 'Ata ul Mustafa Qadri (SDD EPD)', role: 'Team Member', pin: '2005', active: true },
-  { id: 'OS-01', name: 'Ali Hassan Qadri (OS)', role: 'Secretary', pin: '3001', active: true }
+  { id: 'DIR-01', name: 'Director EPD', role: 'Director', active: true },
+  { id: 'SDD-01', name: 'Mahmood Masood Qadri (SDD EPD)', role: 'Team Member', active: true },
+  { id: 'SDD-02', name: 'Muhammad Sarfraz Qadri (SDD EPD)', role: 'Team Member', active: true },
+  { id: 'SDD-03', name: 'Hassan Mehmood Jamati (SDD EPD)', role: 'Team Member', active: true },
+  { id: 'SDD-04', name: 'Ahmad Waheed Qadri (SDD EPD)', role: 'Team Member', active: true },
+  { id: 'SDD-05', name: 'Ata ul Mustafa Qadri (SDD EPD)', role: 'Team Member', active: true },
+  { id: 'OS-01', name: 'Ali Hassan Qadri (OS)', role: 'Secretary', active: true }
 ];
 
-const ADMIN_USER = { id: 'ADM-HIDDEN', name: 'System Admin', role: 'Admin', pin: '9999', active: true };
+const ADMIN_USER = { id: 'ADM-HIDDEN', name: 'System Admin', role: 'Admin', active: true };
 
-function dateToday() { return new Date().toISOString().slice(0, 10); }
-function addDaysStr(baseStr, days) {
-  const d = new Date((baseStr || dateToday()) + 'T00:00:00');
-  d.setDate(d.getDate() + Number(days || 0));
-  return d.toISOString().slice(0, 10);
+// پاکستانی وقت (PKT) میں موجودہ تاریخ YYYY-MM-DD
+function dateToday() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: PKT_TZ, year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date());
+  const y = parts.find(p => p.type === 'year').value;
+  const m = parts.find(p => p.type === 'month').value;
+  const d = parts.find(p => p.type === 'day').value;
+  return `${y}-${m}-${d}`;
 }
 
-// تاریخ سے 00:00:00 اور GMT/Standard Time ہٹا کر صاف تاریخ نکالنے والا فنکشن
+function nowPKTString() {
+  return new Intl.DateTimeFormat('en-PK', {
+    timeZone: PKT_TZ, dateStyle: 'medium', timeStyle: 'short'
+  }).format(new Date()) + ' PKT';
+}
+
+function addDaysStr(baseStr, days) {
+  const safeBase = /^\d{4}-\d{2}-\d{2}$/.test(String(baseStr || '')) ? baseStr : dateToday();
+  const [y, m, d] = safeBase.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + Number(days || 0)));
+  return dt.toISOString().slice(0, 10);
+}
+
+function toIsoDatePKT(val) {
+  if (!val) return '';
+  const s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const cleaned = s.replace(/\s*\d{1,2}:\d{2}(:\d{2})?.*$/i, '').replace(/\s*(GMT|UTC|[+-]\d{4}).*$/i, '').trim();
+  const parsed = new Date(cleaned);
+  if (!isNaN(parsed.getTime())) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: PKT_TZ, year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(parsed);
+    return `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
+  }
+  return '';
+}
+
+function validateDateRange(startDate, endDate) {
+  const s = toIsoDatePKT(startDate);
+  const e = toIsoDatePKT(endDate || startDate);
+  if (s && e && e < s) {
+    return 'End Date cannot be earlier than Start Date (آخری تاریخ ابتدائی تاریخ سے پہلے نہیں ہو سکتی)';
+  }
+  return '';
+}
+
 function formatCleanDate(val) {
   if (!val) return '—';
   let s = String(val).trim();
   s = s.replace(/\s*\d{1,2}:\d{2}(:\d{2})?.*$/i, '').trim();
   s = s.replace(/\s*(GMT|UTC|[+-]\d{4}).*$/i, '').trim();
-  const parsed = new Date(s + (s.length === 10 && s.includes('-') ? 'T00:00:00' : ''));
+  const parsed = new Date(s + (/^\d{4}-\d{2}-\d{2}$/.test(s) ? 'T12:00:00+05:00' : ''));
   if (!isNaN(parsed.getTime())) {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const dd = String(parsed.getDate()).padStart(2, '0');
-    const mmm = months[parsed.getMonth()];
-    const yyyy = parsed.getFullYear();
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: PKT_TZ, day: '2-digit', month: 'short', year: 'numeric'
+    }).formatToParts(parsed);
+    const dd = parts.find(p => p.type === 'day').value;
+    const mmm = parts.find(p => p.type === 'month').value || months[parsed.getMonth()];
+    const yyyy = parts.find(p => p.type === 'year').value;
     return `${mmm} ${dd}, ${yyyy}`;
   }
   return s || '—';
 }
 
-// وقت کو صرف گھنٹہ، منٹ اور AM/PM میں دکھانے والا فنکشن
 function formatTimeAMPM(t) {
   if (!t) return '09:00 AM';
   const raw = String(t).trim();
@@ -264,7 +306,7 @@ function formatTimeAMPM(t) {
   }
   const h24Match = raw.match(/(\d{1,2}):(\d{2})/);
   if (h24Match) {
-    let hour24 = parseInt(h24Match[1], 10);
+    const hour24 = parseInt(h24Match[1], 10);
     const min = h24Match[2];
     const period = hour24 >= 12 ? 'PM' : 'AM';
     let hour12 = hour24 % 12;
@@ -291,13 +333,14 @@ function toInputTime24(t) {
   return '09:00';
 }
 
+// ہر صارف کے لیے خودکار طور پر مقرر شدہ کلاؤڈ لنک
 function getSyncUrl() {
-  const saved = (db && db.scriptUrl || '').trim();
-  return saved || DEFAULT_SYNC_URL;
+  return DEFAULT_SYNC_URL;
 }
 
 const seed = {
   scriptUrl: DEFAULT_SYNC_URL,
+  lastSyncAt: '',
   members: structuredClone(EPD_MEMBERS),
   activeCycle: {
     id: 'cycle-1',
@@ -306,7 +349,8 @@ const seed = {
     endDate: addDaysStr(dateToday(), 14),
     currentLeadId: 'SDD-03',
     pendingLeadId: '',
-    pendingLeadEffectiveDate: ''
+    pendingLeadEffectiveDate: '',
+    updatedAt: Date.now()
   },
   tasks: [],
   schedules: [],
@@ -318,23 +362,31 @@ const seed = {
   planner: [],
   comments: [],
   notifications: [],
-  logs: []
+  logs: [],
+  backups: [],
+  retryQueue: []
 };
 
 let db = load(), current = null, effectiveRole = 'Guest', currentPin = '', page = 'dashboard';
 let adminTapCount = 0, adminTapTimer = null, autoSyncTimer = null, isSyncingNow = false;
+let searchQuery = '', filterMember = '', filterStatus = '', filterMonth = '';
 
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (!raw) return structuredClone(seed);
-    const hasMembers = Array.isArray(raw.members) && raw.members.some(m => m.id === 'SDD-03');
+    const cleanMembers = (Array.isArray(raw.members) && raw.members.length ? raw.members : EPD_MEMBERS).map(m => {
+      const copy = { ...m };
+      delete copy.pin;
+      return copy;
+    });
     return {
       ...structuredClone(seed),
       ...raw,
-      scriptUrl: (raw.scriptUrl || '').trim() || DEFAULT_SYNC_URL,
-      members: hasMembers ? raw.members : structuredClone(EPD_MEMBERS),
-      activeCycle: { ...structuredClone(seed.activeCycle), ...(raw.activeCycle || {}) }
+      scriptUrl: DEFAULT_SYNC_URL,
+      members: cleanMembers,
+      activeCycle: { ...structuredClone(seed.activeCycle), ...(raw.activeCycle || {}) },
+      retryQueue: Array.isArray(raw.retryQueue) ? raw.retryQueue : []
     };
   } catch (e) {
     return structuredClone(seed);
@@ -342,7 +394,10 @@ function load() {
 }
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+  try {
+    db.scriptUrl = DEFAULT_SYNC_URL;
+    localStorage.setItem(KEY, JSON.stringify(db));
+  } catch (e) {}
 }
 
 function uid(prefix = 'x') {
@@ -362,12 +417,47 @@ function memberName(mid) {
   return m ? m.name : (mid || '—');
 }
 
+function canApproveStage(stage) {
+  if (!APPROVAL_STAGES.includes(stage)) return true;
+  return ['Director', 'TeamLead', 'Admin'].includes(effectiveRole);
+}
+
+function canModifyRecord(ownerId, assignedTo) {
+  if (['Director', 'TeamLead', 'Admin'].includes(effectiveRole)) return true;
+  return String(ownerId) === String(current.id) || String(assignedTo) === String(current.id);
+}
+
+function setSyncBadge(text) {
+  const el = document.getElementById('syncStatusPill');
+  if (el) el.textContent = text;
+}
+
 function toast(s) {
   const t = document.getElementById('toast');
   t.textContent = s;
   t.classList.remove('hidden');
   clearTimeout(t._tm);
-  t._tm = setTimeout(() => t.classList.add('hidden'), 2600);
+  t._tm = setTimeout(() => t.classList.add('hidden'), 2800);
+}
+
+function recordAudit(actionType, entityType, entityId, details) {
+  const entry = {
+    id: uid('AUD'),
+    actorId: current ? current.id : 'SYSTEM',
+    actorName: current ? current.name : 'System',
+    role: effectiveRole,
+    actionType,
+    entityType,
+    entityId,
+    details,
+    timestamp: nowPKTString(),
+    updatedAt: Date.now()
+  };
+  db.logs = db.logs || [];
+  db.logs.unshift(entry);
+  if (db.logs.length > 500) db.logs.length = 500;
+  save();
+  return entry;
 }
 
 function pushAlert(targetUserId, title, body) {
@@ -376,8 +466,9 @@ function pushAlert(targetUserId, title, body) {
     to: targetUserId,
     title,
     body,
-    createdAt: new Date().toLocaleString(),
-    read: false
+    createdAt: nowPKTString(),
+    read: false,
+    updatedAt: Date.now()
   };
   db.notifications = db.notifications || [];
   db.notifications.unshift(n);
@@ -386,12 +477,15 @@ function pushAlert(targetUserId, title, body) {
     updateNotifBadge();
     toast(`${title}: ${body}`);
   }
+  return n;
 }
 
 function notifyAllMembers(title, body, excludeUserId = '') {
+  const created = [];
   (db.members || [])
     .filter(m => m.active !== false && m.role !== 'Admin' && m.id !== excludeUserId)
-    .forEach(m => pushAlert(m.id, title, body));
+    .forEach(m => created.push(pushAlert(m.id, title, body)));
+  return created;
 }
 
 function updateNotifBadge() {
@@ -401,149 +495,263 @@ function updateNotifBadge() {
   if (el) el.textContent = String(unread);
 }
 
+function runAutomatedReminders() {
+  if (!current) return;
+  const today = dateToday();
+  const tomorrow = addDaysStr(today, 1);
+
+  (db.tasks || []).forEach(t => {
+    const due = toIsoDatePKT(t.endDate || t.due || t.date);
+    const mine = String(t.ownerId) === String(current.id) || String(t.assignedTo) === String(current.id);
+    if (mine && t.workflowStage !== 'Approved / Completed' && (due === today || due === tomorrow)) {
+      const key = `REM_TSK_${t.id}_${due}_${current.id}`;
+      if (!(db.notifications || []).some(n => n.reminderKey === key)) {
+        db.notifications.unshift({
+          id: uid('NTF'), reminderKey: key, to: current.id,
+          title: 'Task Deadline Reminder',
+          body: `"${t.title}" is due on ${formatCleanDate(due)}`,
+          createdAt: nowPKTString(), read: false, updatedAt: Date.now()
+        });
+      }
+    }
+  });
+
+  (db.followups || []).forEach(f => {
+    const fDate = toIsoDatePKT(f.date);
+    if (fDate && fDate <= today && (f.status || 'Pending') !== 'Completed') {
+      const key = `REM_FUP_${f.id}_${today}_${current.id}`;
+      if (!(db.notifications || []).some(n => n.reminderKey === key)) {
+        db.notifications.unshift({
+          id: uid('NTF'), reminderKey: key, to: f.ownerId || current.id,
+          title: 'Follow-up Due / Overdue',
+          body: `Follow-up: "${f.title || f.subject}" (${formatCleanDate(fDate)})`,
+          createdAt: nowPKTString(), read: false, updatedAt: Date.now()
+        });
+      }
+    }
+  });
+
+  save();
+  updateNotifBadge();
+}
+
 function openNotificationsModal() {
+  runAutomatedReminders();
   const mine = (db.notifications || []).filter(n => n.to === current.id);
   mine.forEach(n => { n.read = true; });
   save();
   updateNotifBadge();
 
-  document.getElementById('modalTitle').textContent = 'Notifications & Alerts';
+  document.getElementById('modalTitle').textContent = 'Notifications & Reminders';
   document.getElementById('modalBody').innerHTML = mine.length
     ? `<div class="quick-list">${mine.map(n => `
         <div class="quick-item">
           <div><b>${esc(n.title)}</b><small>${esc(n.body)} · ${esc(n.createdAt)}</small></div>
         </div>
       `).join('')}</div>`
-    : '<div class="empty">No notifications yet.</div>';
+    : '<div class="empty">No notifications or reminders.</div>';
   document.getElementById('modal').classList.remove('hidden');
 }
 
-function mergeById(localArr = [], cloudArr = []) {
+function mergeByIdConflictSafe(localArr = [], cloudArr = []) {
   const map = new Map();
-  (localArr || []).forEach(x => { if (x && x.id) map.set(String(x.id), x); });
-  (cloudArr || []).forEach(x => { if (x && x.id) map.set(String(x.id), { ...(map.get(String(x.id)) || {}), ...x }); });
-  return Array.from(map.values());
-}
-
-function getDataSignature() {
-  return JSON.stringify({
-    c: db.activeCycle,
-    s: db.schedules,
-    t: db.tasks,
-    cm: db.comments,
-    p: db.projects,
-    m: db.meetings,
-    l: db.documents,
-    f: db.followups,
-    lv: db.leaves
+  (localArr || []).forEach(x => {
+    if (x && x.id) map.set(String(x.id), { ...x, updatedAt: Number(x.updatedAt || 0) });
   });
+  (cloudArr || []).forEach(c => {
+    if (!c || !c.id) return;
+    const id = String(c.id);
+    const local = map.get(id);
+    if (!local) {
+      map.set(id, { ...c, updatedAt: Number(c.updatedAt || 0) });
+      return;
+    }
+    const cTime = Number(c.updatedAt || 0);
+    const lTime = Number(local.updatedAt || 0);
+    if (lTime > cTime && local._pendingSync) {
+      map.set(id, local);
+    } else if (cTime >= lTime) {
+      map.set(id, { ...local, ...c, updatedAt: cTime, _pendingSync: false });
+    } else {
+      map.set(id, { ...c, ...local, updatedAt: lTime });
+    }
+  });
+  return Array.from(map.values());
 }
 
 function applyCloudData(data) {
   if (!data || !data.ok) return false;
-  const before = getDataSignature();
-  if (data.activeCycle && data.activeCycle.currentLeadId) {
-    db.activeCycle = {
-      ...db.activeCycle,
-      cycleNumber: Number(data.activeCycle.cycleNumber || db.activeCycle.cycleNumber || 1),
-      startDate: data.activeCycle.startDate || db.activeCycle.startDate,
-      endDate: data.activeCycle.endDate || db.activeCycle.endDate,
-      currentLeadId: data.activeCycle.currentLeadId,
-      pendingLeadId: data.activeCycle.pendingLeadId || '',
-      pendingLeadEffectiveDate: data.activeCycle.pendingLeadEffectiveDate || ''
-    };
+  if (Array.isArray(data.members) && data.members.length) {
+    db.members = data.members.map(m => {
+      const copy = { ...m };
+      delete copy.pin;
+      return copy;
+    });
   }
-  if (Array.isArray(data.schedules)) db.schedules = mergeById(db.schedules, data.schedules);
-  if (Array.isArray(data.tasks)) db.tasks = mergeById(db.tasks, data.tasks);
-  if (Array.isArray(data.comments)) db.comments = mergeById(db.comments, data.comments);
-  if (Array.isArray(data.projects)) db.projects = mergeById(db.projects, data.projects);
-  if (Array.isArray(data.meetings)) db.meetings = mergeById(db.meetings, data.meetings);
-  if (Array.isArray(data.letters)) db.documents = mergeById(db.documents, data.letters);
-  if (Array.isArray(data.followUps)) db.followups = mergeById(db.followups, data.followUps);
-  if (Array.isArray(data.leaves)) db.leaves = mergeById(db.leaves, data.leaves);
+  if (data.activeCycle && data.activeCycle.currentLeadId) {
+    const cloudCycleTime = Number(data.activeCycle.updatedAt || 0);
+    const localCycleTime = Number((db.activeCycle && db.activeCycle.updatedAt) || 0);
+    if (!db.activeCycle._pendingSync || cloudCycleTime >= localCycleTime) {
+      db.activeCycle = {
+        ...db.activeCycle,
+        cycleNumber: Number(data.activeCycle.cycleNumber || db.activeCycle.cycleNumber || 1),
+        startDate: toIsoDatePKT(data.activeCycle.startDate) || db.activeCycle.startDate,
+        endDate: toIsoDatePKT(data.activeCycle.endDate) || db.activeCycle.endDate,
+        currentLeadId: data.activeCycle.currentLeadId,
+        pendingLeadId: data.activeCycle.pendingLeadId || '',
+        pendingLeadEffectiveDate: toIsoDatePKT(data.activeCycle.pendingLeadEffectiveDate) || '',
+        updatedAt: cloudCycleTime || localCycleTime,
+        _pendingSync: false
+      };
+    }
+  }
+  if (Array.isArray(data.schedules)) db.schedules = mergeByIdConflictSafe(db.schedules, data.schedules);
+  if (Array.isArray(data.tasks)) db.tasks = mergeByIdConflictSafe(db.tasks, data.tasks);
+  if (Array.isArray(data.comments)) db.comments = mergeByIdConflictSafe(db.comments, data.comments);
+  if (Array.isArray(data.projects)) db.projects = mergeByIdConflictSafe(db.projects, data.projects);
+  if (Array.isArray(data.meetings)) db.meetings = mergeByIdConflictSafe(db.meetings, data.meetings);
+  if (Array.isArray(data.letters)) db.documents = mergeByIdConflictSafe(db.documents, data.letters);
+  if (Array.isArray(data.followUps)) db.followups = mergeByIdConflictSafe(db.followups, data.followUps);
+  if (Array.isArray(data.leaves)) db.leaves = mergeByIdConflictSafe(db.leaves, data.leaves);
+  if (Array.isArray(data.planner)) db.planner = mergeByIdConflictSafe(db.planner, data.planner);
+  if (Array.isArray(data.notifications)) db.notifications = mergeByIdConflictSafe(db.notifications, data.notifications);
+  if (Array.isArray(data.logs)) db.logs = mergeByIdConflictSafe(db.logs, data.logs);
+  if (Array.isArray(data.backups)) db.backups = data.backups;
+
+  db.lastSyncAt = nowPKTString();
   save();
-  return getDataSignature() !== before;
+  runAutomatedReminders();
+  return true;
 }
 
 function evaluateScheduledLeadTransitions() {
   const c = db.activeCycle;
   const today = dateToday();
-  let changed = false;
-
-  if (c.pendingLeadId && c.pendingLeadEffectiveDate && today >= c.pendingLeadEffectiveDate) {
-    c.cycleNumber = (c.cycleNumber || 1) + 1;
+  if (c.pendingLeadId && c.pendingLeadEffectiveDate && today >= toIsoDatePKT(c.pendingLeadEffectiveDate)) {
+    c.cycleNumber = (Number(c.cycleNumber) || 1) + 1;
     c.currentLeadId = c.pendingLeadId;
-    c.startDate = c.pendingLeadEffectiveDate;
+    c.startDate = toIsoDatePKT(c.pendingLeadEffectiveDate);
     c.endDate = addDaysStr(c.startDate, 14);
     c.pendingLeadId = '';
     c.pendingLeadEffectiveDate = '';
-    changed = true;
+    c.updatedAt = Date.now();
+    save();
   }
-
-  if (changed) save();
 }
 
 function getCycleDay() {
-  const start = new Date((db.activeCycle.startDate || dateToday()) + 'T00:00:00');
-  const now = new Date(dateToday() + 'T00:00:00');
-  return Math.max(1, Math.floor((now - start) / 86400000) + 1);
+  const s = toIsoDatePKT(db.activeCycle.startDate) || dateToday();
+  const [sy, sm, sd] = s.split('-').map(Number);
+  const [ty, tm, td] = dateToday().split('-').map(Number);
+  const startUtc = Date.UTC(sy, sm - 1, sd);
+  const nowUtc = Date.UTC(ty, tm - 1, td);
+  return Math.max(1, Math.floor((nowUtc - startUtc) / 86400000) + 1);
 }
 
 async function apiGetBootstrap() {
   const urlBase = getSyncUrl();
-  if (!urlBase) return null;
   const sep = urlBase.includes('?') ? '&' : '?';
-  const url = `${urlBase}${sep}action=bootstrap&_t=${Date.now()}`;
-  const res = await fetch(url, { cache: 'no-store' });
+  const res = await fetch(`${urlBase}${sep}action=bootstrap&_t=${Date.now()}`, { cache: 'no-store' });
   return await res.json();
 }
 
-async function apiPost(payload) {
-  const urlBase = getSyncUrl();
-  if (!urlBase) return { ok: false, offline: true };
-  try {
-    const res = await fetch(urlBase, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
-    return await res.json();
-  } catch (e) {
-    return { ok: false, error: e.message };
-  }
+function queueFailedPayload(payload) {
+  db.retryQueue = db.retryQueue || [];
+  db.retryQueue.push({ ...payload, queuedAt: Date.now() });
+  if (db.retryQueue.length > 100) db.retryQueue = db.retryQueue.slice(-100);
+  save();
 }
 
-async function backgroundAutoSync(forceRender = false) {
-  if (isSyncingNow || !getSyncUrl()) return;
-  const activeTag = document.activeElement ? document.activeElement.tagName : '';
-  if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
-  isSyncingNow = true;
-  try {
-    const data = await apiGetBootstrap();
-    const changed = applyCloudData(data);
-    if (current && (changed || forceRender)) {
-      document.getElementById('cycleBadge').textContent = `Cycle #${db.activeCycle.cycleNumber} · Day ${getCycleDay()}/15`;
-      render();
-    }
-  } catch (e) {
-  } finally {
-    isSyncingNow = false;
+async function flushRetryQueue() {
+  if (!current || !currentPin || !(db.retryQueue || []).length) return;
+  const pending = [...db.retryQueue];
+  const remaining = [];
+  for (const item of pending) {
+    const clean = { ...item };
+    delete clean.queuedAt;
+    const res = await apiPostVerified(clean, 1, false);
+    if (!res || !res.ok) remaining.push(item);
   }
+  db.retryQueue = remaining;
+  save();
+}
+
+async function apiPostVerified(payload, retries = 2, enqueueOnFail = true) {
+  const urlBase = getSyncUrl();
+  isSyncingNow = true;
+  setSyncBadge('Auto Syncing...');
+
+  const enriched = {
+    ...payload,
+    auth: {
+      userId: current ? current.id : '',
+      pin: currentPin || '',
+      role: effectiveRole
+    }
+  };
+
+  let lastErr = 'Network error';
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(urlBase, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(enriched)
+      });
+      const json = await res.json();
+      if (json && json.ok) {
+        isSyncingNow = false;
+        db.lastSyncAt = nowPKTString();
+        save();
+        setSyncBadge(`Auto Synced · ${db.lastSyncAt}`);
+        return json;
+      }
+      lastErr = (json && json.error) || 'Server rejected request';
+    } catch (e) {
+      lastErr = e.message || 'Connection failed';
+    }
+    if (attempt < retries) {
+      setSyncBadge(`Retry ${attempt + 1}/${retries}...`);
+      await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
+    }
+  }
+  isSyncingNow = false;
+  if (enqueueOnFail && payload.action !== 'login') queueFailedPayload(payload);
+  setSyncBadge('Queued for Auto Retry');
+  return { ok: false, error: lastErr };
+}
+
+function clearPendingFlag(collectionProp, id) {
+  const arr = db[collectionProp];
+  if (!Array.isArray(arr)) return;
+  const item = arr.find(x => String(x.id) === String(id));
+  if (item) delete item._pendingSync;
+  save();
 }
 
 function startAutoSyncLoop() {
   clearInterval(autoSyncTimer);
-  backgroundAutoSync(true);
-  autoSyncTimer = setInterval(() => backgroundAutoSync(false), 15000);
+  autoSyncTimer = setInterval(async () => {
+    if (!current || isSyncingNow) return;
+    if ((db.retryQueue || []).length) {
+      await flushRetryQueue();
+    }
+    const modalOpen = !document.getElementById('modal').classList.contains('hidden');
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+    if (modalOpen || ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
+
+    try {
+      const data = await apiGetBootstrap();
+      if (data && data.ok) {
+        applyCloudData(data);
+        updateNotifBadge();
+        const badge = document.getElementById('cycleBadge');
+        if (badge) badge.textContent = `Cycle #${db.activeCycle.cycleNumber} · Day ${getCycleDay()}/15`;
+        setSyncBadge(`Auto Synced · ${db.lastSyncAt}`);
+      }
+    } catch (e) {}
+  }, 12000);
 }
-
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && current) backgroundAutoSync(true);
-});
-
-window.addEventListener('focus', () => {
-  if (current) backgroundAutoSync(true);
-});
 
 function initLogin() {
   evaluateScheduledLeadTransitions();
@@ -553,38 +761,52 @@ function initLogin() {
     const leadTag = m.id === db.activeCycle.currentLeadId ? ' ★ Team Lead' : '';
     return `<option value="${esc(m.id)}">${esc(m.name)}${leadTag}</option>`;
   }).join('');
+  apiGetBootstrap().then(boot => {
+    if (boot && boot.ok) {
+      applyCloudData(boot);
+      initLogin();
+    }
+  }).catch(() => {});
 }
 
 async function attemptLogin(userId, pin) {
+  if (!pin) {
+    toast('Please enter PIN');
+    return;
+  }
+  setSyncBadge('Verifying...');
+  const authRes = await apiPostVerified({
+    action: 'login',
+    auth: { userId, pin }
+  }, 1, false);
+
+  if (!authRes || !authRes.ok) {
+    toast((authRes && authRes.error) || 'Incorrect credentials or server check failed');
+    return;
+  }
+
+  current = { ...authRes.user };
+  currentPin = pin;
   evaluateScheduledLeadTransitions();
 
-  if (userId === ADMIN_USER.id && pin === ADMIN_USER.pin) {
-    current = { ...ADMIN_USER };
+  if (current.role === 'Admin') {
     effectiveRole = 'Admin';
-    currentPin = pin;
-    try { applyCloudData(await apiGetBootstrap()); } catch (e) {}
-    onAuthenticated();
-    return;
+  } else if (current.role === 'Director') {
+    effectiveRole = 'Director';
+  } else if (current.id === db.activeCycle.currentLeadId) {
+    effectiveRole = 'TeamLead';
+  } else {
+    effectiveRole = current.role || 'Team Member';
   }
-
-  const found = (db.members || []).find(m => m.id === userId && m.pin === pin && m.active !== false);
-  if (!found) {
-    toast('Incorrect member or PIN');
-    return;
-  }
-
-  current = { ...found };
-  currentPin = pin;
 
   try {
-    applyCloudData(await apiGetBootstrap());
+    const boot = await apiGetBootstrap();
+    if (boot && boot.ok) applyCloudData(boot);
   } catch (e) {}
 
-  evaluateScheduledLeadTransitions();
-  effectiveRole = found.role === 'Director'
-    ? 'Director'
-    : (found.id === db.activeCycle.currentLeadId ? 'TeamLead' : found.role);
+  await flushRetryQueue();
   onAuthenticated();
+  startAutoSyncLoop();
 }
 
 function handleSecretTap() {
@@ -602,10 +824,12 @@ function buildSidebar() {
   const nav = document.getElementById('sidebarNav');
   if (effectiveRole === 'Admin') {
     nav.innerHTML = `
-      <div class="nav-label">Full App Control</div>
+      <div class="nav-label">System Control</div>
       <button class="nav-btn active" data-page="admin"><span class="ico">⚙</span> Admin Control</button>
+      <button class="nav-btn" data-page="calendar"><span class="ico">📅</span> Calendar View</button>
       <button class="nav-btn" data-page="team_schedule"><span class="ico">🗓</span> Team Schedule</button>
-      <button class="nav-btn" data-page="reports"><span class="ico">▥</span> Reports & Log</button>
+      <button class="nav-btn" data-page="audit"><span class="ico">🕵</span> Audit Trail</button>
+      <button class="nav-btn" data-page="reports"><span class="ico">▥</span> Reports & Export</button>
     `;
     page = 'admin';
   } else if (effectiveRole === 'Director') {
@@ -613,6 +837,7 @@ function buildSidebar() {
       <div class="nav-label">Director Office</div>
       <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> Director Dashboard</button>
       <button class="nav-btn" data-page="director_controls"><span class="ico">★</span> Director Controls</button>
+      <button class="nav-btn" data-page="calendar"><span class="ico">📅</span> Calendar View</button>
       <button class="nav-btn" data-page="team_schedule"><span class="ico">🗓</span> Team Schedule</button>
       <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> All Office Tasks</button>
       <button class="nav-btn" data-page="projects"><span class="ico">▣</span> Projects</button>
@@ -620,31 +845,37 @@ function buildSidebar() {
       <button class="nav-btn" data-page="documents"><span class="ico">▤</span> Documents</button>
       <button class="nav-btn" data-page="followups"><span class="ico">↻</span> Follow-up</button>
       <button class="nav-btn" data-page="leaves"><span class="ico">◷</span> Leave & Status</button>
-      <button class="nav-btn" data-page="reports"><span class="ico">▥</span> Performance Reports</button>
+      <button class="nav-btn" data-page="planner"><span class="ico">☷</span> Work Planner</button>
+      <button class="nav-btn" data-page="audit"><span class="ico">🕵</span> Audit Trail</button>
+      <button class="nav-btn" data-page="reports"><span class="ico">▥</span> Reports & Export</button>
     `;
     page = 'dashboard';
   } else if (effectiveRole === 'TeamLead') {
     nav.innerHTML = `
       <div class="nav-label">Team Lead</div>
       <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> Lead Dashboard</button>
+      <button class="nav-btn" data-page="calendar"><span class="ico">📅</span> Calendar View</button>
       <button class="nav-btn" data-page="team_schedule"><span class="ico">🗓</span> Team Schedule</button>
-      <button class="nav-btn" data-page="planner"><span class="ico">☷</span> My Working Plan</button>
+      <button class="nav-btn" data-page="planner"><span class="ico">☷</span> Work Planner</button>
       <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> Team Tasks</button>
       <button class="nav-btn" data-page="projects"><span class="ico">▣</span> Projects</button>
       <button class="nav-btn" data-page="meetings"><span class="ico">▦</span> Meetings</button>
       <button class="nav-btn" data-page="documents"><span class="ico">▤</span> Documents</button>
       <button class="nav-btn" data-page="followups"><span class="ico">↻</span> Follow-up</button>
       <button class="nav-btn" data-page="leaves"><span class="ico">◷</span> Leave & Status</button>
-      <button class="nav-btn" data-page="reports"><span class="ico">▥</span> Reports</button>
+      <button class="nav-btn" data-page="audit"><span class="ico">🕵</span> Audit Trail</button>
+      <button class="nav-btn" data-page="reports"><span class="ico">▥</span> Reports & Export</button>
     `;
     page = 'dashboard';
   } else {
     nav.innerHTML = `
-      <div class="nav-label">My Dashboard</div>
+      <div class="nav-label">My Workspace</div>
       <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> My Dashboard</button>
+      <button class="nav-btn" data-page="calendar"><span class="ico">📅</span> Calendar View</button>
       <button class="nav-btn" data-page="team_schedule"><span class="ico">🗓</span> Team Schedule</button>
       <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> My Tasks</button>
-      <button class="nav-btn" data-page="planner"><span class="ico">☷</span> Daily Notes</button>
+      <button class="nav-btn" data-page="planner"><span class="ico">☷</span> Work Planner</button>
+      <button class="nav-btn" data-page="leaves"><span class="ico">◷</span> Leave & Status</button>
     `;
     page = 'dashboard';
   }
@@ -657,10 +888,11 @@ function onAuthenticated() {
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('userLabel').textContent = `${current.name} · ${effectiveRole}`;
   document.getElementById('cycleBadge').textContent = `Cycle #${db.activeCycle.cycleNumber} · Day ${getCycleDay()}/15`;
+  setSyncBadge(db.lastSyncAt ? `Auto Synced · ${db.lastSyncAt}` : 'Auto Sync Active');
+  runAutomatedReminders();
   updateNotifBadge();
   buildSidebar();
   render();
-  startAutoSyncLoop();
 }
 
 function logout() {
@@ -680,9 +912,9 @@ function goHome() {
 
 function go(p) {
   page = p;
+  searchQuery = ''; filterMember = ''; filterStatus = ''; filterMonth = '';
   document.querySelectorAll('#sidebarNav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === p));
   render();
-  backgroundAutoSync(false);
 }
 
 function head(title, sub, action = '') {
@@ -704,10 +936,9 @@ function assignBtn() {
   return `<button class="btn gold" onclick="openAssignToMemberModal()">➤ Assign Task</button>`;
 }
 function syncNowBtn() {
-  return `<button class="btn light" onclick="syncFromCloud()">↻ Auto Sync Now</button>`;
+  return `<button class="btn light" onclick="syncFromCloud()">↻ Sync Now</button>`;
 }
 
-// افقی سائیڈ سکرول بار میں: Start Date | Start Time | End Date | End Time
 function renderDateTimeScroll(startDate, startTime, endDate, endTime) {
   const sd = formatCleanDate(startDate);
   const st = formatTimeAMPM(startTime || '09:00');
@@ -726,16 +957,60 @@ function renderDateTimeScroll(startDate, startTime, endDate, endTime) {
   `;
 }
 
+function renderSearchFilterBar(showMember = true, statuses = [], showMonth = true) {
+  const memberOpts = `<option value="">All Members</option>` + db.members
+    .filter(m => m.active !== false && m.role !== 'Admin')
+    .map(m => `<option value="${esc(m.id)}" ${filterMember === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+  const statusOpts = `<option value="">All Statuses</option>` + statuses
+    .map(s => `<option value="${esc(s)}" ${filterStatus === s ? 'selected' : ''}>${esc(s)}</option>`).join('');
+
+  return `
+    <div class="toolbar">
+      <input type="text" value="${esc(searchQuery)}" placeholder="🔍 Search title, member, notes..." oninput="searchQuery=this.value;render()">
+      ${showMember ? `<select onchange="filterMember=this.value;render()">${memberOpts}</select>` : ''}
+      ${statuses.length ? `<select onchange="filterStatus=this.value;render()">${statusOpts}</select>` : ''}
+      ${showMonth ? `<input type="month" value="${esc(filterMonth)}" onchange="filterMonth=this.value;render()">` : ''}
+    </div>
+  `;
+}
+
+function matchesCommonFilters(item, ownerFields = ['ownerId', 'assignedTo', 'memberId', 'userId'], dateFields = ['startDate', 'date', 'due', 'endDate'], statusField = 'workflowStage') {
+  const q = searchQuery.trim().toLowerCase();
+  if (q) {
+    const blob = JSON.stringify(item).toLowerCase();
+    if (!blob.includes(q)) return false;
+  }
+  if (filterMember) {
+    const hit = ownerFields.some(f => item[f] && String(item[f]) === String(filterMember));
+    if (!hit) return false;
+  }
+  if (filterStatus) {
+    const st = item[statusField] || item.status || '';
+    if (String(st) !== String(filterStatus)) return false;
+  }
+  if (filterMonth) {
+    const dStr = dateFields.map(f => toIsoDatePKT(item[f])).find(Boolean) || '';
+    if (!dStr.startsWith(filterMonth)) return false;
+  }
+  return true;
+}
+
 async function syncFromCloud() {
   try {
+    setSyncBadge('Auto Syncing...');
+    await flushRetryQueue();
     const data = await apiGetBootstrap();
     if (data && data.ok) {
       applyCloudData(data);
       render();
-      toast('Synced automatically');
+      toast('Synced with Cloud Server');
+    } else {
+      setSyncBadge('Sync Failed');
+      toast((data && data.error) || 'Sync failed');
     }
   } catch (e) {
-    toast('Sync error');
+    setSyncBadge('Sync Failed');
+    toast('Sync error: ' + e.message);
   }
 }
 
@@ -745,18 +1020,72 @@ function render() {
   const views = {
     dashboard: dashboardPage,
     director_controls: directorControlsPage,
+    calendar: calendarViewPage,
     team_schedule: teamSchedulePage,
     tasks: tasksPage,
     planner: plannerPage,
-    projects: () => simpleCollectionPage('projects', 'Projects', 'Project planning & subtasks', 'Projects'),
-    meetings: () => simpleCollectionPage('meetings', 'Meetings', 'Agenda, decisions & minutes', 'Meetings'),
-    documents: () => simpleCollectionPage('documents', 'Documents & Letters', 'Incoming / outgoing correspondence', 'Letters'),
-    followups: () => simpleCollectionPage('followups', 'Follow-up Register', 'Track commitments & follow-up dates', 'FollowUps'),
+    projects: () => collectionPage('projects', 'Projects', 'Project planning, subtasks, owner & deadline', 'Projects', 'PRJ'),
+    meetings: () => collectionPage('meetings', 'Meetings', 'Agenda, participants, decisions & minutes', 'Meetings', 'MTG'),
+    documents: () => collectionPage('documents', 'Documents & Letters', 'Incoming / outgoing letter no., date & PDF reference', 'Letters', 'DOC'),
+    followups: () => collectionPage('followups', 'Follow-up Register', 'Track next dates, owners & reminders', 'FollowUps', 'FUP'),
     leaves: leavesPage,
+    audit: auditTrailPage,
     reports: reportsPage,
     admin: adminPage
   };
   document.getElementById('main').innerHTML = (views[page] || dashboardPage)();
+}
+
+function calendarViewPage() {
+  const baseMonth = filterMonth || dateToday().slice(0, 7);
+  const [yy, mm] = baseMonth.split('-').map(Number);
+  const firstDay = new Date(Date.UTC(yy, mm - 1, 1));
+  const startWeekday = firstDay.getUTCDay();
+  const daysInMonth = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+  const todayStr = dateToday();
+
+  const eventsByDate = {};
+  const addEv = (dStr, label, cls) => {
+    const iso = toIsoDatePKT(dStr);
+    if (!iso || !iso.startsWith(baseMonth)) return;
+    eventsByDate[iso] = eventsByDate[iso] || [];
+    eventsByDate[iso].push({ label, cls });
+  };
+
+  (db.schedules || []).forEach(s => addEv(s.startDate, `${s.activity}: ${memberName(s.memberId)}`, s.activity.includes('Leave') ? 'leave' : ''));
+  (db.tasks || []).forEach(t => addEv(t.endDate || t.due || t.startDate || t.date, `Task: ${t.title}`, 'task'));
+  (db.meetings || []).forEach(m => addEv(m.date, `Mtg: ${m.title || m.subject}`, 'meeting'));
+  (db.projects || []).forEach(p => addEv(p.due || p.date, `Proj: ${p.title}`, ''));
+  (db.leaves || []).forEach(l => addEv(l.date, `${l.status}: ${memberName(l.userId)}`, 'leave'));
+
+  let cells = '';
+  for (let i = 0; i < startWeekday; i++) {
+    cells += `<div class="cal-day" style="background:#f5f7fa;opacity:.5;"></div>`;
+  }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const iso = `${yy}-${String(mm).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const evs = eventsByDate[iso] || [];
+    cells += `
+      <div class="cal-day ${iso === todayStr ? 'today' : ''}">
+        <div class="cal-day-num"><span>${day}</span>${iso === todayStr ? '<span>Today</span>' : ''}</div>
+        ${evs.slice(0, 4).map(e => `<div class="cal-ev ${e.cls}" title="${esc(e.label)}">${esc(e.label)}</div>`).join('')}
+        ${evs.length > 4 ? `<div class="muted" style="font-size:10px;">+${evs.length - 4} more</div>` : ''}
+      </div>
+    `;
+  }
+
+  return head(
+    'Shared Office Calendar (PKT)',
+    'میٹنگز، وزٹس، ڈیڈ لائنز، چھٹیاں اور پراجیکٹ سرگرمیاں ایک کیلنڈر میں',
+    `<input type="month" value="${esc(baseMonth)}" onchange="filterMonth=this.value;render()" style="padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;">`
+  ) + `
+    <section class="panel">
+      <div class="cal-grid" style="margin-bottom:8px;font-weight:800;font-size:12px;color:var(--muted);text-align:center;">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="cal-grid">${cells}</div>
+    </section>
+  `;
 }
 
 function getScheduleLiveStatus(item) {
@@ -764,10 +1093,10 @@ function getScheduleLiveStatus(item) {
   const todayStr = dateToday();
   const st24 = toInputTime24(item.startTime || '09:00');
   const et24 = toInputTime24(item.endTime || '17:00');
-  const sdRaw = formatCleanDate(item.startDate || todayStr);
-  const edRaw = formatCleanDate(item.endDate || item.startDate || todayStr);
-  const startDt = new Date(`${sdRaw} ${st24}`);
-  const endDt = new Date(`${edRaw} ${et24}`);
+  const sdIso = toIsoDatePKT(item.startDate) || todayStr;
+  const edIso = toIsoDatePKT(item.endDate || item.startDate) || todayStr;
+  const startDt = new Date(`${sdIso}T${st24}:00+05:00`);
+  const endDt = new Date(`${edIso}T${et24}:00+05:00`);
   if (!isNaN(startDt.getTime()) && !isNaN(endDt.getTime())) {
     if (now >= startDt && now <= endDt) return 'Active Now';
     if (now < startDt) return 'Upcoming';
@@ -777,14 +1106,15 @@ function getScheduleLiveStatus(item) {
 }
 
 function teamSchedulePage() {
-  const list = db.schedules || [];
-  const nowActive = list.filter(s => getScheduleLiveStatus(s) === 'Active Now');
+  const rawList = db.schedules || [];
+  const filtered = rawList.filter(s => matchesCommonFilters(s, ['memberId', 'createdBy'], ['startDate', 'endDate'], 'activity'));
+  const nowActive = rawList.filter(s => getScheduleLiveStatus(s) === 'Active Now');
   const memberOpts = db.members
     .filter(m => m.active !== false && m.role !== 'Admin')
     .map(m => `<option value="${esc(m.id)}" ${m.id === current.id ? 'selected' : ''}>${esc(m.name)}</option>`)
     .join('');
 
-  const rows = list.slice().reverse().map(item => {
+  const rows = filtered.slice().reverse().map(item => {
     const liveSt = getScheduleLiveStatus(item);
     return `
       <tr>
@@ -800,18 +1130,18 @@ function teamSchedulePage() {
 
   return head(
     'Team Schedule',
-    'میٹنگ، وزٹ، خطاب یا چھٹی کی تاریخ اور وقت درج کریں — تمام ممبران کے لیے لائیو شیڈول',
+    'میٹنگ، وزٹ، خطاب یا چھٹی کی تاریخ اور وقت درج کریں — خودکار کلاؤڈ سنک کے ساتھ',
     syncNowBtn()
   ) + `
     <div class="stats">
       ${stat('Active Right Now', nowActive.length, 'In meeting / visit / address / leave', 'team_schedule')}
-      ${stat('Total Entries', list.length, 'Scheduled items', 'team_schedule')}
-      ${stat('Meetings & Addresses', list.filter(x => x.activity === 'Meeting' || x.activity === 'Address / خطاب').length, 'Sessions', 'team_schedule')}
-      ${stat('Visits & Leaves', list.filter(x => x.activity === 'Visit' || x.activity === 'Leave / چھٹی').length, 'Field & off', 'team_schedule')}
+      ${stat('Total Entries', rawList.length, 'Scheduled items', 'team_schedule')}
+      ${stat('Meetings & Addresses', rawList.filter(x => x.activity === 'Meeting' || x.activity === 'Address / خطاب').length, 'Sessions', 'team_schedule')}
+      ${stat('Visits & Leaves', rawList.filter(x => x.activity === 'Visit' || x.activity === 'Leave / چھٹی').length, 'Field & off', 'team_schedule')}
     </div>
 
     <section class="panel">
-      <h3>Add Schedule Entry</h3>
+      <h3>Add Schedule Entry (Auto Save & Auto Sync)</h3>
       <form id="teamScheduleForm">
         <div class="form-grid">
           <div class="field">
@@ -827,45 +1157,26 @@ function teamSchedulePage() {
               <option value="Leave / چھٹی">Leave / چھٹی</option>
             </select>
           </div>
-          <div class="field">
-            <label>Start Date</label>
-            <input name="startDate" type="date" value="${dateToday()}" required>
-          </div>
-          <div class="field">
-            <label>Start Time</label>
-            <input name="startTime" type="time" value="09:00" required>
-          </div>
-          <div class="field">
-            <label>End Date</label>
-            <input name="endDate" type="date" value="${dateToday()}" required>
-          </div>
-          <div class="field">
-            <label>End Time</label>
-            <input name="endTime" type="time" value="11:00" required>
-          </div>
+          <div class="field"><label>Start Date</label><input name="startDate" type="date" value="${dateToday()}" required></div>
+          <div class="field"><label>Start Time</label><input name="startTime" type="time" value="09:00" required></div>
+          <div class="field"><label>End Date</label><input name="endDate" type="date" value="${dateToday()}" required></div>
+          <div class="field"><label>End Time</label><input name="endTime" type="time" value="11:00" required></div>
           <div class="field wide">
             <label>Location / Topic / تفصیل (اختیاری)</label>
             <input name="details" placeholder="مقام، میٹنگ یا خطاب کا عنوان...">
           </div>
         </div>
-        <button class="btn gold" type="submit">Save & Notify Team</button>
+        <button class="btn gold" type="submit">Save & Auto Sync</button>
       </form>
     </section>
 
     <section class="panel">
       <h3>All Members Schedule Board</h3>
+      ${renderSearchFilterBar(true, ['Meeting', 'Visit', 'Address / خطاب', 'Leave / چھٹی'], true)}
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Member</th>
-              <th>Activity & Schedule (Side Scroll)</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rows || '<tr><td colspan="3" class="empty">No schedule entries yet.</td></tr>'}
-          </tbody>
+          <thead><tr><th>Member</th><th>Activity & Schedule (Side Scroll)</th><th>Status</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="3" class="empty">No schedule entries match filter.</td></tr>'}</tbody>
         </table>
       </div>
     </section>
@@ -876,24 +1187,46 @@ document.addEventListener('submit', async e => {
   if (e.target && e.target.id === 'teamScheduleForm') {
     e.preventDefault();
     const f = new FormData(e.target);
+    const startDate = f.get('startDate');
+    const endDate = f.get('endDate');
+    const rangeErr = validateDateRange(startDate, endDate);
+    if (rangeErr) return toast(rangeErr);
+
     const rec = {
       id: uid('SCH'),
       memberId: f.get('memberId') || current.id,
       activity: f.get('activity'),
-      startDate: f.get('startDate'),
+      startDate,
       startTime: formatTimeAMPM(f.get('startTime')),
-      endDate: f.get('endDate'),
+      endDate,
       endTime: formatTimeAMPM(f.get('endTime')),
       details: (f.get('details') || '').trim(),
-      createdBy: current.id
+      createdBy: current.id,
+      updatedAt: Date.now(),
+      _pendingSync: true
     };
     db.schedules = db.schedules || [];
     db.schedules.push(rec);
     save();
-    notifyAllMembers('Team Schedule Update', `${memberName(rec.memberId)}: ${rec.activity} (${formatCleanDate(rec.startDate)} ${rec.startTime})`, current.id);
-    toast('Schedule saved');
-    render();
-    await apiPost({ action: 'upsertEntity', collection: 'Schedules', record: rec });
+    const aud = recordAudit('CREATE', 'Schedule', rec.id, `${rec.activity} for ${memberName(rec.memberId)}`);
+    const alerts = notifyAllMembers('Team Schedule Update', `${memberName(rec.memberId)}: ${rec.activity} (${formatCleanDate(rec.startDate)} ${rec.startTime})`, current.id);
+
+    const res = await apiPostVerified({
+      action: 'upsertEntity',
+      collection: 'Schedules',
+      record: rec,
+      audit: aud,
+      notifications: alerts
+    });
+
+    if (res && res.ok) {
+      clearPendingFlag('schedules', rec.id);
+      render();
+      toast('Saved & Auto Synced to Cloud');
+    } else {
+      render();
+      toast('Saved locally; auto sync will retry automatically');
+    }
   }
 });
 
@@ -907,11 +1240,11 @@ function memberDashboard() {
   const mine = (db.tasks || []).filter(t => String(t.ownerId) === String(current.id) || String(t.assignedTo) === String(current.id));
   const done = mine.filter(t => t.workflowStage === 'Approved / Completed').length;
   const open = mine.filter(t => t.workflowStage !== 'Approved / Completed').length;
-  const overdue = mine.filter(t => t.workflowStage !== 'Approved / Completed' && (t.due || t.date) && (t.due || t.date) < dateToday()).length;
+  const overdue = mine.filter(t => t.workflowStage !== 'Approved / Completed' && toIsoDatePKT(t.endDate || t.due || t.date) && toIsoDatePKT(t.endDate || t.due || t.date) < dateToday()).length;
 
   return head(
     `My Dashboard · ${esc(current.name)}`,
-    'صرف اپنے ٹاسکس دیکھیں، لکھیں، یا کسی ممبر کو ٹاسک اسائن کریں',
+    'اپنے ٹاسکس دیکھیں، لکھیں، یا کسی ممبر کو ٹاسک اسائن کریں',
     syncNowBtn() + ' ' + assignBtn() + ' ' + btnAdd('Add My Task', 'openTaskModal(false)')
   ) + `
     <div class="stats">
@@ -924,6 +1257,7 @@ function memberDashboard() {
       <h3>My Tasks & Instructions</h3>
       ${mine.length ? `<div class="quick-list">${mine.map(t => {
         const cmts = (db.comments || []).filter(c => c.taskId === t.id);
+        const allowedStages = WORKFLOW_STAGES.filter(s => canApproveStage(s));
         return `
           <div class="quick-item" style="flex-direction:column;align-items:stretch;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
@@ -935,7 +1269,7 @@ function memberDashboard() {
               <div style="display:flex;gap:8px;align-items:center;">
                 ${statusBadge(t.workflowStage || 'Task Assigned')}
                 <select onchange="changeStage('${esc(t.id)}',this.value)" style="padding:6px;border-radius:8px;border:1px solid var(--line);">
-                  ${WORKFLOW_STAGES.map(s => `<option value="${s}" ${t.workflowStage === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  ${allowedStages.map(s => `<option value="${s}" ${t.workflowStage === s ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>
               </div>
             </div>
@@ -954,11 +1288,11 @@ function teamLeadDashboard() {
   const pct = Math.min(100, Math.round((dayNum / 15) * 100));
   const done = teamTasks.filter(t => t.workflowStage === 'Approved / Completed').length;
   const pending = teamTasks.filter(t => t.workflowStage !== 'Approved / Completed').length;
-  const overdue = teamTasks.filter(t => t.workflowStage !== 'Approved / Completed' && (t.due || t.date) && (t.due || t.date) < dateToday()).length;
+  const overdue = teamTasks.filter(t => t.workflowStage !== 'Approved / Completed' && toIsoDatePKT(t.endDate || t.due || t.date) && toIsoDatePKT(t.endDate || t.due || t.date) < dateToday()).length;
 
   return head(
     `Team Lead Dashboard · ${esc(current.name)}`,
-    `Cycle #${db.activeCycle.cycleNumber} · Day ${dayNum}/15 (${pct}%) · Start Date: ${esc(formatCleanDate(db.activeCycle.startDate))} · End Date: ${esc(formatCleanDate(db.activeCycle.endDate))}`,
+    `Cycle #${db.activeCycle.cycleNumber} · Day ${dayNum}/15 (${pct}%) · Start: ${esc(formatCleanDate(db.activeCycle.startDate))} · End: ${esc(formatCleanDate(db.activeCycle.endDate))}`,
     syncNowBtn() + ' ' + assignBtn() + ' ' + btnAdd('Team Task', 'openTaskModal(true)')
   ) + `
     <div class="stats">
@@ -997,7 +1331,7 @@ function directorDashboard() {
   const allTasks = db.tasks || [];
   const active = allTasks.filter(t => t.workflowStage !== 'Approved / Completed').length;
   const done = allTasks.filter(t => t.workflowStage === 'Approved / Completed').length;
-  const overdue = allTasks.filter(t => t.workflowStage !== 'Approved / Completed' && (t.due || t.date) && (t.due || t.date) < dateToday()).length;
+  const overdue = allTasks.filter(t => t.workflowStage !== 'Approved / Completed' && toIsoDatePKT(t.endDate || t.due || t.date) && toIsoDatePKT(t.endDate || t.due || t.date) < dateToday()).length;
 
   return head(
     'Director EPD Dashboard',
@@ -1018,7 +1352,7 @@ function directorDashboard() {
 function directorControlsPage() {
   return head(
     'Director Controls',
-    'ٹیم لیڈ کا انتخاب، کیلنڈر تاریخیں (رات 12 بجے خودکار نفاذ)، کارکردگی کا اسکور، اور ٹاسکس پر ہدایات',
+    'ٹیم لیڈ کا انتخاب، کیلنڈر تاریخیں (رات 12 بجے PKT خودکار نفاذ)، کارکردگی کا اسکور، اور ٹاسکس پر ہدایات',
     syncNowBtn() + ' ' + assignBtn()
   ) + `
     ${directorScheduleAndFeedbackBlocks()}
@@ -1031,7 +1365,7 @@ function directorScheduleAndFeedbackBlocks() {
   return `
     <div class="grid2">
       <section class="panel">
-        <h3>Team Lead Schedule (Effective Next Day 12:00 AM)</h3>
+        <h3>Team Lead Schedule (Effective 12:00 AM PKT)</h3>
         <div class="form-grid">
           <div class="field">
             <label>Select Team Lead</label>
@@ -1039,20 +1373,11 @@ function directorScheduleAndFeedbackBlocks() {
               ${leadCandidates.map(m => `<option value="${esc(m.id)}" ${m.id === (db.activeCycle.pendingLeadId || db.activeCycle.currentLeadId) ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}
             </select>
           </div>
-          <div class="field">
-            <label>Start Date</label>
-            <input id="dirCycleStart" type="date" value="${esc(db.activeCycle.startDate || dateToday())}">
-          </div>
-          <div class="field">
-            <label>End Date</label>
-            <input id="dirCycleEnd" type="date" value="${esc(db.activeCycle.endDate || addDaysStr(dateToday(), 14))}">
-          </div>
-          <div class="field">
-            <label>Effective Date (Midnight 12:00 AM)</label>
-            <input id="dirEffectiveDate" type="date" value="${esc(db.activeCycle.pendingLeadEffectiveDate || addDaysStr(dateToday(), 1))}">
-          </div>
+          <div class="field"><label>Start Date</label><input id="dirCycleStart" type="date" value="${esc(toIsoDatePKT(db.activeCycle.startDate) || dateToday())}"></div>
+          <div class="field"><label>End Date</label><input id="dirCycleEnd" type="date" value="${esc(toIsoDatePKT(db.activeCycle.endDate) || addDaysStr(dateToday(), 14))}"></div>
+          <div class="field"><label>Effective Date (12:00 AM PKT)</label><input id="dirEffectiveDate" type="date" value="${esc(toIsoDatePKT(db.activeCycle.pendingLeadEffectiveDate) || addDaysStr(dateToday(), 1))}"></div>
         </div>
-        <button class="btn gold" onclick="directorScheduleLead()">Save & Schedule Lead</button>
+        <button class="btn gold" onclick="directorScheduleLead()">Save & Auto Sync Lead</button>
       </section>
 
       <section class="panel">
@@ -1060,7 +1385,7 @@ function directorScheduleAndFeedbackBlocks() {
         <div class="muted">Active Lead: <b>${esc(memberName(db.activeCycle.currentLeadId))}</b></div>
         <div class="field"><label>Score (0–10)</label><input id="dirScoreInput" type="number" min="0" max="10" step="0.5" placeholder="8.5"></div>
         <div class="field"><label>Feedback / ہدایت</label><input id="dirFeedbackInput" type="text" placeholder="ہدایت یا فیڈ بیک لکھیں..."></div>
-        <button class="btn" onclick="directorSendLeadFeedback()">Send Feedback to Lead</button>
+        <button class="btn" onclick="directorSendLeadFeedback()">Send & Auto Sync</button>
       </section>
     </div>
   `;
@@ -1082,7 +1407,7 @@ function directorAllTasksCommentsBlock() {
               </div>
               ${statusBadge(t.workflowStage || 'Task Assigned')}
             </div>
-            ${cmts.map(c => `<div class="muted" style="margin-top:6px;">💬 <b>${esc(c.authorName)}</b>: ${esc(c.text)}</div>`).join('')}
+            ${cmts.map(c => `<div class="muted" style="margin-top:6px;">💬 <b>${esc(c.authorName)}</b>: ${esc(c.text)} <span style="font-size:11px;">(${esc(c.createdAt)})</span></div>`).join('')}
             <div style="display:flex;gap:8px;margin-top:8px;">
               <input id="dirCmt_${esc(t.id)}" type="text" placeholder="تبصرہ یا ہدایت لکھیں..." style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;">
               <button class="btn small" onclick="addTaskComment('${esc(t.id)}','dirCmt_${esc(t.id)}')">Post</button>
@@ -1099,9 +1424,13 @@ async function directorScheduleLead() {
   const startDate = document.getElementById('dirCycleStart').value || dateToday();
   const endDate = document.getElementById('dirCycleEnd').value || addDaysStr(startDate, 14);
   const effDate = document.getElementById('dirEffectiveDate').value || addDaysStr(dateToday(), 1);
+  const rangeErr = validateDateRange(startDate, endDate);
+  if (rangeErr) return toast(rangeErr);
 
   db.activeCycle.startDate = startDate;
   db.activeCycle.endDate = endDate;
+  db.activeCycle.updatedAt = Date.now();
+  db.activeCycle._pendingSync = true;
 
   if (effDate <= dateToday()) {
     db.activeCycle.currentLeadId = leadId;
@@ -1114,9 +1443,17 @@ async function directorScheduleLead() {
 
   save();
   initLogin();
-  await apiPost({ action: 'setLead', record: { ...db.activeCycle } });
-  toast('Team Lead schedule saved');
-  render();
+  const aud = recordAudit('SCHEDULE_LEAD', 'Cycle', db.activeCycle.id, `Lead: ${memberName(leadId)}, Effective: ${effDate}`);
+  const res = await apiPostVerified({ action: 'setLead', record: { ...db.activeCycle }, audit: aud });
+  if (res && res.ok) {
+    delete db.activeCycle._pendingSync;
+    save();
+    render();
+    toast('Team Lead schedule saved & auto synced');
+  } else {
+    render();
+    toast('Saved locally; auto sync will retry automatically');
+  }
 }
 
 async function directorSendLeadFeedback() {
@@ -1130,13 +1467,24 @@ async function directorSendLeadFeedback() {
     authorId: current.id,
     authorName: current.name,
     text: `[Score: ${score}/10] ${text}`,
-    createdAt: new Date().toLocaleString()
+    createdAt: nowPKTString(),
+    updatedAt: Date.now(),
+    _pendingSync: true
   };
   db.comments.push(cmt);
   save();
-  pushAlert(leadId, 'Director Feedback', `${text || 'Evaluation updated'} (${score}/10)`);
-  await apiPost({ action: 'upsertEntity', collection: 'Comments', record: cmt });
-  document.getElementById('dirFeedbackInput').value = '';
+  const ntf = pushAlert(leadId, 'Director Feedback', `${text || 'Evaluation updated'} (${score}/10)`);
+  const aud = recordAudit('EVALUATE_LEAD', 'Lead', leadId, `Score ${score}/10: ${text}`);
+  const res = await apiPostVerified({ action: 'upsertEntity', collection: 'Comments', record: cmt, audit: aud, notifications: [ntf] });
+  if (res && res.ok) {
+    clearPendingFlag('comments', cmt.id);
+    document.getElementById('dirFeedbackInput').value = '';
+    render();
+    toast('Feedback sent & auto synced');
+  } else {
+    render();
+    toast('Saved locally; auto sync will retry automatically');
+  }
 }
 
 async function addTaskComment(taskId, inputId) {
@@ -1150,26 +1498,43 @@ async function addTaskComment(taskId, inputId) {
     authorId: current.id,
     authorName: current.name,
     text,
-    createdAt: new Date().toLocaleString()
+    createdAt: nowPKTString(),
+    updatedAt: Date.now(),
+    _pendingSync: true
   };
   db.comments.push(cmt);
   save();
   const targetId = t && (t.ownerId || t.assignedTo);
+  const alerts = [];
   if (targetId && targetId !== current.id) {
-    pushAlert(targetId, 'New Directive / Comment', `${current.name}: ${text}`);
+    alerts.push(pushAlert(targetId, 'New Directive / Comment', `${current.name}: ${text}`));
   }
-  await apiPost({ action: 'upsertEntity', collection: 'Comments', record: cmt });
-  render();
+  const aud = recordAudit('COMMENT', 'Task', taskId, text);
+  const res = await apiPostVerified({ action: 'upsertEntity', collection: 'Comments', record: cmt, audit: aud, notifications: alerts });
+  if (res && res.ok) {
+    clearPendingFlag('comments', cmt.id);
+    render();
+    toast('Comment saved & auto synced');
+  } else {
+    render();
+    toast('Saved locally; auto sync will retry automatically');
+  }
 }
 
 function tasksPage() {
-  const list = (effectiveRole === 'Director' || effectiveRole === 'TeamLead')
-    ? (db.tasks || []).filter(t => effectiveRole === 'Director' || t.ownerId !== 'DIR-01')
+  const baseList = (effectiveRole === 'Director' || effectiveRole === 'TeamLead' || effectiveRole === 'Admin')
+    ? (db.tasks || []).filter(t => effectiveRole !== 'TeamLead' || t.ownerId !== 'DIR-01')
     : (db.tasks || []).filter(t => String(t.ownerId) === String(current.id) || String(t.assignedTo) === String(current.id));
+
+  const list = baseList.filter(t => matchesCommonFilters(t, ['ownerId', 'assignedTo', 'assignedBy'], ['startDate', 'endDate', 'due', 'date'], 'workflowStage'));
+  const allowedStages = WORKFLOW_STAGES.filter(s => canApproveStage(s));
 
   const rows = list.map(t => {
     const cmts = (db.comments || []).filter(c => c.taskId === t.id);
-    const canComment = ['Director', 'TeamLead'].includes(effectiveRole);
+    const canComment = ['Director', 'TeamLead', 'Admin'].includes(effectiveRole);
+    const canEditDel = canModifyRecord(t.ownerId, t.assignedTo);
+    const currentStageValid = allowedStages.includes(t.workflowStage) ? t.workflowStage : allowedStages[0];
+
     return `
       <tr>
         <td>
@@ -1187,19 +1552,26 @@ function tasksPage() {
         <td>${statusBadge(t.workflowStage || 'Task Assigned')}</td>
         <td>
           <select onchange="changeStage('${esc(t.id)}',this.value)" style="padding:6px 8px;border-radius:8px;border:1px solid var(--line);">
-            ${WORKFLOW_STAGES.map(s => `<option value="${s}" ${t.workflowStage === s ? 'selected' : ''}>${s}</option>`).join('')}
+            ${allowedStages.map(s => `<option value="${s}" ${currentStageValid === s ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
+          ${canEditDel ? `
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <button class="btn light small" onclick="openEditTaskModal('${esc(t.id)}')">Edit / Reassign</button>
+              <button class="btn danger small" onclick="deleteTaskRecord('${esc(t.id)}')">Delete</button>
+            </div>
+          ` : ''}
         </td>
       </tr>
     `;
   }).join('');
 
-  return head('Tasks & Workflow', 'Manage tasks, stages, comments & assignments', syncNowBtn() + ' ' + assignBtn() + ' ' + btnAdd('New Task', `openTaskModal(${['Director', 'TeamLead'].includes(effectiveRole)})`)) + `
+  return head('Tasks & Workflow', 'Edit, Reassign, Delete, Stage Updates & Comments', syncNowBtn() + ' ' + assignBtn() + ' ' + btnAdd('New Task', `openTaskModal(${['Director', 'TeamLead', 'Admin'].includes(effectiveRole)})`)) + `
     <section class="panel">
+      ${renderSearchFilterBar(true, WORKFLOW_STAGES, true)}
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Task, Schedule & Comments</th><th>Member</th><th>Stage</th><th>Update Stage</th></tr></thead>
-          <tbody>${rows || '<tr><td colspan="4" class="empty">No tasks found</td></tr>'}</tbody>
+          <thead><tr><th>Task, Schedule & Comments</th><th>Member</th><th>Stage</th><th>Stage & Actions</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="4" class="empty">No tasks match filter</td></tr>'}</tbody>
         </table>
       </div>
     </section>
@@ -1209,6 +1581,7 @@ function tasksPage() {
 function openTaskModal(allowSelectMember = false) {
   const targets = db.members.filter(m => m.active !== false && m.role !== 'Admin' && (effectiveRole !== 'TeamLead' || m.role !== 'Director'));
   const opts = targets.map(m => `<option value="${esc(m.id)}" ${m.id === current.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+  const allowedStages = WORKFLOW_STAGES.filter(s => canApproveStage(s));
 
   document.getElementById('modalTitle').textContent = 'Create Task';
   document.getElementById('modalBody').innerHTML = `
@@ -1216,13 +1589,13 @@ function openTaskModal(allowSelectMember = false) {
       <div class="field"><label>Task Title *</label><input name="title" required placeholder="Task details..."></div>
       <div class="form-grid">
         <div class="field"><label>Member</label><select name="ownerId" ${allowSelectMember ? '' : 'disabled'}>${opts}</select></div>
-        <div class="field"><label>Stage</label><select name="workflowStage">${WORKFLOW_STAGES.map(s => `<option>${s}</option>`).join('')}</select></div>
+        <div class="field"><label>Stage</label><select name="workflowStage">${allowedStages.map(s => `<option>${s}</option>`).join('')}</select></div>
         <div class="field"><label>Start Date</label><input name="startDate" type="date" value="${dateToday()}"></div>
         <div class="field"><label>Start Time</label><input name="startTime" type="time" value="09:00"></div>
         <div class="field"><label>End Date</label><input name="endDate" type="date" value="${dateToday()}"></div>
         <div class="field"><label>End Time</label><input name="endTime" type="time" value="17:00"></div>
       </div>
-      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div>
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save & Auto Sync</button></div>
     </form>
   `;
   document.getElementById('modal').classList.remove('hidden');
@@ -1234,6 +1607,12 @@ function openTaskModal(allowSelectMember = false) {
     const startTime = formatTimeAMPM(f.get('startTime') || '09:00');
     const endDate = f.get('endDate') || startDate;
     const endTime = formatTimeAMPM(f.get('endTime') || '17:00');
+    const rangeErr = validateDateRange(startDate, endDate);
+    if (rangeErr) return toast(rangeErr);
+
+    const stage = f.get('workflowStage') || 'Task Assigned';
+    if (!canApproveStage(stage)) return toast('Only authorized officers can approve/complete tasks');
+
     const rec = {
       id: uid('TSK'),
       title: f.get('title').trim(),
@@ -1246,19 +1625,120 @@ function openTaskModal(allowSelectMember = false) {
       startTime,
       endDate,
       endTime,
-      workflowStage: f.get('workflowStage') || 'Task Assigned',
-      cycleNumber: String(db.activeCycle.cycleNumber || 1)
+      workflowStage: stage,
+      cycleNumber: String(db.activeCycle.cycleNumber || 1),
+      updatedAt: Date.now(),
+      _pendingSync: true
     };
     db.tasks.push(rec);
     save();
+    const alerts = [];
     if (ownerId !== current.id) {
-      pushAlert(ownerId, 'New Task Assigned', `${current.name} assigned: ${rec.title}`);
+      alerts.push(pushAlert(ownerId, 'New Task Assigned', `${current.name} assigned: ${rec.title}`));
     }
+    const aud = recordAudit('CREATE', 'Task', rec.id, `Created "${rec.title}" for ${memberName(ownerId)}`);
+    const res = await apiPostVerified({ action: 'upsertTask', record: rec, audit: aud, notifications: alerts });
     closeModal();
-    render();
-    toast('Task saved');
-    await apiPost({ action: 'upsertTask', record: rec });
+    if (res && res.ok) {
+      clearPendingFlag('tasks', rec.id);
+      render();
+      toast('Saved & Auto Synced to Cloud');
+    } else {
+      render();
+      toast('Saved locally; auto sync will retry automatically');
+    }
   };
+}
+
+function openEditTaskModal(taskId) {
+  const t = (db.tasks || []).find(x => x.id === taskId);
+  if (!t) return;
+  const targets = db.members.filter(m => m.active !== false && m.role !== 'Admin');
+  const opts = targets.map(m => `<option value="${esc(m.id)}" ${m.id === (t.ownerId || t.assignedTo) ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+  const allowedStages = WORKFLOW_STAGES.filter(s => canApproveStage(s) || s === t.workflowStage);
+
+  document.getElementById('modalTitle').textContent = 'Edit / Reassign Task';
+  document.getElementById('modalBody').innerHTML = `
+    <form id="editTaskForm">
+      <div class="field"><label>Task Title *</label><input name="title" value="${esc(t.title)}" required></div>
+      <div class="form-grid">
+        <div class="field"><label>Reassign To Member</label><select name="ownerId">${opts}</select></div>
+        <div class="field"><label>Stage</label><select name="workflowStage">${allowedStages.map(s => `<option value="${s}" ${t.workflowStage === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+        <div class="field"><label>Start Date</label><input name="startDate" type="date" value="${esc(toIsoDatePKT(t.startDate || t.date) || dateToday())}"></div>
+        <div class="field"><label>Start Time</label><input name="startTime" type="time" value="${esc(toInputTime24(t.startTime || '09:00'))}"></div>
+        <div class="field"><label>End Date</label><input name="endDate" type="date" value="${esc(toIsoDatePKT(t.endDate || t.due || t.date) || dateToday())}"></div>
+        <div class="field"><label>End Time</label><input name="endTime" type="time" value="${esc(toInputTime24(t.endTime || '17:00'))}"></div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn gold" type="submit">Update & Auto Sync</button></div>
+    </form>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('editTaskForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const startDate = f.get('startDate');
+    const endDate = f.get('endDate');
+    const rangeErr = validateDateRange(startDate, endDate);
+    if (rangeErr) return toast(rangeErr);
+
+    const stage = f.get('workflowStage');
+    if (stage !== t.workflowStage && !canApproveStage(stage)) {
+      return toast('Only authorized officers can approve/complete tasks');
+    }
+
+    const prevOwner = t.ownerId || t.assignedTo;
+    const nextOwner = f.get('ownerId');
+    t.title = f.get('title').trim();
+    t.ownerId = nextOwner;
+    t.assignedTo = nextOwner;
+    t.date = startDate;
+    t.due = endDate;
+    t.startDate = startDate;
+    t.startTime = formatTimeAMPM(f.get('startTime'));
+    t.endDate = endDate;
+    t.endTime = formatTimeAMPM(f.get('endTime'));
+    t.workflowStage = stage;
+    t.updatedAt = Date.now();
+    t._pendingSync = true;
+
+    save();
+    const alerts = [];
+    if (nextOwner !== prevOwner && nextOwner !== current.id) {
+      alerts.push(pushAlert(nextOwner, 'Task Reassigned', `${current.name} reassigned "${t.title}" to you`));
+    }
+    const aud = recordAudit('EDIT', 'Task', t.id, `Updated "${t.title}" (Owner: ${memberName(nextOwner)}, Stage: ${stage})`);
+    const res = await apiPostVerified({ action: 'upsertTask', record: t, audit: aud, notifications: alerts });
+    closeModal();
+    if (res && res.ok) {
+      clearPendingFlag('tasks', t.id);
+      render();
+      toast('Updated & Auto Synced');
+    } else {
+      render();
+      toast('Saved locally; auto sync will retry automatically');
+    }
+  };
+}
+
+async function deleteTaskRecord(taskId) {
+  const t = (db.tasks || []).find(x => x.id === taskId);
+  if (!t || !canModifyRecord(t.ownerId, t.assignedTo)) return toast('Not permitted');
+  if (!confirm(`Delete task "${t.title}"?`)) return;
+
+  const prevList = [...db.tasks];
+  db.tasks = db.tasks.filter(x => x.id !== taskId);
+  save();
+  const aud = recordAudit('DELETE', 'Task', taskId, `Deleted task "${t.title}"`);
+  const res = await apiPostVerified({ action: 'deleteEntity', collection: 'Tasks', id: taskId, audit: aud });
+  if (res && res.ok) {
+    render();
+    toast('Deleted & Auto Synced');
+  } else {
+    db.tasks = prevList;
+    save();
+    render();
+    toast((res && res.error) || 'Failed to delete on Cloud');
+  }
 }
 
 function openAssignToMemberModal(preselectId = '') {
@@ -1276,7 +1756,7 @@ function openAssignToMemberModal(preselectId = '') {
         <div class="field"><label>End Date</label><input name="endDate" type="date" value="${dateToday()}"></div>
         <div class="field"><label>End Time</label><input name="endTime" type="time" value="17:00"></div>
       </div>
-      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn gold" type="submit">Assign & Notify</button></div>
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn gold" type="submit">Assign & Auto Sync</button></div>
     </form>
   `;
   document.getElementById('modal').classList.remove('hidden');
@@ -1289,6 +1769,9 @@ function openAssignToMemberModal(preselectId = '') {
     const startTime = formatTimeAMPM(f.get('startTime') || '09:00');
     const endDate = f.get('endDate') || startDate;
     const endTime = formatTimeAMPM(f.get('endTime') || '17:00');
+    const rangeErr = validateDateRange(startDate, endDate);
+    if (rangeErr) return toast(rangeErr);
+
     const rec = {
       id: uid('TSK'),
       title,
@@ -1302,128 +1785,353 @@ function openAssignToMemberModal(preselectId = '') {
       endDate,
       endTime,
       workflowStage: 'Task Assigned',
-      cycleNumber: String(db.activeCycle.cycleNumber || 1)
+      cycleNumber: String(db.activeCycle.cycleNumber || 1),
+      updatedAt: Date.now(),
+      _pendingSync: true
     };
     db.tasks.push(rec);
     save();
-    pushAlert(toId, 'Task Assigned to You', `${current.name} assigned "${title}" (${formatCleanDate(startDate)} ${startTime})`);
+    const ntf = pushAlert(toId, 'Task Assigned to You', `${current.name} assigned "${title}" (${formatCleanDate(startDate)} ${startTime})`);
+    const aud = recordAudit('ASSIGN', 'Task', rec.id, `Assigned "${title}" to ${memberName(toId)}`);
+    const res = await apiPostVerified({ action: 'upsertTask', record: rec, audit: aud, notifications: [ntf] });
     closeModal();
-    render();
-    await apiPost({ action: 'upsertTask', record: rec });
+    if (res && res.ok) {
+      clearPendingFlag('tasks', rec.id);
+      render();
+      toast('Assigned & Auto Synced');
+    } else {
+      render();
+      toast('Saved locally; auto sync will retry automatically');
+    }
   };
 }
 
 async function changeStage(taskId, stage) {
+  if (!canApproveStage(stage)) {
+    render();
+    return toast('Only Director / Team Lead / Admin can approve or complete tasks');
+  }
   const t = (db.tasks || []).find(x => x.id === taskId);
   if (!t) return;
+  const oldStage = t.workflowStage;
   t.workflowStage = stage;
+  t.updatedAt = Date.now();
+  t._pendingSync = true;
   save();
+
+  const alerts = [];
   if (t.assignedBy && t.assignedBy !== current.id) {
-    pushAlert(t.assignedBy, 'Task Stage Updated', `${current.name} moved "${t.title}" to ${stage}`);
+    alerts.push(pushAlert(t.assignedBy, 'Task Stage Updated', `${current.name} moved "${t.title}" to ${stage}`));
   }
-  render();
-  await apiPost({ action: 'upsertTask', record: t });
+  const aud = recordAudit('STAGE_CHANGE', 'Task', t.id, `"${t.title}" from ${oldStage} to ${stage}`);
+  const res = await apiPostVerified({ action: 'upsertTask', record: t, audit: aud, notifications: alerts });
+  if (res && res.ok) {
+    clearPendingFlag('tasks', t.id);
+    render();
+    toast('Stage updated & auto synced');
+  } else {
+    render();
+    toast('Saved locally; auto sync will retry automatically');
+  }
 }
 
 function plannerPage() {
-  const items = (db.planner || []).filter(x => x.owner === current.id || (effectiveRole === 'TeamLead' && x.owner !== 'DIR-01'));
-  return head(effectiveRole === 'TeamLead' ? 'My Working Plan' : 'Daily Notes', 'Daily working plan & notes', btnAdd('Add Plan / Note', 'openPlannerModal()')) + `
+  const items = (db.planner || []).filter(x =>
+    (x.owner === current.id || ['Director', 'TeamLead', 'Admin'].includes(effectiveRole)) &&
+    matchesCommonFilters(x, ['owner'], ['date', 'endDate'], 'period')
+  );
+
+  return head('Work Planner (Daily / Weekly / Monthly)', 'روزانہ، ہفتہ وار اور ماہانہ ورک پلان — خودکار کلاؤڈ سنک کے ساتھ', syncNowBtn() + ' ' + btnAdd('Add Plan', 'openPlannerModal()')) + `
     <section class="panel">
+      ${renderSearchFilterBar(true, ['Daily', 'Weekly', 'Monthly'], true)}
       ${items.length ? `<div class="quick-list">${items.map(x => `
         <div class="quick-item">
-          <div><b>${esc(x.title)}</b><small>${esc(formatCleanDate(x.date))} · ${esc(memberName(x.owner))}</small></div>
+          <div>
+            <b>${esc(x.title)}</b>
+            <small>${esc(x.period || 'Daily')} · Start: ${esc(formatCleanDate(x.date))} · End: ${esc(formatCleanDate(x.endDate || x.date))} · ${esc(memberName(x.owner))}</small>
+          </div>
           <button class="btn light small" onclick="togglePlanner('${esc(x.id)}')">${x.done ? 'Completed' : 'Mark Done'}</button>
         </div>
-      `).join('')}</div>` : '<div class="empty">No items yet.</div>'}
+      `).join('')}</div>` : '<div class="empty">No planner items yet.</div>'}
     </section>
   `;
 }
 
 function openPlannerModal() {
-  document.getElementById('modalTitle').textContent = 'Add Daily Plan / Note';
+  document.getElementById('modalTitle').textContent = 'Add Work Plan';
   document.getElementById('modalBody').innerHTML = `
     <form id="plForm">
-      <div class="field"><label>Details *</label><textarea name="title" required rows="3"></textarea></div>
-      <div class="field"><label>Date</label><input name="date" type="date" value="${dateToday()}" required></div>
-      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div>
+      <div class="field"><label>Plan Details *</label><textarea name="title" required rows="3"></textarea></div>
+      <div class="form-grid">
+        <div class="field"><label>Plan Type</label><select name="period"><option>Daily</option><option>Weekly</option><option>Monthly</option></select></div>
+        <div class="field"><label>Start Date</label><input name="date" type="date" value="${dateToday()}" required></div>
+        <div class="field"><label>End Date</label><input name="endDate" type="date" value="${dateToday()}" required></div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save & Auto Sync</button></div>
     </form>
   `;
   document.getElementById('modal').classList.remove('hidden');
-  document.getElementById('plForm').onsubmit = e => {
+  document.getElementById('plForm').onsubmit = async e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    db.planner.push({ id: uid('PLN'), title: f.get('title'), date: f.get('date'), owner: current.id, done: false });
+    const startDate = f.get('date');
+    const endDate = f.get('endDate') || startDate;
+    const rangeErr = validateDateRange(startDate, endDate);
+    if (rangeErr) return toast(rangeErr);
+
+    const rec = {
+      id: uid('PLN'),
+      title: f.get('title').trim(),
+      period: f.get('period') || 'Daily',
+      date: startDate,
+      endDate,
+      owner: current.id,
+      done: false,
+      updatedAt: Date.now(),
+      _pendingSync: true
+    };
+    db.planner.push(rec);
     save();
+    const aud = recordAudit('CREATE', 'Planner', rec.id, `${rec.period} plan: ${rec.title}`);
+    const res = await apiPostVerified({ action: 'upsertEntity', collection: 'Planner', record: rec, audit: aud });
     closeModal();
-    render();
-    toast('Saved');
+    if (res && res.ok) {
+      clearPendingFlag('planner', rec.id);
+      render();
+      toast('Saved & Auto Synced to Cloud');
+    } else {
+      render();
+      toast('Saved locally; auto sync will retry automatically');
+    }
   };
 }
 
-function togglePlanner(pid) {
+async function togglePlanner(pid) {
   const x = (db.planner || []).find(p => p.id === pid);
-  if (x) { x.done = !x.done; save(); render(); }
+  if (!x) return;
+  x.done = !x.done;
+  x.updatedAt = Date.now();
+  x._pendingSync = true;
+  save();
+  const aud = recordAudit('TOGGLE', 'Planner', pid, `${x.title} -> ${x.done ? 'Done' : 'Open'}`);
+  const res = await apiPostVerified({ action: 'upsertEntity', collection: 'Planner', record: x, audit: aud });
+  if (res && res.ok) {
+    clearPendingFlag('planner', pid);
+    render();
+    toast('Updated & auto synced');
+  } else {
+    render();
+    toast('Saved locally; auto sync will retry automatically');
+  }
 }
 
-function simpleCollectionPage(prop, title, sub, cloudCol) {
-  const arr = db[prop] || [];
-  const rows = arr.map(x => `
-    <tr>
-      <td><b>${esc(x.title || x.subject || '—')}</b><div class="muted">${esc(x.subtask || x.decisions || x.refNo || '')}</div></td>
-      <td>${esc(memberName(x.ownerId))}</td>
-      <td>${esc(formatCleanDate(x.due || x.date))}</td>
-      <td>${statusBadge(x.status || x.type || 'Active')}</td>
-    </tr>
-  `).join('');
+function collectionPage(prop, title, sub, cloudCol, prefix) {
+  const arr = (db[prop] || []).filter(x => matchesCommonFilters(x, ['ownerId', 'createdBy'], ['date', 'due', 'endDate'], 'status'));
+  const rows = arr.map(x => {
+    const canEdit = canModifyRecord(x.ownerId, x.createdBy);
+    const extraMeta = [
+      x.subtask ? `Subtask: ${x.subtask}` : '',
+      x.participants ? `Participants: ${x.participants}` : '',
+      x.letterNo ? `Letter #: ${x.letterNo}` : '',
+      x.pdfRef ? `PDF: ${x.pdfRef}` : '',
+      x.decisions || ''
+    ].filter(Boolean).join(' · ');
 
-  return head(title, sub, btnAdd('Add ' + title, `openGenericModal('${prop}','${title}','${cloudCol}')`)) + `
+    return `
+      <tr>
+        <td>
+          <b>${esc(x.title || x.subject || '—')}</b>
+          <div class="muted">${esc(extraMeta)}</div>
+        </td>
+        <td>${esc(memberName(x.ownerId || x.createdBy))}</td>
+        <td>${esc(formatCleanDate(x.due || x.date))}</td>
+        <td>${statusBadge(x.status || 'Active')}</td>
+        <td>
+          ${canEdit ? `
+            <button class="btn light small" onclick="openEditCollectionModal('${prop}','${esc(title)}','${cloudCol}','${esc(x.id)}')">Edit</button>
+            <button class="btn danger small" onclick="deleteCollectionRecord('${prop}','${cloudCol}','${esc(x.id)}')">Delete</button>
+          ` : '—'}
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  return head(title, sub, syncNowBtn() + ' ' + btnAdd('Add ' + title, `openGenericModal('${prop}','${title}','${cloudCol}','${prefix}')`)) + `
     <section class="panel">
+      ${renderSearchFilterBar(true, ['Active', 'In Progress', 'Pending', 'Completed'], true)}
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Title / Details</th><th>Owner</th><th>Date</th><th>Status</th></tr></thead>
-          <tbody>${rows || '<tr><td colspan="4" class="empty">No records yet</td></tr>'}</tbody>
+          <thead><tr><th>Title & Details</th><th>Owner</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="5" class="empty">No records yet</td></tr>'}</tbody>
         </table>
       </div>
     </section>
   `;
 }
 
-function openGenericModal(prop, title, cloudCol) {
-  const opts = `<option value="">Select</option>` + db.members.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+function extraFieldsHtml(cloudCol, item = {}) {
+  if (cloudCol === 'Projects') {
+    return `
+      <div class="form-grid">
+        <div class="field"><label>Subtasks</label><input name="subtask" value="${esc(item.subtask || '')}" placeholder="Phase 1, Phase 2..."></div>
+        <div class="field"><label>Deadline</label><input name="due" type="date" value="${esc(toIsoDatePKT(item.due || item.date) || addDaysStr(dateToday(), 7))}"></div>
+      </div>
+    `;
+  }
+  if (cloudCol === 'Meetings') {
+    return `
+      <div class="field"><label>Participants / شرکاء</label><input name="participants" value="${esc(item.participants || '')}" placeholder="Names of attendees..."></div>
+      <div class="field"><label>Agenda & Minutes / ایجنڈا و منٹس</label><textarea name="decisions" rows="3">${esc(item.decisions || '')}</textarea></div>
+    `;
+  }
+  if (cloudCol === 'Letters') {
+    return `
+      <div class="form-grid">
+        <div class="field"><label>Letter No. (Incoming/Outgoing)</label><input name="letterNo" value="${esc(item.letterNo || '')}" placeholder="EPD/LTR/2026-01"></div>
+        <div class="field"><label>PDF Attachment Name / Link</label><input name="pdfRef" value="${esc(item.pdfRef || '')}" placeholder="document-scan.pdf"></div>
+      </div>
+    `;
+  }
+  if (cloudCol === 'FollowUps') {
+    return `
+      <div class="field"><label>Next Follow-up Action / Reminder Note</label><textarea name="decisions" rows="2">${esc(item.decisions || '')}</textarea></div>
+    `;
+  }
+  return `<div class="field"><label>Notes / Decisions</label><textarea name="decisions" rows="3">${esc(item.decisions || '')}</textarea></div>`;
+}
+
+function openGenericModal(prop, title, cloudCol, prefix) {
+  const opts = `<option value="">Select</option>` + db.members.filter(m => m.role !== 'Admin').map(m => `<option value="${esc(m.id)}" ${m.id === current.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
   document.getElementById('modalTitle').textContent = 'Add ' + title;
   document.getElementById('modalBody').innerHTML = `
     <form id="genForm">
       <div class="field"><label>Title / Subject *</label><input name="title" required></div>
       <div class="form-grid">
-        <div class="field"><label>Member</label><select name="ownerId">${opts}</select></div>
-        <div class="field"><label>Date</label><input name="date" type="date" value="${dateToday()}"></div>
+        <div class="field"><label>Responsible Member</label><select name="ownerId">${opts}</select></div>
+        <div class="field"><label>Date</label><input name="date" type="date" value="${dateToday()}" required></div>
+        <div class="field"><label>Status</label><select name="status"><option>Active</option><option>In Progress</option><option>Pending</option><option>Completed</option></select></div>
       </div>
-      <div class="field"><label>Notes / Decisions / Reference</label><textarea name="decisions" rows="3"></textarea></div>
-      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div>
+      ${extraFieldsHtml(cloudCol)}
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save & Auto Sync</button></div>
     </form>
   `;
   document.getElementById('modal').classList.remove('hidden');
   document.getElementById('genForm').onsubmit = async e => {
     e.preventDefault();
-    const rec = { id: uid(cloudCol.slice(0, 3).toUpperCase()), ...Object.fromEntries(new FormData(e.target)), createdBy: current.id };
+    const dataObj = Object.fromEntries(new FormData(e.target));
+    const startD = dataObj.date || dateToday();
+    const endD = dataObj.due || startD;
+    const rangeErr = validateDateRange(startD, endD);
+    if (rangeErr) return toast(rangeErr);
+
+    const rec = {
+      id: uid(prefix),
+      ...dataObj,
+      ownerId: dataObj.ownerId || current.id,
+      createdBy: current.id,
+      updatedAt: Date.now(),
+      _pendingSync: true
+    };
     db[prop] = db[prop] || [];
     db[prop].push(rec);
     save();
+    const aud = recordAudit('CREATE', title, rec.id, `Created "${rec.title}"`);
+    const res = await apiPostVerified({ action: 'upsertEntity', collection: cloudCol, record: rec, audit: aud });
     closeModal();
-    render();
-    toast('Saved');
-    await apiPost({ action: 'upsertEntity', collection: cloudCol, record: rec });
+    if (res && res.ok) {
+      clearPendingFlag(prop, rec.id);
+      render();
+      toast(`${title} saved & auto synced`);
+    } else {
+      render();
+      toast('Saved locally; auto sync will retry automatically');
+    }
   };
 }
 
+function openEditCollectionModal(prop, title, cloudCol, id) {
+  const item = (db[prop] || []).find(x => String(x.id) === String(id));
+  if (!item) return;
+  const opts = db.members.filter(m => m.role !== 'Admin').map(m => `<option value="${esc(m.id)}" ${m.id === item.ownerId ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
+
+  document.getElementById('modalTitle').textContent = 'Edit ' + title;
+  document.getElementById('modalBody').innerHTML = `
+    <form id="editGenForm">
+      <div class="field"><label>Title / Subject *</label><input name="title" value="${esc(item.title || item.subject || '')}" required></div>
+      <div class="form-grid">
+        <div class="field"><label>Responsible Member</label><select name="ownerId">${opts}</select></div>
+        <div class="field"><label>Date</label><input name="date" type="date" value="${esc(toIsoDatePKT(item.date) || dateToday())}" required></div>
+        <div class="field"><label>Status</label><select name="status">${['Active', 'In Progress', 'Pending', 'Completed'].map(s => `<option ${item.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+      </div>
+      ${extraFieldsHtml(cloudCol, item)}
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn gold" type="submit">Update & Auto Sync</button></div>
+    </form>
+  `;
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('editGenForm').onsubmit = async e => {
+    e.preventDefault();
+    const dataObj = Object.fromEntries(new FormData(e.target));
+    const startD = dataObj.date || dateToday();
+    const endD = dataObj.due || startD;
+    const rangeErr = validateDateRange(startD, endD);
+    if (rangeErr) return toast(rangeErr);
+
+    Object.assign(item, dataObj, { updatedAt: Date.now(), _pendingSync: true });
+    save();
+    const aud = recordAudit('EDIT', title, item.id, `Updated "${item.title}"`);
+    const res = await apiPostVerified({ action: 'upsertEntity', collection: cloudCol, record: item, audit: aud });
+    closeModal();
+    if (res && res.ok) {
+      clearPendingFlag(prop, item.id);
+      render();
+      toast(`${title} updated & auto synced`);
+    } else {
+      render();
+      toast('Saved locally; auto sync will retry automatically');
+    }
+  };
+}
+
+async function deleteCollectionRecord(prop, cloudCol, id) {
+  const item = (db[prop] || []).find(x => String(x.id) === String(id));
+  if (!item || !canModifyRecord(item.ownerId, item.createdBy)) return toast('Not permitted');
+  if (!confirm(`Delete "${item.title || 'record'}"?`)) return;
+
+  const prev = [...db[prop]];
+  db[prop] = db[prop].filter(x => String(x.id) !== String(id));
+  save();
+  const aud = recordAudit('DELETE', cloudCol, id, `Deleted "${item.title || id}"`);
+  const res = await apiPostVerified({ action: 'deleteEntity', collection: cloudCol, id, audit: aud });
+  if (res && res.ok) {
+    render();
+    toast('Deleted & auto synced');
+  } else {
+    db[prop] = prev;
+    save();
+    render();
+    toast((res && res.error) || 'Failed to delete on Cloud');
+  }
+}
+
 function leavesPage() {
-  const list = db.leaves || [];
-  return head('Leave & Availability', 'Leave, field visit & availability log', btnAdd('Update Status', 'openLeaveModal()')) + `
+  const list = (db.leaves || []).filter(x => matchesCommonFilters(x, ['userId'], ['date', 'endDate'], 'status'));
+  const canApproveLeave = ['Director', 'TeamLead', 'Admin'].includes(effectiveRole);
+
+  return head('Leave & Availability', 'Leave requests, approvals & availability log', syncNowBtn() + ' ' + btnAdd('Request / Update Status', 'openLeaveModal()')) + `
     <section class="panel">
+      ${renderSearchFilterBar(true, ['Available', 'Leave', 'Field Visit', 'In Meeting', 'Approved', 'Pending'], true)}
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Member</th><th>Date</th><th>Status</th><th>Note</th></tr></thead>
-          <tbody>${list.map(x => `<tr><td>${esc(memberName(x.userId))}</td><td>${esc(formatCleanDate(x.date))}</td><td>${statusBadge(x.status)}</td><td>${esc(x.note || '—')}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No entries yet</td></tr>'}</tbody>
+          <thead><tr><th>Member</th><th>Date</th><th>Status</th><th>Note</th><th>Approval</th></tr></thead>
+          <tbody>${list.map(x => `
+            <tr>
+              <td>${esc(memberName(x.userId))}</td>
+              <td>${esc(formatCleanDate(x.date))}</td>
+              <td>${statusBadge(x.status)}</td>
+              <td>${esc(x.note || '—')}</td>
+              <td>${canApproveLeave && x.status !== 'Approved' ? `<button class="btn light small" onclick="approveLeaveRecord('${esc(x.id)}')">Approve</button>` : '—'}</td>
+            </tr>
+          `).join('') || '<tr><td colspan="5" class="empty">No entries yet</td></tr>'}</tbody>
         </table>
       </div>
     </section>
@@ -1431,35 +2139,97 @@ function leavesPage() {
 }
 
 function openLeaveModal() {
-  document.getElementById('modalTitle').textContent = 'Update Availability';
+  document.getElementById('modalTitle').textContent = 'Update Availability / Leave Request';
   document.getElementById('modalBody').innerHTML = `
     <form id="lvForm">
       <div class="field"><label>Status</label><select name="status"><option>Available</option><option>Leave</option><option>Field Visit</option><option>In Meeting</option></select></div>
       <div class="field"><label>Date</label><input name="date" type="date" value="${dateToday()}" required></div>
       <div class="field"><label>Note</label><input name="note"></div>
-      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div>
+      <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save & Auto Sync</button></div>
     </form>
   `;
   document.getElementById('modal').classList.remove('hidden');
   document.getElementById('lvForm').onsubmit = async e => {
     e.preventDefault();
-    const rec = { id: uid('LVE'), userId: current.id, ...Object.fromEntries(new FormData(e.target)) };
+    const rec = {
+      id: uid('LVE'),
+      userId: current.id,
+      ...Object.fromEntries(new FormData(e.target)),
+      updatedAt: Date.now(),
+      _pendingSync: true
+    };
     db.leaves.push(rec);
     save();
+    const aud = recordAudit('CREATE', 'Leave', rec.id, `${rec.status} on ${rec.date}`);
+    const res = await apiPostVerified({ action: 'upsertEntity', collection: 'Leaves', record: rec, audit: aud });
     closeModal();
-    render();
-    toast('Saved');
-    await apiPost({ action: 'upsertEntity', collection: 'Leaves', record: rec });
+    if (res && res.ok) {
+      clearPendingFlag('leaves', rec.id);
+      render();
+      toast('Status saved & auto synced');
+    } else {
+      render();
+      toast('Saved locally; auto sync will retry automatically');
+    }
   };
 }
 
+async function approveLeaveRecord(id) {
+  if (!['Director', 'TeamLead', 'Admin'].includes(effectiveRole)) return toast('Not permitted');
+  const item = (db.leaves || []).find(x => x.id === id);
+  if (!item) return;
+  item.status = 'Approved';
+  item.updatedAt = Date.now();
+  item._pendingSync = true;
+  save();
+  const ntf = pushAlert(item.userId, 'Leave Approved', `Approved for ${formatCleanDate(item.date)}`);
+  const aud = recordAudit('APPROVE_LEAVE', 'Leave', id, `Approved leave for ${memberName(item.userId)}`);
+  const res = await apiPostVerified({ action: 'upsertEntity', collection: 'Leaves', record: item, audit: aud, notifications: [ntf] });
+  if (res && res.ok) {
+    clearPendingFlag('leaves', id);
+    render();
+    toast('Leave approved & auto synced');
+  } else {
+    render();
+    toast('Saved locally; auto sync will retry automatically');
+  }
+}
+
+function auditTrailPage() {
+  const logs = (db.logs || []).filter(l => matchesCommonFilters(l, ['actorId'], [], 'actionType'));
+  return head('Activity History / Audit Trail', 'مکمل ہسٹری: کس نے بنایا، اسائن کیا، اسٹیٹس بدلا، ہدایت دی، ترمیم کی اور کب ہوئی') + `
+    <section class="panel">
+      ${renderSearchFilterBar(true, ['CREATE', 'EDIT', 'DELETE', 'ASSIGN', 'STAGE_CHANGE', 'COMMENT', 'SCHEDULE_LEAD', 'EVALUATE_LEAD'], false)}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>When (PKT)</th><th>User & Role</th><th>Action</th><th>Details</th></tr></thead>
+          <tbody>${logs.map(l => `
+            <tr>
+              <td>${esc(l.timestamp)}</td>
+              <td><b>${esc(l.actorName)}</b> <span class="muted">(${esc(l.role)})</span></td>
+              <td>${statusBadge(l.actionType)}</td>
+              <td>${esc(l.details)}</td>
+            </tr>
+          `).join('') || '<tr><td colspan="4" class="empty">No audit entries yet</td></tr>'}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
 function reportsPage() {
-  const ts = db.tasks || [];
+  const ts = (db.tasks || []).filter(t => matchesCommonFilters(t, ['ownerId', 'assignedTo'], ['startDate', 'endDate', 'due', 'date'], 'workflowStage'));
   const approved = ts.filter(t => t.workflowStage === 'Approved / Completed').length;
   const pct = ts.length ? Math.round((approved / ts.length) * 100) : 0;
-  return head('Reports & Performance', `Cycle #${db.activeCycle.cycleNumber} · Lead: ${esc(memberName(db.activeCycle.currentLeadId))}`) + `
+
+  return head(
+    'Reports & Performance Export',
+    `Cycle #${db.activeCycle.cycleNumber} · Lead: ${esc(memberName(db.activeCycle.currentLeadId))}`,
+    `<button class="btn light" onclick="exportTasksCsv()">⬇ Export Excel / CSV</button> <button class="btn" onclick="window.print()">🖨 Print / Save PDF</button>`
+  ) + `
+    ${renderSearchFilterBar(true, WORKFLOW_STAGES, true)}
     <div class="stats">
-      ${stat('Total Tasks', ts.length, 'All records', 'tasks')}
+      ${stat('Filtered Tasks', ts.length, 'Matching records', 'tasks')}
       ${stat('Approved', approved, 'Completed', 'tasks')}
       ${stat('Approval Rate', pct + '%', 'Completion', 'reports')}
       ${stat('Cycle Day', `${getCycleDay()} / 15`, 'Active cycle', 'team_schedule')}
@@ -1472,46 +2242,94 @@ function reportsPage() {
         return `<div class="report-row"><b>${esc(st)}</b><div class="progress"><i style="width:${w}%"></i></div><span>${n}</span></div>`;
       }).join('')}
     </section>
+    <section class="panel">
+      <h3>Member Performance Summary</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Member</th><th>Assigned/Owned</th><th>Completed</th><th>Pending</th></tr></thead>
+          <tbody>
+            ${db.members.filter(m => m.active !== false && m.role !== 'Admin').map(m => {
+              const mt = ts.filter(t => String(t.ownerId) === String(m.id) || String(t.assignedTo) === String(m.id));
+              const md = mt.filter(t => t.workflowStage === 'Approved / Completed').length;
+              return `<tr><td><b>${esc(m.name)}</b></td><td>${mt.length}</td><td>${md}</td><td>${mt.length - md}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
   `;
+}
+
+function exportTasksCsv() {
+  const rows = [['ID', 'Title', 'Member', 'Start Date', 'Start Time', 'End Date', 'End Time', 'Stage']];
+  (db.tasks || []).forEach(t => {
+    rows.push([
+      t.id,
+      t.title,
+      memberName(t.ownerId || t.assignedTo),
+      formatCleanDate(t.startDate || t.date),
+      formatTimeAMPM(t.startTime || '09:00'),
+      formatCleanDate(t.endDate || t.due || t.date),
+      formatTimeAMPM(t.endTime || '17:00'),
+      t.workflowStage || 'Task Assigned'
+    ]);
+  });
+  const csv = rows.map(r => r.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `epd-report-${dateToday()}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('CSV / Excel report downloaded');
 }
 
 function adminPage() {
   const leadCandidates = db.members.filter(m => m.role !== 'Director' && m.role !== 'Admin');
-  return head('Admin Control', 'Full system control: members, roles, PINs, cycle & cloud sync', `<button class="btn gold" onclick="openCloudModal()">Drive Sync URL</button>`) + `
+  const backups = db.backups || [];
+
+  return head('Admin Control', 'Full system control, cloud backups, restore & auto sync') + `
     <section class="panel">
       <h3>1. Team Lead & Cycle Dates</h3>
       <div class="form-grid">
         <div class="field"><label>Current Team Lead</label><select id="admLeadSel">${leadCandidates.map(m => `<option value="${esc(m.id)}" ${m.id === db.activeCycle.currentLeadId ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
-        <div class="field"><label>Start Date</label><input id="admStart" type="date" value="${esc(db.activeCycle.startDate || dateToday())}"></div>
-        <div class="field"><label>End Date</label><input id="admEnd" type="date" value="${esc(db.activeCycle.endDate || addDaysStr(dateToday(), 14))}"></div>
-        <div class="field"><label>Next Lead (Midnight Effective)</label><select id="admNextLead"><option value="">None</option>${leadCandidates.map(m => `<option value="${esc(m.id)}" ${m.id === db.activeCycle.pendingLeadId ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
+        <div class="field"><label>Start Date</label><input id="admStart" type="date" value="${esc(toIsoDatePKT(db.activeCycle.startDate) || dateToday())}"></div>
+        <div class="field"><label>End Date</label><input id="admEnd" type="date" value="${esc(toIsoDatePKT(db.activeCycle.endDate) || addDaysStr(dateToday(), 14))}"></div>
+        <div class="field"><label>Next Lead (12:00 AM PKT)</label><select id="admNextLead"><option value="">None</option>${leadCandidates.map(m => `<option value="${esc(m.id)}" ${m.id === db.activeCycle.pendingLeadId ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
       </div>
-      <button class="btn" onclick="saveAdminCycle()">Save Cycle Settings</button>
+      <button class="btn" onclick="saveAdminCycle()">Save & Auto Sync Cycle</button>
     </section>
 
     <section class="panel">
-      <h3>2. Members, Roles & PINs</h3>
+      <h3>2. Members, Roles & PINs (Server Verified)</h3>
       <div class="form-grid">
         <div class="field"><label>ID</label><input id="admMemId" placeholder="SDD-06"></div>
         <div class="field"><label>Name</label><input id="admMemName" placeholder="Full Name"></div>
         <div class="field"><label>Role</label><select id="admMemRole"><option>Team Member</option><option>Secretary</option><option>Director</option></select></div>
-        <div class="field"><label>PIN</label><input id="admMemPin" placeholder="4-digit PIN"></div>
+        <div class="field"><label>PIN (leave blank to keep existing)</label><input id="admMemPin" type="password" placeholder="4-digit PIN"></div>
       </div>
-      <button class="btn gold" onclick="saveAdminMember()">Save Member</button>
+      <button class="btn gold" onclick="saveAdminMember()">Save Member on Cloud</button>
       <div class="table-wrap" style="margin-top:14px">
         <table>
-          <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>PIN</th><th>Lead</th></tr></thead>
-          <tbody>${db.members.map(m => `<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td>${esc(m.pin || '—')}</td><td>${m.id === db.activeCycle.currentLeadId ? '<b>Active Lead</b>' : '—'}</td></tr>`).join('')}</tbody>
+          <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Lead</th></tr></thead>
+          <tbody>${db.members.map(m => `<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td>${m.id === db.activeCycle.currentLeadId ? '<b>Active Lead</b>' : '—'}</td></tr>`).join('')}</tbody>
         </table>
       </div>
     </section>
 
     <section class="panel">
-      <h3>3. System Backup & Reset</h3>
-      <div class="actions">
-        <button class="btn light" onclick="exportBackup()">Export JSON</button>
-        <button class="btn danger" onclick="resetSystem()">Reset System Data</button>
+      <h3>3. Cloud Backup, Restore & Safe Reset</h3>
+      <div class="actions" style="margin-bottom:14px;">
+        <button class="btn" onclick="triggerCloudBackup('Manual Backup')">Create Cloud Snapshot Now</button>
+        <button class="btn light" onclick="exportBackup()">Export Local JSON</button>
+        <button class="btn danger" onclick="backupAndResetSystem()">Backup Cloud & Reset System</button>
       </div>
+      ${backups.length ? `<div class="quick-list">${backups.slice().reverse().map(b => `
+        <div class="quick-item">
+          <div><b>${esc(b.label || b.id)}</b><small>${esc(b.createdAt || '')}</small></div>
+          <button class="btn light small" onclick="restoreCloudBackup('${esc(b.id)}')">Restore Snapshot</button>
+        </div>
+      `).join('')}</div>` : '<div class="muted">No cloud snapshots listed yet.</div>'}
     </section>
   `;
 }
@@ -1521,10 +2339,14 @@ async function saveAdminCycle() {
   const startDate = document.getElementById('admStart').value || dateToday();
   const endDate = document.getElementById('admEnd').value || addDaysStr(startDate, 14);
   const nextLead = document.getElementById('admNextLead').value;
+  const rangeErr = validateDateRange(startDate, endDate);
+  if (rangeErr) return toast(rangeErr);
 
   db.activeCycle.currentLeadId = leadId;
   db.activeCycle.startDate = startDate;
   db.activeCycle.endDate = endDate;
+  db.activeCycle.updatedAt = Date.now();
+  db.activeCycle._pendingSync = true;
   if (nextLead) {
     db.activeCycle.pendingLeadId = nextLead;
     db.activeCycle.pendingLeadEffectiveDate = addDaysStr(dateToday(), 1);
@@ -1534,9 +2356,17 @@ async function saveAdminCycle() {
   }
   save();
   initLogin();
-  await apiPost({ action: 'setLead', record: { ...db.activeCycle } });
-  toast('Cycle settings saved');
-  render();
+  const aud = recordAudit('ADMIN_CYCLE', 'Cycle', db.activeCycle.id, `Lead: ${memberName(leadId)}`);
+  const res = await apiPostVerified({ action: 'setLead', record: { ...db.activeCycle }, audit: aud });
+  if (res && res.ok) {
+    delete db.activeCycle._pendingSync;
+    save();
+    render();
+    toast('Cycle settings saved & auto synced');
+  } else {
+    render();
+    toast('Saved locally; auto sync will retry automatically');
+  }
 }
 
 async function saveAdminMember() {
@@ -1545,18 +2375,69 @@ async function saveAdminMember() {
   const role = document.getElementById('admMemRole').value;
   const pin = document.getElementById('admMemPin').value.trim();
   if (!id || !name) return toast('Enter ID and Name');
-  const idx = db.members.findIndex(m => m.id === id);
-  const oldPin = idx >= 0 ? db.members[idx].pin : '1234';
-  const rec = { id, name, role, pin: pin || oldPin, active: true };
-  if (idx >= 0) db.members[idx] = rec;
-  else db.members.push(rec);
-  save();
-  initLogin();
-  toast('Member saved');
-  document.getElementById('admMemId').value = '';
-  document.getElementById('admMemName').value = '';
-  document.getElementById('admMemPin').value = '';
-  render();
+
+  const aud = recordAudit('UPSERT_MEMBER', 'Member', id, `${name} (${role})`);
+  const res = await apiPostVerified({
+    action: 'upsertMember',
+    member: { id, name, role, pin, active: true },
+    audit: aud
+  });
+  if (res && res.ok) {
+    const idx = db.members.findIndex(m => m.id === id);
+    const cleanRec = { id, name, role, active: true };
+    if (idx >= 0) db.members[idx] = cleanRec;
+    else db.members.push(cleanRec);
+    save();
+    initLogin();
+    document.getElementById('admMemId').value = '';
+    document.getElementById('admMemName').value = '';
+    document.getElementById('admMemPin').value = '';
+    render();
+    toast('Member saved & auto synced');
+  } else {
+    toast((res && res.error) || 'Failed to save member on Cloud');
+  }
+}
+
+async function triggerCloudBackup(label = 'Snapshot') {
+  const res = await apiPostVerified({ action: 'createBackup', label });
+  if (res && res.ok) {
+    const boot = await apiGetBootstrap();
+    if (boot && boot.ok) applyCloudData(boot);
+    render();
+    toast('Cloud backup snapshot created');
+  } else {
+    toast((res && res.error) || 'Cloud backup failed');
+  }
+}
+
+async function restoreCloudBackup(backupId) {
+  if (!confirm(`Restore snapshot ${backupId}? Current state will be backed up first.`)) return;
+  const res = await apiPostVerified({ action: 'restoreBackup', backupId });
+  if (res && res.ok) {
+    const boot = await apiGetBootstrap();
+    if (boot && boot.ok) applyCloudData(boot);
+    render();
+    toast('Restored from Cloud backup');
+  } else {
+    toast((res && res.error) || 'Restore failed');
+  }
+}
+
+async function backupAndResetSystem() {
+  if (!confirm('Create a Cloud backup first and then reset system data?')) return;
+  const res = await apiPostVerified({ action: 'backupAndReset' });
+  if (res && res.ok) {
+    db = structuredClone(seed);
+    save();
+    const boot = await apiGetBootstrap();
+    if (boot && boot.ok) applyCloudData(boot);
+    initLogin();
+    render();
+    toast('Cloud backup saved & system reset completed');
+  } else {
+    toast((res && res.error) || 'Reset aborted: Cloud backup failed');
+  }
 }
 
 function exportBackup() {
@@ -1566,39 +2447,6 @@ function exportBackup() {
   a.download = 'epd-office-backup-' + dateToday() + '.json';
   a.click();
   URL.revokeObjectURL(a.href);
-}
-
-function resetSystem() {
-  if (!confirm('Reset all local data to default EPD configuration?')) return;
-  db = structuredClone(seed);
-  save();
-  initLogin();
-  render();
-  toast('System reset complete');
-}
-
-function openCloudModal() {
-  document.getElementById('modalTitle').textContent = 'Google Apps Script Cloud Sync';
-  document.getElementById('modalBody').innerHTML = `
-    <div class="field"><label>Web App URL (/exec)</label><input id="cloudUrlInput" value="${esc(getSyncUrl())}" placeholder="https://script.google.com/macros/s/.../exec"></div>
-    <div class="modal-actions">
-      <button class="btn light" onclick="closeModal()">Cancel</button>
-      <button class="btn" onclick="saveCloudUrl()">Save & Sync</button>
-    </div>
-  `;
-  document.getElementById('modal').classList.remove('hidden');
-}
-
-async function saveCloudUrl() {
-  db.scriptUrl = document.getElementById('cloudUrlInput').value.trim() || DEFAULT_SYNC_URL;
-  save();
-  closeModal();
-  const data = await apiGetBootstrap();
-  if (data && data.ok) {
-    applyCloudData(data);
-    toast('Synced with Cloud Backend');
-    render();
-  }
 }
 
 function closeModal() { document.getElementById('modal').classList.add('hidden'); }
