@@ -782,10 +782,65 @@ function initLogin() {
 }
 
 async function attemptLogin(userId, pin) {
-  if (!pin) {
-    toast('Please enter PIN');
+  const cleanId = String(userId || '').trim();
+  const cleanPin = String(pin || '').trim();
+  if (!cleanId || !cleanPin) {
+    toast('Please enter User and PIN');
     return;
   }
+  setSyncBadge('Verifying...');
+  try {
+    const res = await fetch(getSyncUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'login',
+        auth: { userId: cleanId, pin: cleanPin, role: 'Guest' }
+      })
+    });
+    const text = await res.text();
+    let authRes = null;
+    try {
+      authRes = JSON.parse(text);
+    } catch (parseErr) {
+      setSyncBadge('Server Response Error');
+      toast('Unexpected server response: ' + text.slice(0, 90));
+      return;
+    }
+
+    if (!authRes || !authRes.ok || !authRes.user) {
+      setSyncBadge('Login Failed');
+      toast((authRes && authRes.error) || 'Invalid credentials');
+      return;
+    }
+
+    current = { ...authRes.user };
+    currentPin = cleanPin;
+    evaluateScheduledLeadTransitions();
+
+    if (current.role === 'Admin' || authRes.effectiveRole === 'Admin') {
+      effectiveRole = 'Admin';
+    } else if (current.role === 'Director' || authRes.effectiveRole === 'Director') {
+      effectiveRole = 'Director';
+    } else if (authRes.effectiveRole === 'TeamLead' || current.id === db.activeCycle.currentLeadId) {
+      effectiveRole = 'TeamLead';
+    } else {
+      effectiveRole = current.role || 'Team Member';
+    }
+
+    try {
+      const boot = await apiGetBootstrap();
+      if (boot && boot.ok) applyCloudData(boot);
+    } catch (e) {}
+
+    await flushRetryQueue();
+    onAuthenticated();
+    startAutoSyncLoop();
+  } catch (err) {
+    setSyncBadge('Connection Error');
+    toast('Login request failed: ' + (err.message || err));
+  }
+}
   setSyncBadge('Verifying...');
   const authRes = await apiPostVerified({
     action: 'login',
