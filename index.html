@@ -186,7 +186,7 @@ td{color:#35445b}
     <main class="main" id="main"></main>
   </div>
 
-  <div class="footer-note">EPD Office Management System · Auto Save & Auto Sync (PKT)</div>
+  <div class="footer-note">EPD Office Management System · Live Cloud Auto Save & Auto Sync (PKT)</div>
 </div>
 
 <div id="modal" class="modal hidden">
@@ -201,9 +201,9 @@ td{color:#35445b}
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbwVG-j7t7RwSug441Na7MFRk4xVTL9S-wdD8myH0HD3rJYkaqCDMge7Dd1ZTSRDgegQEg/exec';
+const LIVE_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbwVG-j7t7RwSug441Na7MFRk4xVTL9S-wdD8myH0HD3rJYkaqCDMge7Dd1ZTSRDgegQEg/exec';
 const PKT_TZ = 'Asia/Karachi';
-const KEY = 'epd_office_system_v13';
+const KEY = 'epd_office_system_v14_live';
 
 const WORKFLOW_STAGES = [
   'Task Assigned',
@@ -227,7 +227,20 @@ const EPD_MEMBERS = [
 
 const ADMIN_USER = { id: 'ADM-HIDDEN', name: 'System Admin', role: 'Admin', active: true };
 
-// پاکستانی وقت (PKT) میں موجودہ تاریخ YYYY-MM-DD
+// پرانے لوکل کیشے کو ختم کر کے صرف نئی لائیو کلید استعمال کریں
+(function purgeStaleStorageKeys() {
+  try {
+    const toRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('epd_office_') && k !== KEY) {
+        toRemove.push(k);
+      }
+    }
+    toRemove.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+})();
+
 function dateToday() {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: PKT_TZ, year: 'numeric', month: '2-digit', day: '2-digit'
@@ -333,13 +346,12 @@ function toInputTime24(t) {
   return '09:00';
 }
 
-// ہر صارف کے لیے خودکار طور پر مقرر شدہ کلاؤڈ لنک
 function getSyncUrl() {
-  return DEFAULT_SYNC_URL;
+  return LIVE_CLOUD_URL;
 }
 
 const seed = {
-  scriptUrl: DEFAULT_SYNC_URL,
+  scriptUrl: LIVE_CLOUD_URL,
   lastSyncAt: '',
   members: structuredClone(EPD_MEMBERS),
   activeCycle: {
@@ -383,7 +395,7 @@ function load() {
     return {
       ...structuredClone(seed),
       ...raw,
-      scriptUrl: DEFAULT_SYNC_URL,
+      scriptUrl: LIVE_CLOUD_URL,
       members: cleanMembers,
       activeCycle: { ...structuredClone(seed.activeCycle), ...(raw.activeCycle || {}) },
       retryQueue: Array.isArray(raw.retryQueue) ? raw.retryQueue : []
@@ -395,7 +407,7 @@ function load() {
 
 function save() {
   try {
-    db.scriptUrl = DEFAULT_SYNC_URL;
+    db.scriptUrl = LIVE_CLOUD_URL;
     localStorage.setItem(KEY, JSON.stringify(db));
   } catch (e) {}
 }
