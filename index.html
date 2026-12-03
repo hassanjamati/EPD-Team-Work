@@ -83,7 +83,6 @@ td{color:#35445b}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .form-grid .wide{grid-column:1/-1}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-.notice{padding:12px;border-radius:10px;background:#fff8e7;color:#785800;font-size:12px;line-height:1.6;margin-bottom:14px}
 .toast{position:fixed;right:20px;bottom:20px;background:#142d55;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:20}
 .report-row{display:grid;grid-template-columns:170px 1fr 45px;gap:10px;align-items:center;margin:12px 0;font-size:13px}
 .report-row .progress{margin:0}
@@ -170,7 +169,7 @@ td{color:#35445b}
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const KEY = 'epd_office_system_v6';
+const KEY = 'epd_office_system_v7';
 const WORKFLOW_STAGES = [
   'Task Assigned',
   'In Progress',
@@ -271,12 +270,6 @@ function toast(s) {
   t._tm = setTimeout(() => t.classList.add('hidden'), 2800);
 }
 
-function requestPushPermissionIfNeeded() {
-  if ('Notification' in window && Notification.permission === 'default') {
-    Notification.requestPermission().catch(() => {});
-  }
-}
-
 function pushAlert(targetUserId, title, body) {
   const n = {
     id: uid('NTF'),
@@ -289,13 +282,9 @@ function pushAlert(targetUserId, title, body) {
   db.notifications = db.notifications || [];
   db.notifications.unshift(n);
   save();
-
   if (current && current.id === targetUserId) {
     updateNotifBadge();
     toast(`${title}: ${body}`);
-    if ('Notification' in window && Notification.permission === 'granted') {
-      try { new Notification(title, { body }); } catch (e) {}
-    }
   }
 }
 
@@ -329,6 +318,37 @@ function openNotificationsModal() {
   document.getElementById('modal').classList.remove('hidden');
 }
 
+function mergeById(localArr = [], cloudArr = []) {
+  const map = new Map();
+  (localArr || []).forEach(x => { if (x && x.id) map.set(String(x.id), x); });
+  (cloudArr || []).forEach(x => { if (x && x.id) map.set(String(x.id), { ...(map.get(String(x.id)) || {}), ...x }); });
+  return Array.from(map.values());
+}
+
+function applyCloudData(data) {
+  if (!data || !data.ok) return;
+  if (data.activeCycle && data.activeCycle.currentLeadId) {
+    db.activeCycle = {
+      ...db.activeCycle,
+      cycleNumber: Number(data.activeCycle.cycleNumber || db.activeCycle.cycleNumber || 1),
+      startDate: data.activeCycle.startDate || db.activeCycle.startDate,
+      endDate: data.activeCycle.endDate || db.activeCycle.endDate,
+      currentLeadId: data.activeCycle.currentLeadId,
+      pendingLeadId: data.activeCycle.pendingLeadId || '',
+      pendingLeadEffectiveDate: data.activeCycle.pendingLeadEffectiveDate || ''
+    };
+  }
+  if (Array.isArray(data.schedules)) db.schedules = mergeById(db.schedules, data.schedules);
+  if (Array.isArray(data.tasks)) db.tasks = mergeById(db.tasks, data.tasks);
+  if (Array.isArray(data.comments)) db.comments = mergeById(db.comments, data.comments);
+  if (Array.isArray(data.projects)) db.projects = mergeById(db.projects, data.projects);
+  if (Array.isArray(data.meetings)) db.meetings = mergeById(db.meetings, data.meetings);
+  if (Array.isArray(data.letters)) db.documents = mergeById(db.documents, data.letters);
+  if (Array.isArray(data.followUps)) db.followups = mergeById(db.followups, data.followUps);
+  if (Array.isArray(data.leaves)) db.leaves = mergeById(db.leaves, data.leaves);
+  save();
+}
+
 function evaluateScheduledLeadTransitions() {
   const c = db.activeCycle;
   const today = dateToday();
@@ -342,17 +362,6 @@ function evaluateScheduledLeadTransitions() {
     c.pendingLeadId = '';
     c.pendingLeadEffectiveDate = '';
     changed = true;
-    pushAlert(c.currentLeadId, 'Team Lead Active', `You are now Team Lead for Cycle #${c.cycleNumber}.`);
-  }
-
-  if (c.endDate && today >= c.endDate && !c.pendingLeadId) {
-    const dir = db.members.find(m => m.role === 'Director');
-    if (dir) {
-      const existsToday = (db.notifications || []).some(n => n.to === dir.id && n.title === 'Cycle End — Select Next Lead' && n.createdAt.startsWith(today));
-      if (!existsToday) {
-        pushAlert(dir.id, 'Cycle End — Select Next Lead', `Current Team Lead cycle ends on ${c.endDate}. Please select next Team Lead (takes effect next day at 12:00 AM).`);
-      }
-    }
   }
 
   if (changed) save();
@@ -364,9 +373,10 @@ function getCycleDay() {
   return Math.max(1, Math.floor((now - start) / 86400000) + 1);
 }
 
-async function apiGetBootstrap(userId = '', pin = '') {
+async function apiGetBootstrap() {
   if (!db.scriptUrl) return null;
-  const url = `${db.scriptUrl}?action=bootstrap&userId=${encodeURIComponent(userId)}&pin=${encodeURIComponent(pin)}`;
+  const sep = db.scriptUrl.includes('?') ? '&' : '?';
+  const url = `${db.scriptUrl}${sep}action=bootstrap&_t=${Date.now()}`;
   const res = await fetch(url);
   return await res.json();
 }
@@ -377,7 +387,7 @@ async function apiPost(payload) {
     const res = await fetch(db.scriptUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ authUserId: current ? current.id : '', authPin: currentPin || '', ...payload })
+      body: JSON.stringify(payload)
     });
     return await res.json();
   } catch (e) {
@@ -397,58 +407,39 @@ function initLogin() {
 
 async function attemptLogin(userId, pin) {
   evaluateScheduledLeadTransitions();
-  if (db.scriptUrl) {
-    try {
-      const data = await apiGetBootstrap(userId, pin);
-      if (data && data.ok && data.authenticated) {
-        current = data.user;
-        effectiveRole = data.effectiveRole;
-        currentPin = pin;
-        if (data.roster && data.roster.length) {
-          db.members = data.roster.map(r => {
-            const local = (db.members || []).find(lm => lm.id === r.id);
-            return { ...r, pin: local ? local.pin : '', active: true };
-          });
-        }
-        if (data.activeCycle) db.activeCycle = { ...db.activeCycle, ...data.activeCycle };
-        if (data.tasks) db.tasks = data.tasks;
-        if (data.comments) db.comments = data.comments;
-        if (data.projects) db.projects = data.projects;
-        if (data.meetings) db.meetings = data.meetings;
-        if (data.letters) db.documents = data.letters;
-        if (data.followUps) db.followups = data.followUps;
-        if (data.leaves) db.leaves = data.leaves;
-        if (data.logs) db.logs = data.logs;
-        evaluateScheduledLeadTransitions();
-        effectiveRole = current.role === 'Admin'
-          ? 'Admin'
-          : (current.role === 'Director' ? 'Director' : (current.id === db.activeCycle.currentLeadId ? 'TeamLead' : current.role));
-        save();
-        onAuthenticated();
-        return;
-      }
-    } catch (e) {}
-  }
 
   if (userId === ADMIN_USER.id && pin === ADMIN_USER.pin) {
     current = { ...ADMIN_USER };
     effectiveRole = 'Admin';
     currentPin = pin;
+    if (db.scriptUrl) {
+      try { applyCloudData(await apiGetBootstrap()); } catch (e) {}
+    }
     onAuthenticated();
     return;
   }
 
   const found = (db.members || []).find(m => m.id === userId && m.pin === pin && m.active !== false);
-  if (found) {
-    current = { ...found };
-    effectiveRole = found.role === 'Director'
-      ? 'Director'
-      : (found.id === db.activeCycle.currentLeadId ? 'TeamLead' : found.role);
-    currentPin = pin;
-    onAuthenticated();
-  } else {
+  if (!found) {
     toast('Incorrect member or PIN');
+    return;
   }
+
+  current = { ...found };
+  currentPin = pin;
+
+  if (db.scriptUrl) {
+    try {
+      const data = await apiGetBootstrap();
+      applyCloudData(data);
+    } catch (e) {}
+  }
+
+  evaluateScheduledLeadTransitions();
+  effectiveRole = found.role === 'Director'
+    ? 'Director'
+    : (found.id === db.activeCycle.currentLeadId ? 'TeamLead' : found.role);
+  onAuthenticated();
 }
 
 function handleSecretTap() {
@@ -516,7 +507,6 @@ function buildSidebar() {
 }
 
 function onAuthenticated() {
-  requestPushPermissionIfNeeded();
   document.getElementById('loginPin').value = '';
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
@@ -557,6 +547,19 @@ function btnAdd(label, fn) {
 }
 function assignBtn() {
   return `<button class="btn gold" onclick="openAssignToMemberModal()">➤ Assign Task</button>`;
+}
+function syncNowBtn() {
+  return `<button class="btn light" onclick="syncFromCloud()">↻ Sync Data</button>`;
+}
+
+async function syncFromCloud() {
+  if (!db.scriptUrl) return toast('Drive Sync URL سیٹ نہیں ہے');
+  const data = await apiGetBootstrap();
+  if (data && data.ok) {
+    applyCloudData(data);
+    render();
+    toast('Cloud data synced');
+  }
 }
 
 function render() {
@@ -612,7 +615,8 @@ function teamSchedulePage() {
 
   return head(
     'Team Schedule',
-    'میٹنگ، وزٹ، خطاب یا چھٹی کی تاریخ اور وقت درج کریں — تمام ممبران کے لیے لائیو شیڈول'
+    'میٹنگ، وزٹ، خطاب یا چھٹی کی تاریخ اور وقت درج کریں — تمام ممبران کے لیے لائیو شیڈول',
+    syncNowBtn()
   ) + `
     <div class="stats">
       ${stat('Active Right Now', nowActive.length, 'In meeting / visit / address / leave')}
@@ -703,13 +707,8 @@ document.addEventListener('submit', async e => {
     db.schedules = db.schedules || [];
     db.schedules.push(rec);
     save();
-    const who = memberName(rec.memberId);
-    notifyAllMembers(
-      'Team Schedule Update',
-      `${who}: ${rec.activity} (${rec.startDate} ${rec.startTime} - ${rec.endTime})`,
-      current.id
-    );
-    toast('Schedule saved & shared with all members');
+    notifyAllMembers('Team Schedule Update', `${memberName(rec.memberId)}: ${rec.activity} (${rec.startDate} ${rec.startTime})`, current.id);
+    toast('Schedule saved');
     render();
     await apiPost({ action: 'upsertEntity', collection: 'Schedules', record: rec });
   }
@@ -722,7 +721,7 @@ function dashboardPage() {
 }
 
 function memberDashboard() {
-  const mine = (db.tasks || []).filter(t => t.ownerId === current.id || t.assignedTo === current.id);
+  const mine = (db.tasks || []).filter(t => String(t.ownerId) === String(current.id) || String(t.assignedTo) === String(current.id));
   const done = mine.filter(t => t.workflowStage === 'Approved / Completed').length;
   const open = mine.filter(t => t.workflowStage !== 'Approved / Completed').length;
   const overdue = mine.filter(t => t.workflowStage !== 'Approved / Completed' && (t.due || t.date) && (t.due || t.date) < dateToday()).length;
@@ -730,7 +729,7 @@ function memberDashboard() {
   return head(
     `My Dashboard · ${esc(current.name)}`,
     'صرف اپنے ٹاسکس دیکھیں، لکھیں، یا کسی ممبر کو ٹاسک اسائن کریں',
-    assignBtn() + ' ' + btnAdd('Add My Task', 'openTaskModal(false)')
+    syncNowBtn() + ' ' + assignBtn() + ' ' + btnAdd('Add My Task', 'openTaskModal(false)')
   ) + `
     <div class="stats">
       ${stat('My Open Tasks', open, 'Pending / In progress')}
@@ -776,7 +775,7 @@ function teamLeadDashboard() {
   return head(
     `Team Lead Dashboard · ${esc(current.name)}`,
     `Cycle #${db.activeCycle.cycleNumber} · Day ${dayNum}/15 (${pct}%) · Start: ${esc(db.activeCycle.startDate)} · End: ${esc(db.activeCycle.endDate || '—')}`,
-    assignBtn() + ' ' + btnAdd('Team Task', 'openTaskModal(true)')
+    syncNowBtn() + ' ' + assignBtn() + ' ' + btnAdd('Team Task', 'openTaskModal(true)')
   ) + `
     <div class="stats">
       ${stat('Team Tasks', teamTasks.length, 'Excluding Director')}
@@ -792,7 +791,7 @@ function teamLeadDashboard() {
           <thead><tr><th>Member</th><th>Role</th><th>Tasks Done</th><th>Action</th></tr></thead>
           <tbody>
             ${nonDirectorMembers.map(m => {
-              const mt = teamTasks.filter(t => t.ownerId === m.id);
+              const mt = teamTasks.filter(t => String(t.ownerId) === String(m.id) || String(t.assignedTo) === String(m.id));
               const md = mt.filter(t => t.workflowStage === 'Approved / Completed').length;
               return `
                 <tr>
@@ -819,7 +818,7 @@ function directorDashboard() {
   return head(
     'Director EPD Dashboard',
     'پورے آفس کی کارکردگی، ٹیم لیڈ کا شیڈول/اسکور، اور ہدایات',
-    assignBtn() + ' ' + `<button class="btn" onclick="go('director_controls')">★ Director Controls</button>`
+    syncNowBtn() + ' ' + assignBtn() + ' ' + `<button class="btn" onclick="go('director_controls')">★ Director Controls</button>`
   ) + `
     <div class="stats">
       ${stat('Active Office Tasks', active, 'Across all members')}
@@ -836,7 +835,7 @@ function directorControlsPage() {
   return head(
     'Director Controls',
     'ٹیم لیڈ کا انتخاب، کیلنڈر تاریخیں (رات 12 بجے خودکار نفاذ)، کارکردگی کا اسکور، اور ٹاسکس پر ہدایات',
-    assignBtn()
+    syncNowBtn() + ' ' + assignBtn()
   ) + `
     ${directorScheduleAndFeedbackBlocks()}
     ${directorAllTasksCommentsBlock()}
@@ -870,7 +869,6 @@ function directorScheduleAndFeedbackBlocks() {
           </div>
         </div>
         <button class="btn gold" onclick="directorScheduleLead()">Save & Schedule Lead</button>
-        ${db.activeCycle.pendingLeadId ? `<p class="hint" style="margin-top:8px;">Scheduled for <b>${esc(memberName(db.activeCycle.pendingLeadId))}</b> from <b>${esc(db.activeCycle.pendingLeadEffectiveDate)}</b> (12:00 AM).</p>` : ''}
       </section>
 
       <section class="panel">
@@ -894,7 +892,7 @@ function directorAllTasksCommentsBlock() {
         return `
           <div class="quick-item" style="flex-direction:column;align-items:stretch;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-              <div><b>${esc(memberName(t.ownerId))}</b> — ${esc(t.title)} <small>Due: ${esc(t.due || t.date || '—')}</small></div>
+              <div><b>${esc(memberName(t.ownerId || t.assignedTo))}</b> — ${esc(t.title)} <small>Due: ${esc(t.due || t.date || '—')}</small></div>
               ${statusBadge(t.workflowStage || 'Task Assigned')}
             </div>
             ${cmts.map(c => `<div class="muted" style="margin-top:6px;">💬 <b>${esc(c.authorName)}</b>: ${esc(c.text)}</div>`).join('')}
@@ -922,16 +920,15 @@ async function directorScheduleLead() {
     db.activeCycle.currentLeadId = leadId;
     db.activeCycle.pendingLeadId = '';
     db.activeCycle.pendingLeadEffectiveDate = '';
-    toast('Team Lead updated immediately');
   } else {
     db.activeCycle.pendingLeadId = leadId;
     db.activeCycle.pendingLeadEffectiveDate = effDate;
-    toast(`Scheduled ${memberName(leadId)} from ${effDate} (12:00 AM)`);
   }
 
   save();
   initLogin();
-  await apiPost({ action: 'setLead', record: { currentLeadId: db.activeCycle.currentLeadId, startDate } });
+  await apiPost({ action: 'setLead', record: { ...db.activeCycle } });
+  toast('Team Lead schedule saved');
   render();
 }
 
@@ -970,8 +967,9 @@ async function addTaskComment(taskId, inputId) {
   };
   db.comments.push(cmt);
   save();
-  if (t && t.ownerId && t.ownerId !== current.id) {
-    pushAlert(t.ownerId, 'New Directive / Comment', `${current.name}: ${text}`);
+  const targetId = t && (t.ownerId || t.assignedTo);
+  if (targetId && targetId !== current.id) {
+    pushAlert(targetId, 'New Directive / Comment', `${current.name}: ${text}`);
   }
   await apiPost({ action: 'upsertEntity', collection: 'Comments', record: cmt });
   render();
@@ -980,7 +978,7 @@ async function addTaskComment(taskId, inputId) {
 function tasksPage() {
   const list = (effectiveRole === 'Director' || effectiveRole === 'TeamLead')
     ? (db.tasks || []).filter(t => effectiveRole === 'Director' || t.ownerId !== 'DIR-01')
-    : (db.tasks || []).filter(t => t.ownerId === current.id || t.assignedTo === current.id);
+    : (db.tasks || []).filter(t => String(t.ownerId) === String(current.id) || String(t.assignedTo) === String(current.id));
 
   const rows = list.map(t => {
     const cmts = (db.comments || []).filter(c => c.taskId === t.id);
@@ -997,7 +995,7 @@ function tasksPage() {
             </div>
           ` : ''}
         </td>
-        <td>${esc(memberName(t.ownerId))}</td>
+        <td>${esc(memberName(t.ownerId || t.assignedTo))}</td>
         <td>${esc(t.due || t.date || '—')}</td>
         <td>${statusBadge(t.workflowStage || 'Task Assigned')}</td>
         <td>
@@ -1009,7 +1007,7 @@ function tasksPage() {
     `;
   }).join('');
 
-  return head('Tasks & Workflow', 'Manage tasks, stages, comments & assignments', assignBtn() + ' ' + btnAdd('New Task', `openTaskModal(${['Director', 'TeamLead'].includes(effectiveRole)})`)) + `
+  return head('Tasks & Workflow', 'Manage tasks, stages, comments & assignments', syncNowBtn() + ' ' + assignBtn() + ' ' + btnAdd('New Task', `openTaskModal(${['Director', 'TeamLead'].includes(effectiveRole)})`)) + `
     <section class="panel">
       <div class="table-wrap">
         <table>
@@ -1051,7 +1049,7 @@ function openTaskModal(allowSelectMember = false) {
       date: dateToday(),
       due: f.get('due') || dateToday(),
       workflowStage: f.get('workflowStage') || 'Task Assigned',
-      cycleNumber: db.activeCycle.cycleNumber
+      cycleNumber: String(db.activeCycle.cycleNumber || 1)
     };
     db.tasks.push(rec);
     save();
@@ -1094,7 +1092,7 @@ function openAssignToMemberModal(preselectId = '') {
       date: dateToday(),
       due,
       workflowStage: 'Task Assigned',
-      cycleNumber: db.activeCycle.cycleNumber
+      cycleNumber: String(db.activeCycle.cycleNumber || 1)
     };
     db.tasks.push(rec);
     save();
@@ -1326,7 +1324,7 @@ async function saveAdminCycle() {
   }
   save();
   initLogin();
-  await apiPost({ action: 'setLead', record: { currentLeadId: leadId, startDate } });
+  await apiPost({ action: 'setLead', record: { ...db.activeCycle } });
   toast('Cycle settings saved');
   render();
 }
@@ -1344,7 +1342,6 @@ async function saveAdminMember() {
   else db.members.push(rec);
   save();
   initLogin();
-  await apiPost({ action: 'upsertMember', record: { id, name, role, newPin: pin } });
   toast('Member saved');
   document.getElementById('admMemId').value = '';
   document.getElementById('admMemName').value = '';
@@ -1387,10 +1384,9 @@ async function saveCloudUrl() {
   save();
   closeModal();
   if (db.scriptUrl) {
-    const data = await apiGetBootstrap(current ? current.id : '', currentPin || '');
-    if (data && data.ok && data.activeCycle) {
-      db.activeCycle = { ...db.activeCycle, ...data.activeCycle };
-      save();
+    const data = await apiGetBootstrap();
+    if (data && data.ok) {
+      applyCloudData(data);
       toast('Synced with Cloud Backend');
       render();
     }
