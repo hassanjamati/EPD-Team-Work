@@ -63,7 +63,7 @@ button{cursor:pointer}
 .panel h3{margin:0 0 14px;color:var(--navy);font-size:16px}
 .grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
 .table-wrap{overflow:auto}
-table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
 th{text-align:left;color:#75829a;font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:#f7f9fc}
 th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 td{color:#35445b}
@@ -73,9 +73,10 @@ td{color:#35445b}
   display:flex;
   flex-direction:row;
   align-items:center;
-  gap:10px;
+  gap:8px;
   overflow-x:auto;
   white-space:nowrap;
+  max-width:100%;
   padding:8px 10px;
   margin-top:8px;
   background:#f7f9fc;
@@ -205,7 +206,7 @@ td{color:#35445b}
 <script>
 const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbw5L4EFa5DU-piubxng_YO28mnl7iyNl8wUJXX9nMy6mveWTP5bCuKRhQ6R89XBWH8z/exec';
 
-const KEY = 'epd_office_system_v10';
+const KEY = 'epd_office_system_v11';
 const WORKFLOW_STAGES = [
   'Task Assigned',
   'In Progress',
@@ -273,7 +274,6 @@ function formatTimeAMPM(t) {
   return raw;
 }
 
-// <input type="time"> کے لیے 24 گھنٹے HH:MM فارمیٹ
 function toInputTime24(t) {
   if (!t) return '09:00';
   const raw = String(t).trim();
