@@ -65,8 +65,8 @@ th{text-align:left;color:#75829a;font-size:11px;text-transform:uppercase;letter-
 th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 td{color:#35445b}
 .status{display:inline-block;padding:5px 8px;border-radius:30px;font-size:11px;font-weight:750;background:#edf2f8;color:#50617a}
-.status.Completed,.status.Active,.status.Approved,.status.Approved___Completed{background:#e7f6ef;color:#14734e}
-.status.Pending,.status.Planned,.status.In_Progress,.status.Under_Review,.status.Task_Assigned{background:#fff5dc;color:#986b00}
+.status.Completed,.status.Active,.status.Active_Now,.status.Approved,.status.Approved___Completed{background:#e7f6ef;color:#14734e}
+.status.Pending,.status.Planned,.status.Upcoming,.status.In_Progress,.status.Under_Review,.status.Task_Assigned{background:#fff5dc;color:#986b00}
 .status.Overdue,.status.Blocked,.status.Revision_Required{background:#fff0f0;color:#b33a3a}
 .empty{text-align:center;padding:30px;color:#8995a8}
 .quick-list{display:grid;gap:9px}
@@ -170,7 +170,7 @@ td{color:#35445b}
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const KEY = 'epd_office_system_v5';
+const KEY = 'epd_office_system_v6';
 const WORKFLOW_STAGES = [
   'Task Assigned',
   'In Progress',
@@ -211,6 +211,7 @@ const seed = {
     pendingLeadEffectiveDate: ''
   },
   tasks: [],
+  schedules: [],
   projects: [],
   meetings: [],
   documents: [],
@@ -296,6 +297,12 @@ function pushAlert(targetUserId, title, body) {
       try { new Notification(title, { body }); } catch (e) {}
     }
   }
+}
+
+function notifyAllMembers(title, body, excludeUserId = '') {
+  (db.members || [])
+    .filter(m => m.active !== false && m.role !== 'Admin' && m.id !== excludeUserId)
+    .forEach(m => pushAlert(m.id, title, body));
 }
 
 function updateNotifBadge() {
@@ -461,6 +468,7 @@ function buildSidebar() {
     nav.innerHTML = `
       <div class="nav-label">Full App Control</div>
       <button class="nav-btn active" data-page="admin"><span class="ico">⚙</span> Admin Control</button>
+      <button class="nav-btn" data-page="team_schedule"><span class="ico">🗓</span> Team Schedule</button>
       <button class="nav-btn" data-page="reports"><span class="ico">▥</span> Reports & Log</button>
     `;
     page = 'admin';
@@ -469,6 +477,7 @@ function buildSidebar() {
       <div class="nav-label">Director Office</div>
       <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> Director Dashboard</button>
       <button class="nav-btn" data-page="director_controls"><span class="ico">★</span> Director Controls</button>
+      <button class="nav-btn" data-page="team_schedule"><span class="ico">🗓</span> Team Schedule</button>
       <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> All Office Tasks</button>
       <button class="nav-btn" data-page="projects"><span class="ico">▣</span> Projects</button>
       <button class="nav-btn" data-page="meetings"><span class="ico">▦</span> Meetings</button>
@@ -482,6 +491,7 @@ function buildSidebar() {
     nav.innerHTML = `
       <div class="nav-label">Team Lead</div>
       <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> Lead Dashboard</button>
+      <button class="nav-btn" data-page="team_schedule"><span class="ico">🗓</span> Team Schedule</button>
       <button class="nav-btn" data-page="planner"><span class="ico">☷</span> My Working Plan</button>
       <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> Team Tasks</button>
       <button class="nav-btn" data-page="projects"><span class="ico">▣</span> Projects</button>
@@ -496,6 +506,7 @@ function buildSidebar() {
     nav.innerHTML = `
       <div class="nav-label">My Dashboard</div>
       <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span> My Dashboard</button>
+      <button class="nav-btn" data-page="team_schedule"><span class="ico">🗓</span> Team Schedule</button>
       <button class="nav-btn" data-page="tasks"><span class="ico">✓</span> My Tasks</button>
       <button class="nav-btn" data-page="planner"><span class="ico">☷</span> Daily Notes</button>
     `;
@@ -554,6 +565,7 @@ function render() {
   const views = {
     dashboard: dashboardPage,
     director_controls: directorControlsPage,
+    team_schedule: teamSchedulePage,
     tasks: tasksPage,
     planner: plannerPage,
     projects: () => simpleCollectionPage('projects', 'Projects', 'Project planning & subtasks', 'Projects'),
@@ -566,6 +578,142 @@ function render() {
   };
   document.getElementById('main').innerHTML = (views[page] || dashboardPage)();
 }
+
+function getScheduleLiveStatus(item) {
+  const now = new Date();
+  const todayStr = dateToday();
+  const startDt = new Date(`${item.startDate || todayStr}T${item.startTime || '00:00'}:00`);
+  const endDt = new Date(`${item.endDate || item.startDate || todayStr}T${item.endTime || '23:59'}:00`);
+  if (now >= startDt && now <= endDt) return 'Active Now';
+  if (now < startDt) return 'Upcoming';
+  return 'Completed';
+}
+
+function teamSchedulePage() {
+  const list = db.schedules || [];
+  const nowActive = list.filter(s => getScheduleLiveStatus(s) === 'Active Now');
+  const memberOpts = db.members
+    .filter(m => m.active !== false && m.role !== 'Admin')
+    .map(m => `<option value="${esc(m.id)}" ${m.id === current.id ? 'selected' : ''}>${esc(m.name)}</option>`)
+    .join('');
+
+  const rows = list.slice().reverse().map(item => {
+    const liveSt = getScheduleLiveStatus(item);
+    return `
+      <tr>
+        <td><b>${esc(memberName(item.memberId || item.createdBy))}</b></td>
+        <td><b>${esc(item.activity)}</b>${item.details ? `<div class="muted">${esc(item.details)}</div>` : ''}</td>
+        <td>${esc(item.startDate || '—')} <b>→</b> ${esc(item.endDate || item.startDate || '—')}</td>
+        <td>${esc(item.startTime || '—')} – ${esc(item.endTime || '—')}</td>
+        <td>${statusBadge(liveSt)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  return head(
+    'Team Schedule',
+    'میٹنگ، وزٹ، خطاب یا چھٹی کی تاریخ اور وقت درج کریں — تمام ممبران کے لیے لائیو شیڈول'
+  ) + `
+    <div class="stats">
+      ${stat('Active Right Now', nowActive.length, 'In meeting / visit / address / leave')}
+      ${stat('Total Entries', list.length, 'Scheduled items')}
+      ${stat('Meetings & Addresses', list.filter(x => x.activity === 'Meeting' || x.activity === 'Address / خطاب').length, 'Sessions')}
+      ${stat('Visits & Leaves', list.filter(x => x.activity === 'Visit' || x.activity === 'Leave / چھٹی').length, 'Field & off')}
+    </div>
+
+    <section class="panel">
+      <h3>Add Schedule Entry</h3>
+      <form id="teamScheduleForm">
+        <div class="form-grid">
+          <div class="field">
+            <label>Member / ممبر</label>
+            <select name="memberId">${memberOpts}</select>
+          </div>
+          <div class="field">
+            <label>Activity / سرگرمی</label>
+            <select name="activity" required>
+              <option value="Meeting">Meeting (میٹنگ)</option>
+              <option value="Visit">Visit (وزٹ)</option>
+              <option value="Address / خطاب">Address / خطاب</option>
+              <option value="Leave / چھٹی">Leave / چھٹی</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Start Date (Calendar)</label>
+            <input name="startDate" type="date" value="${dateToday()}" required>
+          </div>
+          <div class="field">
+            <label>End Date (Calendar)</label>
+            <input name="endDate" type="date" value="${dateToday()}" required>
+          </div>
+          <div class="field">
+            <label>Start Time (Clock)</label>
+            <input name="startTime" type="time" value="09:00" required>
+          </div>
+          <div class="field">
+            <label>End Time (Clock)</label>
+            <input name="endTime" type="time" value="11:00" required>
+          </div>
+          <div class="field wide">
+            <label>Location / Topic / تفصیل (اختیاری)</label>
+            <input name="details" placeholder="مقام، میٹنگ یا خطاب کا عنوان...">
+          </div>
+        </div>
+        <button class="btn gold" type="submit">Save & Notify Team</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h3>All Members Schedule Board</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Activity</th>
+              <th>Dates (Start → End)</th>
+              <th>Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows || '<tr><td colspan="5" class="empty">No schedule entries yet.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+document.addEventListener('submit', async e => {
+  if (e.target && e.target.id === 'teamScheduleForm') {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const rec = {
+      id: uid('SCH'),
+      memberId: f.get('memberId') || current.id,
+      activity: f.get('activity'),
+      startDate: f.get('startDate'),
+      endDate: f.get('endDate'),
+      startTime: f.get('startTime'),
+      endTime: f.get('endTime'),
+      details: (f.get('details') || '').trim(),
+      createdBy: current.id
+    };
+    db.schedules = db.schedules || [];
+    db.schedules.push(rec);
+    save();
+    const who = memberName(rec.memberId);
+    notifyAllMembers(
+      'Team Schedule Update',
+      `${who}: ${rec.activity} (${rec.startDate} ${rec.startTime} - ${rec.endTime})`,
+      current.id
+    );
+    toast('Schedule saved & shared with all members');
+    render();
+    await apiPost({ action: 'upsertEntity', collection: 'Schedules', record: rec });
+  }
+});
 
 function dashboardPage() {
   if (effectiveRole === 'Director') return directorDashboard();
