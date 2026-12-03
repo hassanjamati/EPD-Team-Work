@@ -35,7 +35,8 @@ button{cursor:pointer}
 .hint{font-size:12px;color:var(--muted);line-height:1.6}
 .app{min-height:100vh}
 .topbar{height:68px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5;box-shadow:0 4px 15px #07172c30}
-.top-brand{display:flex;align-items:center;gap:12px;font-weight:800}
+.top-brand{display:flex;align-items:center;gap:12px;font-weight:800;cursor:pointer;user-select:none}
+.top-brand:hover span{text-decoration:underline;text-underline-offset:4px}
 .mini-logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;border:2px solid var(--gold)}
 .top-user{display:flex;align-items:center;gap:10px;font-size:13px}
 .notif-pill{background:#1b3e76;border:1px solid #3560a3;color:#fff;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
@@ -52,7 +53,9 @@ button{cursor:pointer}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .stat,.panel,.card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
-.stat{padding:17px}
+.stat{padding:17px;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
+.stat.clickable{cursor:pointer}
+.stat.clickable:hover{transform:translateY(-2px);border-color:#8cb0df;box-shadow:0 12px 28px #152d5018}
 .stat small{color:var(--muted);font-weight:650}
 .stat strong{display:block;font-size:27px;color:var(--navy);margin-top:8px}
 .stat span{font-size:11px;color:var(--muted)}
@@ -62,8 +65,10 @@ button{cursor:pointer}
 .table-wrap{overflow:auto}
 table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}
 th{text-align:left;color:#75829a;font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:#f7f9fc}
-th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 td{color:#35445b}
+.dt-stack{display:grid;gap:3px;font-size:12px;line-height:1.45}
+.dt-stack b{color:var(--navy)}
 .status{display:inline-block;padding:5px 8px;border-radius:30px;font-size:11px;font-weight:750;background:#edf2f8;color:#50617a}
 .status.Completed,.status.Active,.status.Active_Now,.status.Approved,.status.Approved___Completed{background:#e7f6ef;color:#14734e}
 .status.Pending,.status.Planned,.status.Upcoming,.status.In_Progress,.status.Under_Review,.status.Task_Assigned{background:#fff5dc;color:#986b00}
@@ -137,7 +142,7 @@ td{color:#35445b}
 
 <div id="app" class="app hidden">
   <header class="topbar">
-    <div class="top-brand">
+    <div class="top-brand" onclick="goHome()" title="Go to Home Dashboard">
       <div class="mini-logo">EPD</div>
       <span>EPD Office Management System</span>
     </div>
@@ -154,7 +159,7 @@ td{color:#35445b}
     <main class="main" id="main"></main>
   </div>
 
-  <div class="footer-note">EPD Office Management System · Cloud + Offline Backup</div>
+  <div class="footer-note">EPD Office Management System · Auto Cloud Sync</div>
 </div>
 
 <div id="modal" class="modal hidden">
@@ -169,7 +174,9 @@ td{color:#35445b}
 <div id="toast" class="toast hidden"></div>
 
 <script>
-const KEY = 'epd_office_system_v7';
+const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbw5L4EFa5DU-piubxng_YO28mnl7iyNl8wUJXX9nMy6mveWTP5bCuKRhQ6R89XBWH8z/exec';
+
+const KEY = 'epd_office_system_v9';
 const WORKFLOW_STAGES = [
   'Task Assigned',
   'In Progress',
@@ -197,8 +204,23 @@ function addDaysStr(baseStr, days) {
   return d.toISOString().slice(0, 10);
 }
 
+function formatHM(t) {
+  if (!t) return '—';
+  const str = String(t).trim();
+  const match = str.match(/(\d{1,2}):(\d{2})/);
+  if (!match) return str;
+  const hh = String(match[1]).padStart(2, '0');
+  const mm = String(match[2]).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+function getSyncUrl() {
+  const saved = (db && db.scriptUrl || '').trim();
+  return saved || DEFAULT_SYNC_URL;
+}
+
 const seed = {
-  scriptUrl: '',
+  scriptUrl: DEFAULT_SYNC_URL,
   members: structuredClone(EPD_MEMBERS),
   activeCycle: {
     id: 'cycle-1',
@@ -223,7 +245,7 @@ const seed = {
 };
 
 let db = load(), current = null, effectiveRole = 'Guest', currentPin = '', page = 'dashboard';
-let adminTapCount = 0, adminTapTimer = null;
+let adminTapCount = 0, adminTapTimer = null, autoSyncTimer = null, isSyncingNow = false;
 
 function load() {
   try {
@@ -233,6 +255,7 @@ function load() {
     return {
       ...structuredClone(seed),
       ...raw,
+      scriptUrl: (raw.scriptUrl || '').trim() || DEFAULT_SYNC_URL,
       members: hasMembers ? raw.members : structuredClone(EPD_MEMBERS),
       activeCycle: { ...structuredClone(seed.activeCycle), ...(raw.activeCycle || {}) }
     };
@@ -267,7 +290,7 @@ function toast(s) {
   t.textContent = s;
   t.classList.remove('hidden');
   clearTimeout(t._tm);
-  t._tm = setTimeout(() => t.classList.add('hidden'), 2800);
+  t._tm = setTimeout(() => t.classList.add('hidden'), 2600);
 }
 
 function pushAlert(targetUserId, title, body) {
@@ -325,8 +348,23 @@ function mergeById(localArr = [], cloudArr = []) {
   return Array.from(map.values());
 }
 
+function getDataSignature() {
+  return JSON.stringify({
+    c: db.activeCycle,
+    s: db.schedules,
+    t: db.tasks,
+    cm: db.comments,
+    p: db.projects,
+    m: db.meetings,
+    l: db.documents,
+    f: db.followups,
+    lv: db.leaves
+  });
+}
+
 function applyCloudData(data) {
-  if (!data || !data.ok) return;
+  if (!data || !data.ok) return false;
+  const before = getDataSignature();
   if (data.activeCycle && data.activeCycle.currentLeadId) {
     db.activeCycle = {
       ...db.activeCycle,
@@ -347,6 +385,7 @@ function applyCloudData(data) {
   if (Array.isArray(data.followUps)) db.followups = mergeById(db.followups, data.followUps);
   if (Array.isArray(data.leaves)) db.leaves = mergeById(db.leaves, data.leaves);
   save();
+  return getDataSignature() !== before;
 }
 
 function evaluateScheduledLeadTransitions() {
@@ -374,17 +413,19 @@ function getCycleDay() {
 }
 
 async function apiGetBootstrap() {
-  if (!db.scriptUrl) return null;
-  const sep = db.scriptUrl.includes('?') ? '&' : '?';
-  const url = `${db.scriptUrl}${sep}action=bootstrap&_t=${Date.now()}`;
-  const res = await fetch(url);
+  const urlBase = getSyncUrl();
+  if (!urlBase) return null;
+  const sep = urlBase.includes('?') ? '&' : '?';
+  const url = `${urlBase}${sep}action=bootstrap&_t=${Date.now()}`;
+  const res = await fetch(url, { cache: 'no-store' });
   return await res.json();
 }
 
 async function apiPost(payload) {
-  if (!db.scriptUrl) return { ok: false, offline: true };
+  const urlBase = getSyncUrl();
+  if (!urlBase) return { ok: false, offline: true };
   try {
-    const res = await fetch(db.scriptUrl, {
+    const res = await fetch(urlBase, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
@@ -394,6 +435,38 @@ async function apiPost(payload) {
     return { ok: false, error: e.message };
   }
 }
+
+async function backgroundAutoSync(forceRender = false) {
+  if (isSyncingNow || !getSyncUrl()) return;
+  const activeTag = document.activeElement ? document.activeElement.tagName : '';
+  if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+  isSyncingNow = true;
+  try {
+    const data = await apiGetBootstrap();
+    const changed = applyCloudData(data);
+    if (current && (changed || forceRender)) {
+      document.getElementById('cycleBadge').textContent = `Cycle #${db.activeCycle.cycleNumber} · Day ${getCycleDay()}/15`;
+      render();
+    }
+  } catch (e) {
+  } finally {
+    isSyncingNow = false;
+  }
+}
+
+function startAutoSyncLoop() {
+  clearInterval(autoSyncTimer);
+  backgroundAutoSync(true);
+  autoSyncTimer = setInterval(() => backgroundAutoSync(false), 15000);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && current) backgroundAutoSync(true);
+});
+
+window.addEventListener('focus', () => {
+  if (current) backgroundAutoSync(true);
+});
 
 function initLogin() {
   evaluateScheduledLeadTransitions();
@@ -412,9 +485,7 @@ async function attemptLogin(userId, pin) {
     current = { ...ADMIN_USER };
     effectiveRole = 'Admin';
     currentPin = pin;
-    if (db.scriptUrl) {
-      try { applyCloudData(await apiGetBootstrap()); } catch (e) {}
-    }
+    try { applyCloudData(await apiGetBootstrap()); } catch (e) {}
     onAuthenticated();
     return;
   }
@@ -428,12 +499,9 @@ async function attemptLogin(userId, pin) {
   current = { ...found };
   currentPin = pin;
 
-  if (db.scriptUrl) {
-    try {
-      const data = await apiGetBootstrap();
-      applyCloudData(data);
-    } catch (e) {}
-  }
+  try {
+    applyCloudData(await apiGetBootstrap());
+  } catch (e) {}
 
   evaluateScheduledLeadTransitions();
   effectiveRole = found.role === 'Director'
@@ -515,9 +583,11 @@ function onAuthenticated() {
   updateNotifBadge();
   buildSidebar();
   render();
+  startAutoSyncLoop();
 }
 
 function logout() {
+  clearInterval(autoSyncTimer);
   current = null;
   effectiveRole = 'Guest';
   currentPin = '';
@@ -526,17 +596,25 @@ function logout() {
   initLogin();
 }
 
+function goHome() {
+  if (!current) return;
+  go(effectiveRole === 'Admin' ? 'admin' : 'dashboard');
+}
+
 function go(p) {
   page = p;
   document.querySelectorAll('#sidebarNav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === p));
   render();
+  backgroundAutoSync(false);
 }
 
 function head(title, sub, action = '') {
   return `<div class="page-head"><div><h2>${title}</h2><p>${sub}</p></div><div class="actions">${action}</div></div>`;
 }
-function stat(label, num, note) {
-  return `<div class="stat"><small>${label}</small><strong>${num}</strong><span>${note || ''}</span></div>`;
+function stat(label, num, note, targetPage = '') {
+  const cls = targetPage ? 'stat clickable' : 'stat';
+  const attr = targetPage ? `onclick="go('${esc(targetPage)}')"` : '';
+  return `<div class="${cls}" ${attr}><small>${label}</small><strong>${num}</strong><span>${note || ''}</span></div>`;
 }
 function statusBadge(s = 'Task Assigned') {
   const cls = String(s).replace(/[^a-zA-Z0-9_]/g, '_');
@@ -549,16 +627,34 @@ function assignBtn() {
   return `<button class="btn gold" onclick="openAssignToMemberModal()">➤ Assign Task</button>`;
 }
 function syncNowBtn() {
-  return `<button class="btn light" onclick="syncFromCloud()">↻ Sync Data</button>`;
+  return `<button class="btn light" onclick="syncFromCloud()">↻ Auto Sync Now</button>`;
+}
+
+function renderDateTimeBlock(startDate, startTime, endDate, endTime) {
+  const sd = startDate || '—';
+  const st = formatHM(startTime);
+  const ed = endDate || sd;
+  const et = formatHM(endTime);
+  return `
+    <div class="dt-stack">
+      <div><b>Start Date:</b> ${esc(sd)}</div>
+      <div><b>Start Time:</b> ${esc(st)}</div>
+      <div><b>End Date:</b> ${esc(ed)}</div>
+      <div><b>End Time:</b> ${esc(et)}</div>
+    </div>
+  `;
 }
 
 async function syncFromCloud() {
-  if (!db.scriptUrl) return toast('Drive Sync URL سیٹ نہیں ہے');
-  const data = await apiGetBootstrap();
-  if (data && data.ok) {
-    applyCloudData(data);
-    render();
-    toast('Cloud data synced');
+  try {
+    const data = await apiGetBootstrap();
+    if (data && data.ok) {
+      applyCloudData(data);
+      render();
+      toast('Synced automatically');
+    }
+  } catch (e) {
+    toast('Sync error');
   }
 }
 
@@ -585,8 +681,10 @@ function render() {
 function getScheduleLiveStatus(item) {
   const now = new Date();
   const todayStr = dateToday();
-  const startDt = new Date(`${item.startDate || todayStr}T${item.startTime || '00:00'}:00`);
-  const endDt = new Date(`${item.endDate || item.startDate || todayStr}T${item.endTime || '23:59'}:00`);
+  const st = formatHM(item.startTime || '00:00');
+  const et = formatHM(item.endTime || '23:59');
+  const startDt = new Date(`${item.startDate || todayStr}T${st}:00`);
+  const endDt = new Date(`${item.endDate || item.startDate || todayStr}T${et}:00`);
   if (now >= startDt && now <= endDt) return 'Active Now';
   if (now < startDt) return 'Upcoming';
   return 'Completed';
@@ -606,8 +704,7 @@ function teamSchedulePage() {
       <tr>
         <td><b>${esc(memberName(item.memberId || item.createdBy))}</b></td>
         <td><b>${esc(item.activity)}</b>${item.details ? `<div class="muted">${esc(item.details)}</div>` : ''}</td>
-        <td>${esc(item.startDate || '—')} <b>→</b> ${esc(item.endDate || item.startDate || '—')}</td>
-        <td>${esc(item.startTime || '—')} – ${esc(item.endTime || '—')}</td>
+        <td>${renderDateTimeBlock(item.startDate, item.startTime, item.endDate, item.endTime)}</td>
         <td>${statusBadge(liveSt)}</td>
       </tr>
     `;
@@ -619,10 +716,10 @@ function teamSchedulePage() {
     syncNowBtn()
   ) + `
     <div class="stats">
-      ${stat('Active Right Now', nowActive.length, 'In meeting / visit / address / leave')}
-      ${stat('Total Entries', list.length, 'Scheduled items')}
-      ${stat('Meetings & Addresses', list.filter(x => x.activity === 'Meeting' || x.activity === 'Address / خطاب').length, 'Sessions')}
-      ${stat('Visits & Leaves', list.filter(x => x.activity === 'Visit' || x.activity === 'Leave / چھٹی').length, 'Field & off')}
+      ${stat('Active Right Now', nowActive.length, 'In meeting / visit / address / leave', 'team_schedule')}
+      ${stat('Total Entries', list.length, 'Scheduled items', 'team_schedule')}
+      ${stat('Meetings & Addresses', list.filter(x => x.activity === 'Meeting' || x.activity === 'Address / خطاب').length, 'Sessions', 'team_schedule')}
+      ${stat('Visits & Leaves', list.filter(x => x.activity === 'Visit' || x.activity === 'Leave / چھٹی').length, 'Field & off', 'team_schedule')}
     </div>
 
     <section class="panel">
@@ -643,19 +740,19 @@ function teamSchedulePage() {
             </select>
           </div>
           <div class="field">
-            <label>Start Date (Calendar)</label>
+            <label>Start Date</label>
             <input name="startDate" type="date" value="${dateToday()}" required>
           </div>
           <div class="field">
-            <label>End Date (Calendar)</label>
-            <input name="endDate" type="date" value="${dateToday()}" required>
-          </div>
-          <div class="field">
-            <label>Start Time (Clock)</label>
+            <label>Start Time (HH:MM)</label>
             <input name="startTime" type="time" value="09:00" required>
           </div>
           <div class="field">
-            <label>End Time (Clock)</label>
+            <label>End Date</label>
+            <input name="endDate" type="date" value="${dateToday()}" required>
+          </div>
+          <div class="field">
+            <label>End Time (HH:MM)</label>
             <input name="endTime" type="time" value="11:00" required>
           </div>
           <div class="field wide">
@@ -675,13 +772,12 @@ function teamSchedulePage() {
             <tr>
               <th>Member</th>
               <th>Activity</th>
-              <th>Dates (Start → End)</th>
-              <th>Time</th>
+              <th>Schedule Date & Time</th>
               <th>Status</th>
             </tr>
           </thead>
           <tbody>
-            ${rows || '<tr><td colspan="5" class="empty">No schedule entries yet.</td></tr>'}
+            ${rows || '<tr><td colspan="4" class="empty">No schedule entries yet.</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -698,9 +794,9 @@ document.addEventListener('submit', async e => {
       memberId: f.get('memberId') || current.id,
       activity: f.get('activity'),
       startDate: f.get('startDate'),
+      startTime: formatHM(f.get('startTime')),
       endDate: f.get('endDate'),
-      startTime: f.get('startTime'),
-      endTime: f.get('endTime'),
+      endTime: formatHM(f.get('endTime')),
       details: (f.get('details') || '').trim(),
       createdBy: current.id
     };
@@ -732,10 +828,10 @@ function memberDashboard() {
     syncNowBtn() + ' ' + assignBtn() + ' ' + btnAdd('Add My Task', 'openTaskModal(false)')
   ) + `
     <div class="stats">
-      ${stat('My Open Tasks', open, 'Pending / In progress')}
-      ${stat('Completed', done, 'Approved / done')}
-      ${stat('Overdue', overdue, 'Past due date')}
-      ${stat('Cycle Day', `${getCycleDay()} / 15`, `Lead: ${memberName(db.activeCycle.currentLeadId)}`)}
+      ${stat('My Open Tasks', open, 'Pending / In progress', 'tasks')}
+      ${stat('Completed', done, 'Approved / done', 'tasks')}
+      ${stat('Overdue', overdue, 'Past due date', 'tasks')}
+      ${stat('Cycle Day', `${getCycleDay()} / 15`, `Lead: ${memberName(db.activeCycle.currentLeadId)}`, 'team_schedule')}
     </div>
     <section class="panel">
       <h3>My Tasks & Instructions</h3>
@@ -743,10 +839,11 @@ function memberDashboard() {
         const cmts = (db.comments || []).filter(c => c.taskId === t.id);
         return `
           <div class="quick-item" style="flex-direction:column;align-items:stretch;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
               <div>
                 <b>${esc(t.title)}</b>
-                <small>From: ${esc(memberName(t.assignedBy || t.ownerId))} · Due: ${esc(t.due || t.date || '—')}</small>
+                <small>From: ${esc(memberName(t.assignedBy || t.ownerId))}</small>
+                ${renderDateTimeBlock(t.startDate || t.date, t.startTime || '09:00', t.endDate || t.due || t.date, t.endTime || '17:00')}
               </div>
               <div style="display:flex;gap:8px;align-items:center;">
                 ${statusBadge(t.workflowStage || 'Task Assigned')}
@@ -774,14 +871,14 @@ function teamLeadDashboard() {
 
   return head(
     `Team Lead Dashboard · ${esc(current.name)}`,
-    `Cycle #${db.activeCycle.cycleNumber} · Day ${dayNum}/15 (${pct}%) · Start: ${esc(db.activeCycle.startDate)} · End: ${esc(db.activeCycle.endDate || '—')}`,
+    `Cycle #${db.activeCycle.cycleNumber} · Day ${dayNum}/15 (${pct}%) · Start Date: ${esc(db.activeCycle.startDate)} · End Date: ${esc(db.activeCycle.endDate || '—')}`,
     syncNowBtn() + ' ' + assignBtn() + ' ' + btnAdd('Team Task', 'openTaskModal(true)')
   ) + `
     <div class="stats">
-      ${stat('Team Tasks', teamTasks.length, 'Excluding Director')}
-      ${stat('Approved / Done', done, 'Completed tasks')}
-      ${stat('Pending', pending, 'In workflow')}
-      ${stat('Overdue', overdue, 'Needs follow-up')}
+      ${stat('Team Tasks', teamTasks.length, 'Excluding Director', 'tasks')}
+      ${stat('Approved / Done', done, 'Completed tasks', 'tasks')}
+      ${stat('Pending', pending, 'In workflow', 'tasks')}
+      ${stat('Overdue', overdue, 'Needs follow-up', 'tasks')}
     </div>
     <div class="progress" style="margin-bottom:18px;"><i style="width:${pct}%"></i></div>
     <section class="panel">
@@ -821,10 +918,10 @@ function directorDashboard() {
     syncNowBtn() + ' ' + assignBtn() + ' ' + `<button class="btn" onclick="go('director_controls')">★ Director Controls</button>`
   ) + `
     <div class="stats">
-      ${stat('Active Office Tasks', active, 'Across all members')}
-      ${stat('Approved / Done', done, 'Completed')}
-      ${stat('Overdue', overdue, 'Past target date')}
-      ${stat('Current Team Lead', memberName(db.activeCycle.currentLeadId), `Day ${getCycleDay()}/15`)}
+      ${stat('Active Office Tasks', active, 'Across all members', 'tasks')}
+      ${stat('Approved / Done', done, 'Completed', 'tasks')}
+      ${stat('Overdue', overdue, 'Past target date', 'tasks')}
+      ${stat('Current Team Lead', memberName(db.activeCycle.currentLeadId), `Day ${getCycleDay()}/15`, 'director_controls')}
     </div>
     ${directorScheduleAndFeedbackBlocks()}
     ${directorAllTasksCommentsBlock()}
@@ -856,11 +953,11 @@ function directorScheduleAndFeedbackBlocks() {
             </select>
           </div>
           <div class="field">
-            <label>Start Date (Calendar)</label>
+            <label>Start Date</label>
             <input id="dirCycleStart" type="date" value="${esc(db.activeCycle.startDate || dateToday())}">
           </div>
           <div class="field">
-            <label>End Date (Calendar)</label>
+            <label>End Date</label>
             <input id="dirCycleEnd" type="date" value="${esc(db.activeCycle.endDate || addDaysStr(dateToday(), 14))}">
           </div>
           <div class="field">
@@ -891,8 +988,11 @@ function directorAllTasksCommentsBlock() {
         const cmts = (db.comments || []).filter(c => c.taskId === t.id);
         return `
           <div class="quick-item" style="flex-direction:column;align-items:stretch;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-              <div><b>${esc(memberName(t.ownerId || t.assignedTo))}</b> — ${esc(t.title)} <small>Due: ${esc(t.due || t.date || '—')}</small></div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+              <div>
+                <b>${esc(memberName(t.ownerId || t.assignedTo))}</b> — ${esc(t.title)}
+                ${renderDateTimeBlock(t.startDate || t.date, t.startTime || '09:00', t.endDate || t.due || t.date, t.endTime || '17:00')}
+              </div>
               ${statusBadge(t.workflowStage || 'Task Assigned')}
             </div>
             ${cmts.map(c => `<div class="muted" style="margin-top:6px;">💬 <b>${esc(c.authorName)}</b>: ${esc(c.text)}</div>`).join('')}
@@ -996,7 +1096,7 @@ function tasksPage() {
           ` : ''}
         </td>
         <td>${esc(memberName(t.ownerId || t.assignedTo))}</td>
-        <td>${esc(t.due || t.date || '—')}</td>
+        <td>${renderDateTimeBlock(t.startDate || t.date, t.startTime || '09:00', t.endDate || t.due || t.date, t.endTime || '17:00')}</td>
         <td>${statusBadge(t.workflowStage || 'Task Assigned')}</td>
         <td>
           <select onchange="changeStage('${esc(t.id)}',this.value)" style="padding:6px 8px;border-radius:8px;border:1px solid var(--line);">
@@ -1011,7 +1111,7 @@ function tasksPage() {
     <section class="panel">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Task & Comments</th><th>Member</th><th>Due Date</th><th>Stage</th><th>Update Stage</th></tr></thead>
+          <thead><tr><th>Task & Comments</th><th>Member</th><th>Start / End Date & Time</th><th>Stage</th><th>Update Stage</th></tr></thead>
           <tbody>${rows || '<tr><td colspan="5" class="empty">No tasks found</td></tr>'}</tbody>
         </table>
       </div>
@@ -1029,8 +1129,11 @@ function openTaskModal(allowSelectMember = false) {
       <div class="field"><label>Task Title *</label><input name="title" required placeholder="Task details..."></div>
       <div class="form-grid">
         <div class="field"><label>Member</label><select name="ownerId" ${allowSelectMember ? '' : 'disabled'}>${opts}</select></div>
-        <div class="field"><label>Due Date</label><input name="due" type="date" value="${dateToday()}"></div>
-        <div class="field wide"><label>Stage</label><select name="workflowStage">${WORKFLOW_STAGES.map(s => `<option>${s}</option>`).join('')}</select></div>
+        <div class="field"><label>Stage</label><select name="workflowStage">${WORKFLOW_STAGES.map(s => `<option>${s}</option>`).join('')}</select></div>
+        <div class="field"><label>Start Date</label><input name="startDate" type="date" value="${dateToday()}"></div>
+        <div class="field"><label>Start Time (HH:MM)</label><input name="startTime" type="time" value="09:00"></div>
+        <div class="field"><label>End Date</label><input name="endDate" type="date" value="${dateToday()}"></div>
+        <div class="field"><label>End Time (HH:MM)</label><input name="endTime" type="time" value="17:00"></div>
       </div>
       <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Save</button></div>
     </form>
@@ -1040,14 +1143,22 @@ function openTaskModal(allowSelectMember = false) {
     e.preventDefault();
     const f = new FormData(e.target);
     const ownerId = allowSelectMember ? f.get('ownerId') : current.id;
+    const startDate = f.get('startDate') || dateToday();
+    const startTime = formatHM(f.get('startTime') || '09:00');
+    const endDate = f.get('endDate') || startDate;
+    const endTime = formatHM(f.get('endTime') || '17:00');
     const rec = {
       id: uid('TSK'),
       title: f.get('title').trim(),
       ownerId,
       assignedTo: ownerId,
       assignedBy: current.id,
-      date: dateToday(),
-      due: f.get('due') || dateToday(),
+      date: startDate,
+      due: endDate,
+      startDate,
+      startTime,
+      endDate,
+      endTime,
       workflowStage: f.get('workflowStage') || 'Task Assigned',
       cycleNumber: String(db.activeCycle.cycleNumber || 1)
     };
@@ -1072,7 +1183,12 @@ function openAssignToMemberModal(preselectId = '') {
     <form id="assignForm">
       <div class="field"><label>Select Member *</label><select name="toId" required>${opts}</select></div>
       <div class="field"><label>Task Description *</label><input name="title" required placeholder="Enter task to assign..."></div>
-      <div class="field"><label>Due Date</label><input name="due" type="date" value="${dateToday()}"></div>
+      <div class="form-grid">
+        <div class="field"><label>Start Date</label><input name="startDate" type="date" value="${dateToday()}"></div>
+        <div class="field"><label>Start Time (HH:MM)</label><input name="startTime" type="time" value="09:00"></div>
+        <div class="field"><label>End Date</label><input name="endDate" type="date" value="${dateToday()}"></div>
+        <div class="field"><label>End Time (HH:MM)</label><input name="endTime" type="time" value="17:00"></div>
+      </div>
       <div class="modal-actions"><button type="button" class="btn light" onclick="closeModal()">Cancel</button><button class="btn gold" type="submit">Assign & Notify</button></div>
     </form>
   `;
@@ -1082,21 +1198,28 @@ function openAssignToMemberModal(preselectId = '') {
     const f = new FormData(e.target);
     const toId = f.get('toId');
     const title = f.get('title').trim();
-    const due = f.get('due') || dateToday();
+    const startDate = f.get('startDate') || dateToday();
+    const startTime = formatHM(f.get('startTime') || '09:00');
+    const endDate = f.get('endDate') || startDate;
+    const endTime = formatHM(f.get('endTime') || '17:00');
     const rec = {
       id: uid('TSK'),
       title,
       ownerId: toId,
       assignedTo: toId,
       assignedBy: current.id,
-      date: dateToday(),
-      due,
+      date: startDate,
+      due: endDate,
+      startDate,
+      startTime,
+      endDate,
+      endTime,
       workflowStage: 'Task Assigned',
       cycleNumber: String(db.activeCycle.cycleNumber || 1)
     };
     db.tasks.push(rec);
     save();
-    pushAlert(toId, 'Task Assigned to You', `${current.name} assigned "${title}" (Due: ${due})`);
+    pushAlert(toId, 'Task Assigned to You', `${current.name} assigned "${title}" (${startDate} ${startTime} → ${endDate} ${endTime})`);
     closeModal();
     render();
     await apiPost({ action: 'upsertTask', record: rec });
@@ -1249,10 +1372,10 @@ function reportsPage() {
   const pct = ts.length ? Math.round((approved / ts.length) * 100) : 0;
   return head('Reports & Performance', `Cycle #${db.activeCycle.cycleNumber} · Lead: ${esc(memberName(db.activeCycle.currentLeadId))}`) + `
     <div class="stats">
-      ${stat('Total Tasks', ts.length, 'All records')}
-      ${stat('Approved', approved, 'Completed')}
-      ${stat('Approval Rate', pct + '%', 'Completion')}
-      ${stat('Cycle Day', `${getCycleDay()} / 15`, 'Active cycle')}
+      ${stat('Total Tasks', ts.length, 'All records', 'tasks')}
+      ${stat('Approved', approved, 'Completed', 'tasks')}
+      ${stat('Approval Rate', pct + '%', 'Completion', 'reports')}
+      ${stat('Cycle Day', `${getCycleDay()} / 15`, 'Active cycle', 'team_schedule')}
     </div>
     <section class="panel">
       <h3>Workflow Breakdown</h3>
@@ -1370,7 +1493,7 @@ function resetSystem() {
 function openCloudModal() {
   document.getElementById('modalTitle').textContent = 'Google Apps Script Cloud Sync';
   document.getElementById('modalBody').innerHTML = `
-    <div class="field"><label>Web App URL (/exec)</label><input id="cloudUrlInput" value="${esc(db.scriptUrl || '')}" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <div class="field"><label>Web App URL (/exec)</label><input id="cloudUrlInput" value="${esc(getSyncUrl())}" placeholder="https://script.google.com/macros/s/.../exec"></div>
     <div class="modal-actions">
       <button class="btn light" onclick="closeModal()">Cancel</button>
       <button class="btn" onclick="saveCloudUrl()">Save & Sync</button>
@@ -1380,16 +1503,14 @@ function openCloudModal() {
 }
 
 async function saveCloudUrl() {
-  db.scriptUrl = document.getElementById('cloudUrlInput').value.trim();
+  db.scriptUrl = document.getElementById('cloudUrlInput').value.trim() || DEFAULT_SYNC_URL;
   save();
   closeModal();
-  if (db.scriptUrl) {
-    const data = await apiGetBootstrap();
-    if (data && data.ok) {
-      applyCloudData(data);
-      toast('Synced with Cloud Backend');
-      render();
-    }
+  const data = await apiGetBootstrap();
+  if (data && data.ok) {
+    applyCloudData(data);
+    toast('Synced with Cloud Backend');
+    render();
   }
 }
 
