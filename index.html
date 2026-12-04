@@ -766,18 +766,27 @@ function startAutoSyncLoop() {
   }, 12000);
 }
 
-function initLogin() {
+function renderLoginOptions() {
   evaluateScheduledLeadTransitions();
   const sel = document.getElementById('loginMember');
+  if (!sel) return;
+  const prevSelected = sel.value;
   const list = (db.members || []).filter(m => m.active !== false && m.role !== 'Admin' && m.id !== ADMIN_USER.id);
   sel.innerHTML = list.map(m => {
     const leadTag = m.id === db.activeCycle.currentLeadId ? ' ★ Team Lead' : '';
     return `<option value="${esc(m.id)}">${esc(m.name)}${leadTag}</option>`;
   }).join('');
+  if (prevSelected && list.some(m => m.id === prevSelected)) {
+    sel.value = prevSelected;
+  }
+}
+
+function initLogin() {
+  renderLoginOptions();
   apiGetBootstrap().then(boot => {
     if (boot && boot.ok) {
       applyCloudData(boot);
-      initLogin();
+      renderLoginOptions();
     }
   }).catch(() => {});
 }
