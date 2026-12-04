@@ -203,7 +203,7 @@ td{color:#35445b}
 <script>
 const LIVE_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbwVG-j7t7RwSug441Na7MFRk4xVTL9S-wdD8myH0HD3rJYkaqCDMge7Dd1ZTSRDgegQEg/exec';
 const PKT_TZ = 'Asia/Karachi';
-const KEY = 'epd_office_system_v15_final';
+const KEY = 'epd_office_system_v16_live';
 
 const WORKFLOW_STAGES = [
   'Task Assigned',
@@ -227,7 +227,6 @@ const EPD_MEMBERS = [
 
 const ADMIN_USER = { id: 'ADM-HIDDEN', name: 'System Admin', role: 'Admin', active: true };
 
-// پرانے لوکل کیشے کو ختم کر کے صرف نئی لائیو کلید استعمال کریں
 (function purgeStaleStorageKeys() {
   try {
     const toRemove = [];
@@ -449,7 +448,7 @@ function toast(s) {
   t.textContent = s;
   t.classList.remove('hidden');
   clearTimeout(t._tm);
-  t._tm = setTimeout(() => t.classList.add('hidden'), 2800);
+  t._tm = setTimeout(() => t.classList.add('hidden'), 3200);
 }
 
 function recordAudit(actionType, entityType, entityId, details) {
@@ -707,10 +706,12 @@ async function apiPostVerified(payload, retries = 2, enqueueOnFail = true) {
     try {
       const res = await fetch(urlBase, {
         method: 'POST',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(enriched)
       });
-      const json = await res.json();
+      const text = await res.text();
+      const json = JSON.parse(text);
       if (json && json.ok) {
         isSyncingNow = false;
         db.lastSyncAt = nowPKTString();
@@ -785,26 +786,27 @@ async function attemptLogin(userId, pin) {
   const cleanId = String(userId || '').trim();
   const cleanPin = String(pin || '').trim();
   if (!cleanId || !cleanPin) {
-    toast('Please enter User and PIN');
+    toast('Please select user and enter PIN');
     return;
   }
   setSyncBadge('Verifying...');
   try {
     const res = await fetch(getSyncUrl(), {
       method: 'POST',
+      redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         action: 'login',
         auth: { userId: cleanId, pin: cleanPin, role: 'Guest' }
       })
     });
-    const text = await res.text();
+    const rawText = await res.text();
     let authRes = null;
     try {
-      authRes = JSON.parse(text);
-    } catch (parseErr) {
-      setSyncBadge('Server Response Error');
-      toast('Unexpected server response: ' + text.slice(0, 90));
+      authRes = JSON.parse(rawText);
+    } catch (err) {
+      setSyncBadge('Server Error');
+      toast('Server returned non-JSON: ' + rawText.slice(0, 100));
       return;
     }
 
@@ -837,43 +839,9 @@ async function attemptLogin(userId, pin) {
     onAuthenticated();
     startAutoSyncLoop();
   } catch (err) {
-    setSyncBadge('Connection Error');
-    toast('Login request failed: ' + (err.message || err));
+    setSyncBadge('Network Error');
+    toast('Login failed: ' + (err.message || err));
   }
-}
-  setSyncBadge('Verifying...');
-  const authRes = await apiPostVerified({
-    action: 'login',
-    auth: { userId, pin }
-  }, 1, false);
-
-  if (!authRes || !authRes.ok) {
-    toast((authRes && authRes.error) || 'Incorrect credentials or server check failed');
-    return;
-  }
-
-  current = { ...authRes.user };
-  currentPin = pin;
-  evaluateScheduledLeadTransitions();
-
-  if (current.role === 'Admin') {
-    effectiveRole = 'Admin';
-  } else if (current.role === 'Director') {
-    effectiveRole = 'Director';
-  } else if (current.id === db.activeCycle.currentLeadId) {
-    effectiveRole = 'TeamLead';
-  } else {
-    effectiveRole = current.role || 'Team Member';
-  }
-
-  try {
-    const boot = await apiGetBootstrap();
-    if (boot && boot.ok) applyCloudData(boot);
-  } catch (e) {}
-
-  await flushRetryQueue();
-  onAuthenticated();
-  startAutoSyncLoop();
 }
 
 function handleSecretTap() {
